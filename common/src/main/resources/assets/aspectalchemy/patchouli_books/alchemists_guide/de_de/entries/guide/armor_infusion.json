@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "minecraft:leather_chestplate[dyed_color=8171462]",
+      "item": "minecraft:leather_chestplate{display:{color:8171462}}",
       "title": "Trankgetränktes Leder",
       "text": "Jedes Stück Lederrüstung (Helm, Brustpanzer, Hose oder Stiefel) lässt sich in einem gebrauten Aspektkessel ohne Farbstoff infundieren.$(br2)Rechtsklicke den Kessel mit dem Rüstungsteil oder wirf es hinein, um eine Wasserstufe zu verbrauchen, das Leder passend einzufärben und die Essenz zu binden. Das Tragen verleiht die Effekte dauerhaft."
     },

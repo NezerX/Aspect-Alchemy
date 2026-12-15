@@ -20,6 +20,9 @@
     ],
     "client": [
       "nezerx.aspectalchemy.fabric.client.AspectAlchemyFabricClient"
+    ],
+    "jade": [
+      "nezerx.aspectalchemy.compat.jade.AspectAlchemyJadePlugin"
     ]
   },
   "mixins": [

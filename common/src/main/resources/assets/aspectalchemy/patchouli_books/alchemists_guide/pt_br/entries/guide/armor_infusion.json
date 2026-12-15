@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "minecraft:leather_chestplate[dyed_color=8171462]",
+      "item": "minecraft:leather_chestplate{display:{color:8171462}}",
       "title": "Couro Infundido",
       "text": "Qualquer peça de armadura de couro (capacete, peitoral, calças ou botas) pode ser infundida em um Caldeirão de Aspectos preparado sem corante.$(br2)Clique com o botão direito no caldeirão com a peça — ou jogue-a dentro — para consumir um nível de água, tingir o couro na cor da mistura e fixar sua essência. Vestir a armadura concede os efeitos continuamente."
     },

@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "minecraft:leather_chestplate[dyed_color=8171462]",
+      "item": "minecraft:leather_chestplate{display:{color:8171462}}",
       "title": "Cuero Imbuido",
       "text": "Cualquier pieza de armadura de cuero (casco, pechera, grebas o botas) puede infundirse en un Caldero de Aspectos con una poción sin tinte.$(br2)Haz clic derecho sobre el caldero con la pieza —o arrójala dentro— para consumir un nivel de agua, teñir el cuero del color del brebaje y fijar sus efectos. Llevarla equipada otorga los efectos de forma continua."
     },

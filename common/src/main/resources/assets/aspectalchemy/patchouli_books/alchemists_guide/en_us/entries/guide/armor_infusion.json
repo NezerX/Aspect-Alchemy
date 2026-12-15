@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "minecraft:leather_chestplate[dyed_color=8171462]",
+      "item": "minecraft:leather_chestplate{display:{color:8171462}}",
       "title": "Potion-Infused Leather",
       "text": "Any piece of leather armor (helmet, chestplate, leggings, or boots) can be steeped in a brewed Aspect Cauldron that contains no dye.$(br2)Right-click the cauldron with the armor piece—or toss it directly into the brew—to consume one water level, tint the leather to match the brew, and bind its essence into the hide. Wearing infused armor continuously grants its active effects."
     },

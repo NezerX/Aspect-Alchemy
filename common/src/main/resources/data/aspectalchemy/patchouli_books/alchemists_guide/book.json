@@ -5,6 +5,6 @@
   "pamphlet": true,
   "show_progress": false,
   "use_resource_pack": true,
-  "index_contents": false,
-  "dont_generate_book": true
+  "dont_generate_book": true,
+  "custom_book_item": "aspectalchemy:alchemists_guide"
 }
