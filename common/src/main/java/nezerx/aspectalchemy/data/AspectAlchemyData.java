@@ -2,7 +2,6 @@ package nezerx.aspectalchemy.data;
 
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.core.Holder;
@@ -83,6 +82,7 @@ public class AspectAlchemyData {
         addWeight(MobEffects.SLOW_FALLING, 20); addWeight(MobEffects.JUMP, 15);
         addWeight(MobEffects.NIGHT_VISION, 10); addWeight(MobEffects.SATURATION, 5);
         addWeight(MobEffects.LUCK, 1);
+        addWeight(MobEffects.DOLPHINS_GRACE, 28); addWeight(MobEffects.HERO_OF_THE_VILLAGE, 50);
     }
 
     private static AspectEntry e(Holder<MobEffect> effect, int power) {
@@ -95,17 +95,5 @@ public class AspectAlchemyData {
 
     private static void put(Item item, AspectEntry... entries) {
         ASPECT_MAP.put(item, Arrays.asList(entries));
-    }
-
-    public static List<MobEffect> getEffectsForItems(List<ItemStack> stacks) {
-        List<MobEffect> allEffects = new ArrayList<>();
-        for (var stack : stacks) {
-            if (!stack.isEmpty() && ASPECT_MAP.containsKey(stack.getItem())) {
-                for (AspectEntry entry : ASPECT_MAP.get(stack.getItem())) {
-                    allEffects.add(entry.effect());
-                }
-            }
-        }
-        return allEffects;
     }
 }

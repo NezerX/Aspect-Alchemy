@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
+import nezerx.aspectalchemy.util.RomanNumerals;
 import vazkii.patchouli.api.IComponentRenderContext;
 import vazkii.patchouli.api.ICustomComponent;
 import vazkii.patchouli.api.IVariable;
@@ -73,22 +74,12 @@ public class AspectTooltipComponent implements ICustomComponent {
             if (ClientAdvancements.hasDone(advId)) {
                 // В Mojmap для MobEffect используется getDisplayName()
                 String effectName = entry.effect().getDisplayName().getString();
-                String power = entry.power() > 1 ? " (" + toRoman(entry.power()) + ")" : "";
+                String power = entry.power() > 1 ? " (" + RomanNumerals.format(entry.power()) + ")" : "";
                 lines.add(Component.literal("§7- " + effectName + power));
             } else {
                 lines.add(Component.literal("§8- ???"));
             }
         }
         return lines;
-    }
-
-    private static String toRoman(int n) {
-        return switch (n) {
-            case 2 -> "II";
-            case 3 -> "III";
-            case 4 -> "IV";
-            case 5 -> "V";
-            default -> String.valueOf(n);
-        };
     }
 }

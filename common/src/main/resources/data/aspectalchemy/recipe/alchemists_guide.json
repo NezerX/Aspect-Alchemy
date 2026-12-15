@@ -30,9 +30,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "patchouli:guide_book",
-    "components": {
-      "patchouli:book": "aspectalchemy:alchemists_guide"
-    }
+    "id": "aspectalchemy:alchemists_guide"
   }
 }

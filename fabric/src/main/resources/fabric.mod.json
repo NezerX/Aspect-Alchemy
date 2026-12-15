@@ -34,7 +34,6 @@
     "patchouli": "*"
   },
   "suggests": {
-    "jade": "*",
-    "patchouli": "*"
+    "jade": "*"
   }
 }

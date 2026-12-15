@@ -7,6 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
+import nezerx.aspectalchemy.init.ModDataComponents;
 import nezerx.aspectalchemy.init.ModItems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +24,7 @@ public class AspectAlchemyMod {
     // Переименовали в init и сделали static
     public static void init() {
         LOGGER.info("Initializing Aspect Alchemy!");
+        ModDataComponents.register();
         ModBlocks.register();
         ModBlockEntities.register();
         ModItems.register();
@@ -40,6 +42,8 @@ public class AspectAlchemyMod {
             safeAdd("minecraft", colorName + "_shulker_box");
         }
         safeAdd("minecraft", "candle");
+        safeAdd("minecraft", "terracotta");
+        safeAdd("minecraft", "shulker_box");
     }
 
     private static void safeAdd(String namespace, String path) {

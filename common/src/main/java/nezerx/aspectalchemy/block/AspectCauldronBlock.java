@@ -1,14 +1,17 @@
 package nezerx.aspectalchemy.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -18,12 +21,10 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,21 +36,18 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.core.cauldron.CauldronInteraction;
-import net.minecraft.core.particles.ParticleTypes;
 
 import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.alchemy.AlchemyConstants;
 import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModItems;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
+import nezerx.aspectalchemy.item.PotionStackAdapter;
 
 import org.jetbrains.annotations.Nullable;
-import java.util.ArrayList;
 import java.util.List;
 
 public class AspectCauldronBlock extends Block implements EntityBlock {
@@ -59,6 +57,10 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
     private static final Component MSG_NOT_BOILING = Component.translatable("block.aspectalchemy.cauldron.not_boiling");
     private static final Component MSG_EMPTY = Component.translatable("block.aspectalchemy.cauldron.empty");
     private static final Component MSG_FULL = Component.translatable("block.aspectalchemy.cauldron.full");
+    private static final Component MSG_HAS_DYE = Component.translatable("block.aspectalchemy.cauldron.has_dye");
+    private static final Component MSG_HAS_INGREDIENTS = Component.translatable("block.aspectalchemy.cauldron.has_ingredients");
+    private static final Component MSG_POTION_MISMATCH = Component.translatable("block.aspectalchemy.cauldron.potion_mismatch");
+    private static final Component MSG_BOTTLE_FULL = Component.translatable("block.aspectalchemy.cauldron.bottle_full");
 
     private static final VoxelShape OUTLINE_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
     private static final VoxelShape COLLISION_SHAPE;
@@ -129,25 +131,39 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
 
         if (level.getBlockEntity(pos) instanceof AspectCauldronBlockEntity cauldron && entity instanceof LivingEntity living) {
             if (living.isOnFire()) living.clearFire();
-            if (state.getValue(BOILING) && level.getGameTime() % 20 == 0) {
-                entity.hurt(level.damageSources().hotFloor(), 1.0F);
+            boolean cooldownReady = level.getGameTime() % AlchemyConstants.INSTANT_EFFECT_COOLDOWN == 0;
+            if (state.getValue(BOILING) && cooldownReady) {
+                entity.hurt(level.damageSources().hotFloor(), AlchemyConstants.BOIL_DAMAGE);
             }
-            if (level.getGameTime() % 20 == 0 && cauldron.getIngredientCount() > 0) {
-                for (MobEffectInstance effect : cauldron.getActiveEffects()) {
-                    living.addEffect(new MobEffectInstance(effect.getEffect(), 60, effect.getAmplifier(), false, false, true));
+            if (cooldownReady) {
+                List<MobEffectInstance> activeEffects = cauldron.getActiveEffects();
+                if (!activeEffects.isEmpty()) {
+                    for (MobEffectInstance effect : activeEffects) {
+                        if (effect.getEffect().value().isInstantenous()) {
+                            effect.getEffect().value().applyInstantenousEffect(null, null, living, effect.getAmplifier(), 1.0D);
+                        } else {
+                            living.addEffect(new MobEffectInstance(
+                                    effect.getEffect(),
+                                    AlchemyConstants.BATH_EFFECT_DURATION,
+                                    effect.getAmplifier(),
+                                    false, false, true
+                            ));
+                        }
+                    }
                 }
             }
         }
     }
 
-    public void decreaseCauldronLevel(BlockState state, Level level, BlockPos pos, AspectCauldronBlockEntity cauldron) {
-        int currentLevel = state.getValue(LEVEL);
+    public void decreaseCauldronLevel(Level level, BlockPos pos, AspectCauldronBlockEntity cauldron) {
+        BlockState currentState = level.getBlockState(pos);
+        if (!(currentState.getBlock() instanceof AspectCauldronBlock)) return;
+        int currentLevel = currentState.getValue(LEVEL);
         if (currentLevel > 1) {
-            level.setBlock(pos, state.setValue(LEVEL, currentLevel - 1), 3);
+            level.setBlock(pos, currentState.setValue(LEVEL, currentLevel - 1), Block.UPDATE_ALL);
         } else {
-            cauldron.clearInventory();
-            // Исправлено: defaultBlockState() вместо getDefaultState()
-            level.setBlock(pos, ModBlocks.ASPECT_EMPTY_CAULDRON.get().defaultBlockState(), 3);
+            cauldron.clearForRemoval();
+            level.setBlock(pos, ModBlocks.ASPECT_EMPTY_CAULDRON.get().defaultBlockState(), Block.UPDATE_ALL);
         }
     }
 
@@ -160,34 +176,31 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
 
         // 1. Мультибутылки (со сравнением эффектов)
         if (item instanceof MultiUsePotionItem multiItem) {
-            if (cauldron.getIngredientCount() == 0) {
-                player.displayClientMessage(MSG_EMPTY, true);
+            if (cauldron.getActiveEffects().isEmpty()) {
+                if (!level.isClientSide) player.displayClientMessage(MSG_EMPTY, true);
                 return ItemInteractionResult.SUCCESS;
             }
 
-            PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-            boolean isEmpty = contents == null || (contents.potion().isEmpty() && contents.customEffects().isEmpty());
-
-            if (isEmpty) {
+            if (PotionStackAdapter.isEmptyPotion(stack)) {
                 if (!level.isClientSide) {
-                    ItemStack result = cauldron.createPotionStack(item);
+                    ItemStack result = cauldron.createPotionStack(item, player);
                     stack.consume(1, player);
                     giveItem(player, hand, result);
-                    decreaseCauldronLevel(state, level, pos, cauldron);
+                    decreaseCauldronLevel(level, pos, cauldron);
                 }
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             } else {
-                if (!isPotionMatching(stack, cauldron)) {
-                    player.displayClientMessage(Component.translatable("block.aspectalchemy.cauldron.potion_mismatch"), true);
+                if (!PotionStackAdapter.isPotionMatching(stack, cauldron.getActiveEffects())) {
+                    if (!level.isClientSide) player.displayClientMessage(MSG_POTION_MISMATCH, true);
                     return ItemInteractionResult.SUCCESS;
                 }
                 if (multiItem.getSipsLeft(stack) >= multiItem.getMaxSips()) {
-                    player.displayClientMessage(Component.translatable("block.aspectalchemy.cauldron.bottle_full"), true);
+                    if (!level.isClientSide) player.displayClientMessage(MSG_BOTTLE_FULL, true);
                     return ItemInteractionResult.SUCCESS;
                 }
                 if (!level.isClientSide) {
                     multiItem.setSipsLeft(stack, multiItem.getSipsLeft(stack) + 1);
-                    decreaseCauldronLevel(state, level, pos, cauldron);
+                    decreaseCauldronLevel(level, pos, cauldron);
                 }
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
@@ -196,113 +209,116 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
         // 2. Обычные бутылки
         Item resultItem = getBottleResult(item);
         if (resultItem != null) {
-            if (cauldron.getIngredientCount() == 0) {
-                player.displayClientMessage(MSG_EMPTY, true);
+            if (cauldron.getActiveEffects().isEmpty()) {
+                if (!level.isClientSide) player.displayClientMessage(MSG_EMPTY, true);
                 return ItemInteractionResult.SUCCESS;
             }
             if (!level.isClientSide) {
-                ItemStack potion = cauldron.createPotionStack(resultItem);
+                ItemStack potion = cauldron.createPotionStack(resultItem, player);
                 stack.consume(1, player);
                 giveItem(player, hand, potion);
-                decreaseCauldronLevel(state, level, pos, cauldron);
+                decreaseCauldronLevel(level, pos, cauldron);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         // 3. Ингредиенты
         if (AspectAlchemyData.ASPECT_MAP.containsKey(item)) {
+            if (cauldron.hasLoadedDye()) {
+                if (!level.isClientSide) player.displayClientMessage(MSG_HAS_DYE, true);
+                return ItemInteractionResult.SUCCESS;
+            }
             if (!cauldron.isBoiling()) {
-                player.displayClientMessage(MSG_NOT_BOILING, true);
+                if (!level.isClientSide) player.displayClientMessage(MSG_NOT_BOILING, true);
                 return ItemInteractionResult.SUCCESS;
             }
             if (!cauldron.canAddIngredient()) {
-                player.displayClientMessage(MSG_FULL, true);
+                if (!level.isClientSide) player.displayClientMessage(MSG_FULL, true);
                 return ItemInteractionResult.SUCCESS;
             }
             if (!level.isClientSide && cauldron.addIngredient(stack)) {
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5f, 1.0f);
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
-            return ItemInteractionResult.SUCCESS;
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         // 4. Стрелы (Tipped Arrows)
         if (item == Items.ARROW) {
-            if (cauldron.getIngredientCount() == 0) {
-                player.displayClientMessage(MSG_EMPTY, true);
+            if (cauldron.getActiveEffects().isEmpty()) {
+                if (!level.isClientSide) player.displayClientMessage(MSG_EMPTY, true);
                 return ItemInteractionResult.SUCCESS;
             }
             if (!level.isClientSide) {
-                int count = stack.getCount();
-                int tippedCount = cauldron.tipArrows(count);
-                ItemStack tippedArrows = new ItemStack(Items.TIPPED_ARROW, tippedCount);
-
-                List<MobEffectInstance> effects = cauldron.getActiveEffects();
-                tippedArrows.set(DataComponents.POTION_CONTENTS, new PotionContents(java.util.Optional.empty(), java.util.Optional.of(cauldron.getWaterColor()), effects));
-
-                stack.consume(tippedCount, player);
-                giveItem(player, hand, tippedArrows);
-                if (cauldron.consumePendingLevelDecrease()) {
-                    decreaseCauldronLevel(state, level, pos, cauldron);
+                int tippedCount = cauldron.tipArrows(stack.getCount());
+                if (tippedCount > 0) {
+                    ItemStack tippedArrows = cauldron.createTippedArrowStack(tippedCount);
+                    stack.consume(tippedCount, player);
+                    giveItem(player, hand, tippedArrows);
+                    if (cauldron.consumePendingLevelDecrease()) {
+                        decreaseCauldronLevel(level, pos, cauldron);
+                    }
+                    level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4f, 1.2f);
                 }
-                level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4f, 1.2f);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         // 5. Покраска предметов
-        if (item instanceof DyeItem dye) {
-            if (cauldron.hasLoadedDye()) {
-                player.displayClientMessage(Component.translatable("block.aspectalchemy.cauldron.dye_loaded"), true);
+        if (item instanceof DyeItem) {
+            if (cauldron.getIngredientCount() > 0) {
+                if (!level.isClientSide) player.displayClientMessage(MSG_HAS_INGREDIENTS, true);
                 return ItemInteractionResult.SUCCESS;
             }
-            if (!level.isClientSide) {
-                cauldron.loadDye(stack);
+            if (!level.isClientSide && cauldron.loadDye(stack)) {
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        if (AspectAlchemyMod.DYEABLE_ITEMS.contains(item) && cauldron.hasLoadedDye()) {
-            if (!level.isClientSide) {
-                DyeColor color = cauldron.getLoadedDyeColor();
-                int toDye = Math.min(stack.getCount(), 16);
-                ItemStack dyedStack = new ItemStack(getDyedItem(item, color), toDye);
-                stack.consume(toDye, player);
-                giveItem(player, hand, dyedStack);
-                cauldron.clearLoadedDye();
-                decreaseCauldronLevel(state, level, pos, cauldron);
-                level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        if (stack.is(ItemTags.DYEABLE) && cauldron.hasLoadedDye()) {
+            int cauldronColor = cauldron.getWaterColor();
+            Integer existingColor = PotionStackAdapter.getDyedArmorColor(stack);
+            if (existingColor == null || existingColor != (cauldronColor & 0x00FFFFFF)) {
+                if (!level.isClientSide) {
+                    ItemStack dyedStack = PotionStackAdapter.applyArmorDye(stack, cauldronColor);
+                    stack.consume(1, player);
+                    giveItem(player, hand, dyedStack);
+                    decreaseCauldronLevel(level, pos, cauldron);
+                    level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        if (AspectAlchemyMod.DYEABLE_ITEMS.contains(item) && cauldron.hasLoadedDye()) {
+            DyeColor color = cauldron.getLoadedDyeColor();
+            Item dyedItem = color != null ? getDyedItem(item, color) : Items.AIR;
+            if (dyedItem != Items.AIR && dyedItem != item) {
+                if (!level.isClientSide) {
+                    int toDye = Math.min(stack.getCount(), getMaxDyeCount(item));
+                    ItemStack dyedStack = PotionStackAdapter.createDyedBlockStack(stack, dyedItem, toDye);
+                    stack.consume(toDye, player);
+                    giveItem(player, hand, dyedStack);
+                    decreaseCauldronLevel(level, pos, cauldron);
+                    level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
         }
 
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
+    public static int getMaxDyeCount(Item item) {
+        String itemId = BuiltInRegistries.ITEM.getKey(item).getPath();
+        return (itemId.endsWith("_banner") || itemId.endsWith("_carpet")) ? 64 : 16;
+    }
+
     private void giveItem(Player player, InteractionHand hand, ItemStack stack) {
         if (player.getItemInHand(hand).isEmpty()) player.setItemInHand(hand, stack);
         else if (!player.getInventory().add(stack)) player.drop(stack, false);
-    }
-
-    private boolean isPotionMatching(ItemStack stack, AspectCauldronBlockEntity cauldron) {
-        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-        if (contents == null) return false;
-        List<MobEffectInstance> stackEffects = contents.customEffects();
-        List<MobEffectInstance> cauldronEffects = cauldron.getActiveEffects();
-        if (stackEffects.size() != cauldronEffects.size()) return false;
-        for (MobEffectInstance effect : cauldronEffects) {
-            boolean found = false;
-            for (MobEffectInstance sEffect : stackEffects) {
-                if (sEffect.getEffect() == effect.getEffect() && sEffect.getAmplifier() == effect.getAmplifier()) {
-                    found = true; break;
-                }
-            }
-            if (!found) return false;
-        }
-        return true;
     }
 
     private Item getBottleResult(Item input) {
@@ -318,8 +334,8 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
         String prefix = color.getName();
         String targetId;
         if (id.endsWith("_wool")) targetId = prefix + "_wool";
-        else if (id.endsWith("_terracotta")) targetId = prefix + "_terracotta";
-        else if (id.endsWith("_shulker_box")) targetId = prefix + "_shulker_box";
+        else if (id.equals("terracotta") || id.endsWith("_terracotta")) targetId = prefix + "_terracotta";
+        else if (id.equals("shulker_box") || id.endsWith("_shulker_box")) targetId = prefix + "_shulker_box";
         else if (id.endsWith("_banner")) targetId = prefix + "_banner";
         else if (id.endsWith("_carpet")) targetId = prefix + "_carpet";
         else if (id.equals("candle") || id.endsWith("_candle")) targetId = prefix + "_candle";

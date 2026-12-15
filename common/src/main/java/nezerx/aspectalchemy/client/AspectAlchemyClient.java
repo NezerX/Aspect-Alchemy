@@ -1,0 +1,86 @@
+package nezerx.aspectalchemy.client;
+
+import dev.architectury.event.events.client.ClientTooltipEvent;
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
+import dev.architectury.registry.item.ItemPropertiesRegistry;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.alchemy.AlchemyConstants;
+import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
+import nezerx.aspectalchemy.data.AspectAlchemyData;
+import nezerx.aspectalchemy.init.ModBlocks;
+import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.MultiUsePotionItem;
+import nezerx.aspectalchemy.item.PotionStackAdapter;
+import nezerx.aspectalchemy.util.RomanNumerals;
+
+import java.util.List;
+
+public final class AspectAlchemyClient {
+    private AspectAlchemyClient() {}
+
+    public static void init() {
+        RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.ASPECT_CAULDRON.get());
+
+        ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
+            if (world != null && pos != null) {
+                var be = world.getBlockEntity(pos);
+                if (be instanceof AspectCauldronBlockEntity cauldron) {
+                    return cauldron.getWaterColor();
+                }
+            }
+            return AlchemyConstants.DEFAULT_WATER_COLOR;
+        }, ModBlocks.ASPECT_CAULDRON);
+
+        ColorHandlerRegistry.registerItemColors((stack, tintIndex) -> {
+            if (tintIndex == 0) {
+                return PotionStackAdapter.getPotionColor(stack) | 0xDD000000;
+            }
+            return -1;
+        }, ModItems.POTION_SMALL, ModItems.POTION_MEDIUM, ModItems.POTION_LARGE);
+
+        registerItemProperties();
+
+        ClientTooltipEvent.ITEM.register((stack, lines, tooltipContext, tooltipFlag) -> {
+            var player = Minecraft.getInstance().player;
+            if (player == null || !player.isCreative()) return;
+
+            List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.ASPECT_MAP.get(stack.getItem());
+            if (entries == null || entries.isEmpty()) return;
+
+            lines.add(Component.empty());
+            lines.add(Component.translatable("item.aspectalchemy.tooltip.aspects")
+                    .withStyle(ChatFormatting.DARK_AQUA));
+
+            for (AspectAlchemyData.AspectEntry entry : entries) {
+                ChatFormatting color = entry.effect().isBeneficial() ? ChatFormatting.AQUA : ChatFormatting.RED;
+                String power = entry.power() > 1 ? " (" + RomanNumerals.format(entry.power()) + ")" : "";
+                lines.add(Component.literal("  • ")
+                        .withStyle(ChatFormatting.GRAY)
+                        .append(Component.translatable(entry.effect().getDescriptionId()).withStyle(color))
+                        .append(Component.literal(power).withStyle(ChatFormatting.GRAY))
+                );
+            }
+        });
+    }
+
+    private static void registerItemProperties() {
+        ResourceLocation sipsUsedId = ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "sips_used");
+        registerSipProperty(ModItems.POTION_SMALL.get(), sipsUsedId);
+        registerSipProperty(ModItems.POTION_MEDIUM.get(), sipsUsedId);
+        registerSipProperty(ModItems.POTION_LARGE.get(), sipsUsedId);
+    }
+
+    private static void registerSipProperty(Item item, ResourceLocation id) {
+        if (item instanceof MultiUsePotionItem multi) {
+            ItemPropertiesRegistry.register(item, id, (stack, level, entity, seed) ->
+                    (float) (multi.getMaxSips() - multi.getSipsLeft(stack)) / multi.getMaxSips());
+        }
+    }
+}

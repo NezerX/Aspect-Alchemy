@@ -1,0 +1,237 @@
+package nezerx.aspectalchemy.alchemy;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class CauldronState {
+    public record HeatUpdate(boolean boilingChanged, boolean dirty) {}
+
+    private final List<ItemStack> inventory;
+    private final List<DyeColor> loadedDyes = new ArrayList<>();
+    private int tippedArrowsUsed = 0;
+    private int heatTicks = 0;
+    private boolean pendingLevelDecrease = false;
+
+    private @Nullable AlchemyEngine.BrewResult cachedBrew = null;
+    private @Nullable Integer cachedWaterColor = null;
+
+    public CauldronState() {
+        this.inventory = new ArrayList<>(AlchemyConstants.MAX_INGREDIENTS);
+        for (int i = 0; i < AlchemyConstants.MAX_INGREDIENTS; i++) {
+            this.inventory.add(ItemStack.EMPTY);
+        }
+    }
+
+    public HeatUpdate tickHeat(boolean hasHeatBelow) {
+        if (hasHeatBelow) {
+            if (heatTicks < AlchemyConstants.BOIL_TICKS) {
+                heatTicks = Math.min(AlchemyConstants.BOIL_TICKS, heatTicks + AlchemyConstants.HEAT_CHECK_INTERVAL);
+                return new HeatUpdate(heatTicks == AlchemyConstants.BOIL_TICKS, true);
+            }
+        } else {
+            if (heatTicks > 0) {
+                heatTicks = 0;
+                return new HeatUpdate(true, true);
+            }
+        }
+        return new HeatUpdate(false, false);
+    }
+
+    public boolean isBoiling() {
+        return heatTicks >= AlchemyConstants.BOIL_TICKS;
+    }
+
+    public boolean canAddIngredient() {
+        return getIngredientCount() < AlchemyConstants.MAX_INGREDIENTS;
+    }
+
+    public int getIngredientCount() {
+        int count = 0;
+        for (ItemStack stack : inventory) {
+            if (!stack.isEmpty()) count++;
+        }
+        return count;
+    }
+
+    public boolean addIngredient(ItemStack stack) {
+        if (stack.isEmpty() || !canAddIngredient() || hasLoadedDye()) return false;
+        for (ItemStack existing : inventory) {
+            if (!existing.isEmpty() && existing.is(stack.getItem())) return false;
+        }
+        for (int i = 0; i < inventory.size(); i++) {
+            if (inventory.get(i).isEmpty()) {
+                inventory.set(i, stack.copyWithCount(1));
+                invalidateCache();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void clearInventory() {
+        for (int i = 0; i < inventory.size(); i++) {
+            inventory.set(i, ItemStack.EMPTY);
+        }
+        invalidateCache();
+    }
+
+    public boolean loadDye(ItemStack stack) {
+        if (getIngredientCount() > 0 || !(stack.getItem() instanceof DyeItem dyeItem)) return false;
+        loadedDyes.add(dyeItem.getDyeColor());
+        invalidateCache();
+        return true;
+    }
+
+    public boolean hasLoadedDye() {
+        return !loadedDyes.isEmpty();
+    }
+
+    public @Nullable DyeColor getLoadedDyeColor() {
+        if (loadedDyes.isEmpty()) return null;
+        if (loadedDyes.size() == 1) return loadedDyes.get(0);
+        return DyeMixer.findNearestDyeColor(getWaterColor());
+    }
+
+    public ItemStack getLoadedDyeStack() {
+        DyeColor color = getLoadedDyeColor();
+        return color != null ? new ItemStack(DyeItem.byColor(color)) : ItemStack.EMPTY;
+    }
+
+    public void clearLoadedDye() {
+        if (!loadedDyes.isEmpty()) {
+            loadedDyes.clear();
+            invalidateCache();
+        }
+    }
+
+    public void clearAll() {
+        for (int i = 0; i < inventory.size(); i++) {
+            inventory.set(i, ItemStack.EMPTY);
+        }
+        loadedDyes.clear();
+        invalidateCache();
+    }
+
+    public List<ItemStack> getInventory() {
+        return inventory;
+    }
+
+    public void invalidateCache() {
+        cachedBrew = null;
+        cachedWaterColor = null;
+    }
+
+    public AlchemyEngine.BrewResult getBrewResult() {
+        if (cachedBrew == null) {
+            cachedBrew = AlchemyEngine.brew(inventory);
+        }
+        return cachedBrew;
+    }
+
+    public List<MobEffectInstance> getActiveEffects() {
+        return getBrewResult().activeEffects();
+    }
+
+    public int getWaterColor() {
+        if (cachedWaterColor == null) {
+            cachedWaterColor = !loadedDyes.isEmpty()
+                    ? DyeMixer.blendColors(loadedDyes)
+                    : getBrewResult().waterColor();
+        }
+        return cachedWaterColor;
+    }
+
+    public boolean canTipArrows() {
+        return !getBrewResult().isEmpty() && tippedArrowsUsed < AlchemyConstants.ARROWS_PER_LEVEL;
+    }
+
+    public int getRemainingArrows() {
+        return AlchemyConstants.ARROWS_PER_LEVEL - tippedArrowsUsed;
+    }
+
+    public boolean consumePendingLevelDecrease() {
+        if (pendingLevelDecrease) {
+            pendingLevelDecrease = false;
+            return true;
+        }
+        return false;
+    }
+
+    public int tipArrows(int count) {
+        int canTip = Math.min(count, getRemainingArrows());
+        if (canTip <= 0) return 0;
+        tippedArrowsUsed += canTip;
+        if (tippedArrowsUsed >= AlchemyConstants.ARROWS_PER_LEVEL) {
+            tippedArrowsUsed = 0;
+            pendingLevelDecrease = true;
+        }
+        invalidateCache();
+        return canTip;
+    }
+
+    public void loadFromTag(CompoundTag tag, HolderLookup.Provider registries) {
+        tippedArrowsUsed = tag.getInt("TippedArrowsUsed");
+        for (int i = 0; i < inventory.size(); i++) {
+            inventory.set(i, ItemStack.EMPTY);
+        }
+        ListTag list = tag.getList("Items", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag slot = list.getCompound(i);
+            int slotIdx = slot.getByte("Slot");
+            if (slotIdx >= 0 && slotIdx < inventory.size()) {
+                inventory.set(slotIdx, ItemStack.parseOptional(registries, slot));
+            }
+        }
+        loadedDyes.clear();
+        if (tag.contains("LoadedDyes", Tag.TAG_LIST)) {
+            ListTag dyeList = tag.getList("LoadedDyes", Tag.TAG_STRING);
+            for (int i = 0; i < dyeList.size(); i++) {
+                DyeColor color = DyeColor.byName(dyeList.getString(i), null);
+                if (color != null) loadedDyes.add(color);
+            }
+        } else if (tag.contains("LoadedDye", Tag.TAG_COMPOUND)) {
+            ItemStack legacyDye = ItemStack.parseOptional(registries, tag.getCompound("LoadedDye"));
+            if (legacyDye.getItem() instanceof DyeItem dyeItem) {
+                loadedDyes.add(dyeItem.getDyeColor());
+            }
+        }
+        heatTicks = tag.getInt("HeatTicks");
+        pendingLevelDecrease = tag.getBoolean("PendingLevelDecrease");
+        invalidateCache();
+    }
+
+    public void saveToTag(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("TippedArrowsUsed", tippedArrowsUsed);
+        tag.putInt("HeatTicks", heatTicks);
+        tag.putBoolean("PendingLevelDecrease", pendingLevelDecrease);
+        ListTag list = new ListTag();
+        for (int i = 0; i < inventory.size(); i++) {
+            if (!inventory.get(i).isEmpty()) {
+                Tag itemTag = inventory.get(i).saveOptional(registries);
+                if (itemTag instanceof CompoundTag slot) {
+                    slot.putByte("Slot", (byte) i);
+                    list.add(slot);
+                }
+            }
+        }
+        tag.put("Items", list);
+        if (!loadedDyes.isEmpty()) {
+            ListTag dyeList = new ListTag();
+            for (DyeColor color : loadedDyes) {
+                dyeList.add(StringTag.valueOf(color.getName()));
+            }
+            tag.put("LoadedDyes", dyeList);
+        }
+    }
+}

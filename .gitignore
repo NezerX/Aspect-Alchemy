@@ -1,6 +1,5 @@
 # Gradle
 .gradle/
-gradle/
 build/
 out/
 classes/
@@ -96,9 +95,9 @@ common/run/
 **/processIncludeJars/
 
 # Mod specific runtime files
-**/patchouli_data.json
-**/patchouli_books/
-**/jade/
+**/run/**/patchouli_data.json
+**/run/**/patchouli_books/
+**/run/**/jade/
 **/config/
 **/crash-reports/
 **/logs/
@@ -143,7 +142,6 @@ pnpm-debug.log*
 test-output/
 test-suites/
 surefire-reports/
-**/test/
 
 # Local configuration
 local.properties

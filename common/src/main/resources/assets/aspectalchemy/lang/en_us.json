@@ -3,8 +3,19 @@
   "block.aspectalchemy.aspect_cauldron": "Aspect Cauldron",
   "item.aspectalchemy.potion.prefix.beneficial": "Potion of",
   "item.aspectalchemy.potion.prefix.harmful": "Bane of",
+  "item.aspectalchemy.arrow.prefix.beneficial": "Arrow of",
+  "item.aspectalchemy.arrow.prefix.harmful": "Arrow of",
   "item.aspectalchemy.potion.conjunction": "and",
   "item.aspectalchemy.tooltip.aspects": "Discovered aspects:",
+
+  "block.aspectalchemy.cauldron.not_boiling": "The cauldron is not boiling",
+  "block.aspectalchemy.cauldron.empty": "The cauldron has no active effects",
+  "block.aspectalchemy.cauldron.full": "The cauldron is full",
+  "block.aspectalchemy.cauldron.has_dye": "The cauldron contains dye",
+  "block.aspectalchemy.cauldron.has_ingredients": "The cauldron already contains ingredients",
+  "block.aspectalchemy.cauldron.potion_mismatch": "Potion effects do not match",
+  "block.aspectalchemy.cauldron.bottle_full": "The bottle is already full",
+  "block.aspectalchemy.cauldron.dye_loaded": "The cauldron already contains dye",
 
   "item.aspectalchemy.glass_bottle_small": "Small glass bottle",
   "item.aspectalchemy.glass_bottle_medium": "Medium glass bottle",
@@ -13,10 +24,11 @@
   "item.aspectalchemy.potion_medium": "Medium potion",
   "item.aspectalchemy.potion_large": "Large potion",
   "item.aspectalchemy.tooltip.sips": "Sips: %s / %s",
+  "jade.aspectalchemy.dye": "Dye:",
+  "jade.aspectalchemy.effects": "Effects:",
 
   "item.aspectalchemy.alchemists_guide": "Alchemists Guide",
 
-  "---": "Ключи для твоих эффектов (declined)",
   "effect.aspectalchemy.declined.wither": "Wither",
   "effect.aspectalchemy.declined.invisibility": "Invisibility",
   "effect.aspectalchemy.declined.speed": "Speed",
@@ -50,8 +62,9 @@
   "effect.aspectalchemy.declined.resistance": "Resistance",
   "effect.aspectalchemy.declined.slowness": "Slowness",
   "effect.aspectalchemy.declined.unluck": "Bad Luck",
+  "effect.aspectalchemy.declined.dolphins_grace": "Dolphin's Grace",
+  "effect.aspectalchemy.declined.hero_of_the_village": "Hero of the Village",
 
-  "---": "Локализация для динамических зелий в креативе",
   "item.aspectalchemy.potion_small.effect.empty": "Small Water Bottle",
   "item.aspectalchemy.potion_medium.effect.empty": "Medium Water Bottle",
   "item.aspectalchemy.potion_large.effect.empty": "Large Water Bottle",

@@ -1,0 +1,136 @@
+package nezerx.aspectalchemy.item;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
+import nezerx.aspectalchemy.init.ModDataComponents;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Isolates all Minecraft 1.21.1 {@link DataComponents} reads and writes behind a single adapter
+ * so item serialization can be swapped cleanly across Minecraft versions.
+ */
+public final class PotionStackAdapter {
+    private PotionStackAdapter() {}
+
+    public static ItemStack createPotionStack(Item targetPotionItem, AlchemyEngine.BrewResult brew) {
+        ItemStack bottle = new ItemStack(targetPotionItem);
+        if (brew.isEmpty()) return bottle;
+
+        if (targetPotionItem instanceof MultiUsePotionItem multiPotion) {
+            setSipsLeft(bottle, 1, multiPotion.getMaxSips());
+        }
+
+        PotionContents contents = new PotionContents(
+                Optional.empty(),
+                Optional.of(brew.waterColor()),
+                brew.getBottleEffects()
+        );
+        bottle.set(DataComponents.POTION_CONTENTS, contents);
+        bottle.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(false));
+        return bottle;
+    }
+
+    public static ItemStack createTippedArrowStack(int count, AlchemyEngine.BrewResult brew) {
+        ItemStack arrow = new ItemStack(Items.TIPPED_ARROW, count);
+        if (brew.isEmpty()) return arrow;
+
+        PotionContents contents = new PotionContents(
+                Optional.empty(),
+                Optional.of(brew.waterColor()),
+                brew.activeEffects()
+        );
+        arrow.set(DataComponents.POTION_CONTENTS, contents);
+        arrow.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(true));
+        return arrow;
+    }
+
+    public static ItemStack createColoredIconStack(int color) {
+        ItemStack stack = new ItemStack(Items.POTION);
+        stack.set(DataComponents.POTION_CONTENTS,
+                new PotionContents(Optional.empty(), Optional.of(color), List.of()));
+        return stack;
+    }
+
+    public static boolean isEmptyPotion(ItemStack stack) {
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        return contents == null || (contents.potion().isEmpty() && contents.customEffects().isEmpty());
+    }
+
+    public static boolean isWaterBottle(ItemStack stack) {
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        return contents != null && contents.is(Potions.WATER);
+    }
+
+    public static int getPotionColor(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getColor();
+    }
+
+    public static boolean isPotionMatching(ItemStack stack, List<MobEffectInstance> activeEffects) {
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        if (contents == null) return false;
+        List<MobEffectInstance> stackEffects = contents.customEffects();
+        if (stackEffects.size() != activeEffects.size()) return false;
+        for (MobEffectInstance effect : activeEffects) {
+            boolean found = false;
+            for (MobEffectInstance sEffect : stackEffects) {
+                if (sEffect.getEffect() == effect.getEffect() && sEffect.getAmplifier() == effect.getAmplifier()) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        }
+        return true;
+    }
+
+    public static int getSipsLeft(ItemStack stack, int maxSips) {
+        Integer sips = stack.get(ModDataComponents.SIPS_LEFT.get());
+        return sips != null ? Math.clamp(sips, 0, maxSips) : maxSips;
+    }
+
+    public static void setSipsLeft(ItemStack stack, int sips, int maxSips) {
+        stack.set(ModDataComponents.SIPS_LEFT.get(), Math.clamp(sips, 0, maxSips));
+    }
+
+    public static Iterable<MobEffectInstance> getAllEffects(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getAllEffects();
+    }
+
+    public static @Nullable Integer getDyedArmorColor(ItemStack stack) {
+        DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
+        return dyed != null ? (dyed.rgb() & 0x00FFFFFF) : null;
+    }
+
+    public static ItemStack applyArmorDye(ItemStack input, int rgb) {
+        ItemStack result = input.copyWithCount(1);
+        result.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb, true));
+        return result;
+    }
+
+    public static ItemStack createDyedBlockStack(ItemStack input, Item dyedItem, int count) {
+        if (input.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof ShulkerBoxBlock) {
+            ItemStack result = new ItemStack(dyedItem, count);
+            if (input.has(DataComponents.CONTAINER)) {
+                result.set(DataComponents.CONTAINER, input.get(DataComponents.CONTAINER));
+            }
+            if (input.has(DataComponents.CUSTOM_NAME)) {
+                result.set(DataComponents.CUSTOM_NAME, input.get(DataComponents.CUSTOM_NAME));
+            }
+            return result;
+        }
+        return new ItemStack(dyedItem, count);
+    }
+}

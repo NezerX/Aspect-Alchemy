@@ -1,16 +1,20 @@
 package nezerx.aspectalchemy.item;
 
+import dev.architectury.platform.Platform;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.resources.ResourceLocation;
 import nezerx.aspectalchemy.AspectAlchemyMod;
-import vazkii.patchouli.api.PatchouliAPI;
+import nezerx.aspectalchemy.compat.patchouli.PatchouliCompat;
 
 public class AlchemistsGuideItem extends Item {
+
+    private static final ResourceLocation BOOK_ID =
+            ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "alchemists_guide");
 
     public AlchemistsGuideItem(Properties properties) {
         super(properties);
@@ -19,22 +23,9 @@ public class AlchemistsGuideItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        ResourceLocation bookId = ResourceLocation.fromNamespaceAndPath("aspectalchemy", "alchemists_guide");
 
-        if (level.isClientSide) {
-            try {
-                var api = PatchouliAPI.get();
-                AspectAlchemyMod.LOGGER.info("[AA] API stub? {}", api.isStub());
-                try {
-                    var subtitle = api.getSubtitle(bookId);
-                    AspectAlchemyMod.LOGGER.info("[AA] Book found! Subtitle: {}", subtitle);
-                } catch (IllegalArgumentException e) {
-                    AspectAlchemyMod.LOGGER.error("[AA] Book NOT found: {}", e.getMessage());
-                }
-                api.openBookGUI(bookId);
-            } catch (Exception e) {
-                AspectAlchemyMod.LOGGER.error("[AA] Failed!", e);
-            }
+        if (level.isClientSide && Platform.isModLoaded("patchouli")) {
+            PatchouliCompat.openBook(BOOK_ID);
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
