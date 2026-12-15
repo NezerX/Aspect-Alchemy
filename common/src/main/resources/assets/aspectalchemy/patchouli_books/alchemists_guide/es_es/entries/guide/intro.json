@@ -14,7 +14,7 @@
     {
       "type": "patchouli:text",
       "title": "Potencia y Baño",
-      "text": "La intensidad de un efecto escala según su resonancia:$(br2)• $(6)Nivel I$(0): 2 aspectos coincidentes.$(br)• $(6)Nivel II$(0): 3 aspectos coincidentes (el límite para ingredientes comunes).$(br)• $(6)Nivel III$(0): Requiere al menos un ingrediente raro de aspecto doble (Fragmento de Eco, Rosa del Wither, Antorchaflor o Planta Odre).$(br2)Bañarse en el caldero consume gradualmente el agua; los efectos $(6)instantáneos$(0) (Curación o Daño) gastan $(6)1 nivel de agua por pulso$(0)."
+      "text": "La fuerza del efecto escala según la resonancia:$(br2)• $(6)Nivel I$(0): 2 aspectos iguales.$(br)• $(6)Nivel II$(0): 3 aspectos iguales (límite de ingredientes comunes).$(br)• $(6)Nivel III$(0): Requiere un ingrediente raro doble (Fragmento de Eco, Rosa del Wither, Antorchaflor o Planta Odre).$(br2)• $(6)Jugadores$(0): Bañarse extiende efectos $(6)+15s/s$(0) (hasta 3 min), gastando agua gradualmente.$(br)• $(6)Mobs$(0): Reciben efectos $(6)sin gastar agua$(0).$(br)• $(6)Instantáneos$(0): Los pulsos gastan 1 nivel de agua con jugadores."
     },
     {
       "type": "aspectalchemy:cauldron_arrows"

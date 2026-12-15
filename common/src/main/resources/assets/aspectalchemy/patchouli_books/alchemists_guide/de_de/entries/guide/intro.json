@@ -14,7 +14,7 @@
     {
       "type": "patchouli:text",
       "title": "Stärke & Baden",
-      "text": "Die Stufe eines Effekts wächst mit seiner Aspekt-Resonanz:$(br2)• $(6)Stufe I$(0): 2 passende Aspekte.$(br)• $(6)Stufe II$(0): 3 passende Aspekte (das Maximum für gewöhnliche Zutaten).$(br)• $(6)Stufe III$(0): Erfordert mindestens eine seltene Doppelaspekt-Zutat (Echoscherbe, Witherrose, Fackellilie oder Kannenpflanze).$(br2)Das Baden im Kessel verbraucht nach und nach Wasser; $(6)sofortige$(0) Effekte (Sofortheilung/-schaden) verbrauchen $(6)1 Wasserstufe pro Impuls$(0)."
+      "text": "Die Effektstufe wächst mit der Aspekt-Resonanz:$(br2)• $(6)Stufe I$(0): 2 passende Aspekte.$(br)• $(6)Stufe II$(0): 3 passende Aspekte (Limit für normale Zutaten).$(br)• $(6)Stufe III$(0): Erfordert eine seltene Doppelaspekt-Zutat (Echoscherbe, Witherrose, Fackellilie oder Kannenpflanze).$(br2)• $(6)Spieler$(0): Baden verlängert Effekte um $(6)+15s/s$(0) (bis zu 3 Min.) und verbraucht langsam Wasser.$(br)• $(6)Kreaturen$(0): Erhalten Effekte $(6)ohne Wasserverbrauch$(0).$(br)• $(6)Sofort$(0): Impulse verbrauchen bei Spielern 1 Wasserstufe."
     },
     {
       "type": "aspectalchemy:cauldron_arrows"

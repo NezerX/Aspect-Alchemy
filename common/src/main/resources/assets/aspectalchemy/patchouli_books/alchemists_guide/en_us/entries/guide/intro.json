@@ -14,7 +14,7 @@
     {
       "type": "patchouli:text",
       "title": "Potency & Bathing",
-      "text": "The strength of a manifested effect scales with its aspect resonance:$(br2)• $(6)Level I$(0): 2 matching aspects.$(br)• $(6)Level II$(0): 3 matching aspects (the cap for regular single-aspect ingredients).$(br)• $(6)Level III$(0): Requires at least one rare double-aspect ingredient (such as Echo Shard, Wither Rose, Torchflower, or Pitcher Plant).$(br2)Bathing in the cauldron gradually consumes its water levels; $(6)instantaneous$(0) effects (Instant Health/Damage) drain $(6)1 water level per pulse$(0)."
+      "text": "Effect strength scales with aspect resonance:$(br2)• $(6)Level I$(0): 2 matching aspects.$(br)• $(6)Level II$(0): 3 matching aspects (cap for regular ingredients).$(br)• $(6)Level III$(0): Requires a rare double-aspect ingredient (Echo Shard, Wither Rose, Torchflower, or Pitcher Plant).$(br2)• $(6)Players$(0): Bathing extends effects by $(6)+15s/s$(0) (up to 3 min), slowly draining water.$(br)• $(6)Mobs$(0): Receive refreshing effects $(6)without draining water$(0).$(br)• $(6)Instant$(0): Pulses drain 1 water level when affecting players."
     },
     {
       "type": "aspectalchemy:cauldron_arrows"
