@@ -3,7 +3,7 @@
     { "type": "patchouli:item", "item": "minecraft:water_bucket", "x": 20, "y": 10 },
     { "type": "patchouli:item", "item": "minecraft:red_mushroom", "x": 48, "y": 10 },
     { "type": "patchouli:item", "item": "minecraft:redstone", "x": 76, "y": 10 },
-    { "type": "patchouli:item", "item": "aspectalchemy:aspect_cauldron", "x": 48, "y": 45 },
+    { "type": "patchouli:item", "item": "minecraft:cauldron", "x": 48, "y": 45 },
     { "type": "patchouli:image", "image": "aspectalchemy:textures/gui/arrow.png", "x": 72, "y": 48, "width": 16, "height": 13 },
     { "type": "patchouli:item", "item": "minecraft:potion[potion_contents={potion:'minecraft:strength'}]", "x": 94, "y": 45 },
     { "type": "patchouli:item", "item": "minecraft:campfire", "x": 10, "y": 80 },

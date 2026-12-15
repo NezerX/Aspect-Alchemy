@@ -56,6 +56,7 @@
   "item.aspectalchemy.arrow.prefix.harmful": "Vergifteter Pfeil der",
   "jade.aspectalchemy.dye": "Farbstoff:",
   "jade.aspectalchemy.effects": "Effekte:",
+  "jade.aspectalchemy.boiling": "Kocht",
   "block.aspectalchemy.cauldron.armor_too_weak": "Für Rüstungsinfusion sind nicht-sofortige Effekte der Stufe II+ nötig",
   "tooltip.aspectalchemy.infused_effects": "Infusions-Effekte:",
   "commands.aspectalchemy.discovery.grant_all": "Alle Aspekt-Entdeckungen für %s Spieler freigeschaltet",

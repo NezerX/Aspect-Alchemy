@@ -55,6 +55,10 @@ public class CauldronState {
         return heatTicks >= AlchemyConstants.boilTicks();
     }
 
+    public void markBoiling() {
+        this.heatTicks = AlchemyConstants.boilTicks();
+    }
+
     public boolean canAddIngredient() {
         return getIngredientCount() < AlchemyConstants.MAX_INGREDIENTS;
     }
@@ -98,6 +102,10 @@ public class CauldronState {
 
     public boolean hasLoadedDye() {
         return !loadedDyes.isEmpty();
+    }
+
+    public boolean isOnlyDye(DyeColor color) {
+        return loadedDyes.size() == 1 && loadedDyes.get(0) == color;
     }
 
     public @Nullable DyeColor getLoadedDyeColor() {

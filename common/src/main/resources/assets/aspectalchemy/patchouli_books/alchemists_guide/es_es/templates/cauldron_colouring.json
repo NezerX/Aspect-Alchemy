@@ -13,6 +13,6 @@
     { "type": "patchouli:item", "item": "minecraft:red_terracotta", "x": 90, "y": 110 },
     { "type": "patchouli:item", "item": "minecraft:red_dye", "x": 50, "y": 60 },
     { "type": "patchouli:image", "image": "aspectalchemy:textures/gui/arrow.png", "x": 50, "y": 88, "width": 16, "height": 13 },
-    { "type": "patchouli:item", "item": "aspectalchemy:aspect_cauldron", "x": 50, "y": 85 }
+    { "type": "patchouli:item", "item": "minecraft:cauldron", "x": 50, "y": 85 }
   ]
 }

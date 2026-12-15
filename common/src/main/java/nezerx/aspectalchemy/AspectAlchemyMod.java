@@ -6,6 +6,7 @@ import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -13,10 +14,12 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.command.AspectAlchemyCommands;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.AspectReloadListener;
+import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import nezerx.aspectalchemy.data.DiscoverySavedData;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
@@ -53,6 +56,7 @@ public class AspectAlchemyMod {
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "aspects")
         );
         LifecycleEvent.SERVER_STARTED.register(AspectReloadListener::onTagsBoundAndReloaded);
+        TickEvent.SERVER_LEVEL_POST.register(CauldronManager::tickServerLevel);
         AspectAlchemyCommands.register();
         PlayerEvent.PLAYER_JOIN.register(player -> {
             AspectAlchemyNetworking.sendToPlayer(player);
@@ -60,7 +64,16 @@ public class AspectAlchemyMod {
             data.migrateLegacyAdvancements(player);
             data.unlockFirstForInventory(player);
             AspectAlchemyNetworking.sendFullDiscoverySync(player);
+            CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel());
         });
+        PlayerEvent.CHANGE_DIMENSION.register((player, oldLevel, newLevel) -> {
+            ServerLevel target = player.server.getLevel(newLevel);
+            if (target != null) {
+                CauldronWorldSavedData.get(target).sendAllToPlayer(player, target);
+            }
+        });
+        PlayerEvent.PLAYER_RESPAWN.register((player, conqueredEnd, removalReason) ->
+                CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel()));
         PlayerEvent.PICKUP_ITEM_POST.register((player, entity, stack) -> {
             if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty() && AspectAlchemyData.hasAspects(stack.getItem())) {
                 DiscoverySavedData.get(serverPlayer.server)

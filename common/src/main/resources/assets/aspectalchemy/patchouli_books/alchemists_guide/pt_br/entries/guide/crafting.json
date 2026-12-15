@@ -5,13 +5,13 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Antes de iniciar a Grande Obra, os recipientes adequados devem ser forjados. O Caldeirão de Aspectos não é uma panela comum, e o vidro necessário para o armazenamento de essências deve ser reforçado com metais preciosos."
+      "text": "Antes de iniciar a Grande Obra, os recipientes adequados devem ser preparados. Um caldeirão de ferro comum serve para preparar as misturas, enquanto o vidro necessário para armazenar essências deve ser reforçado com metais preciosos."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "aspectalchemy:aspect_empty_cauldron",
-      "title": "Forjando o Caldeirão",
-      "text": "A base do seu laboratório. Um recipiente pesado forjado em cobre e ouro, projetado para suportar o calor imenso e a pressão espiritual da transmutação de aspectos."
+      "recipe": "minecraft:cauldron",
+      "title": "O Caldeirão de Alquimia",
+      "text": "A base do seu laboratório. Encha um caldeirão comum com água e coloque-o sobre uma fonte de calor como uma fogueira, fogo, bloco de magma ou lava para iniciar a transmutação de aspectos."
     },
     {
       "type": "patchouli:crafting",

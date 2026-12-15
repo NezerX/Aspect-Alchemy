@@ -5,13 +5,13 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Before one can begin the Great Work, the proper vessels must be forged. The Aspect Cauldron is no ordinary pot, and the glass required for essence storage must be reinforced with precious metals."
+      "text": "Before one can begin the Great Work, the proper vessels must be prepared. A vanilla iron Cauldron serves as your brewing vessel, while the glass required for essence storage must be reinforced with precious metals."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "aspectalchemy:aspect_empty_cauldron",
-      "title": "Forging the Cauldron",
-      "text": "The foundation of your laboratory. A heavy vessel forged from copper and gold, designed to withstand the immense heat and spiritual pressure of aspect transmutation."
+      "recipe": "minecraft:cauldron",
+      "title": "The Brewing Cauldron",
+      "text": "The foundation of your laboratory. Fill an ordinary Cauldron with water and place it above a heat source such as a campfire, fire, magma block, or lava to begin aspect transmutation."
     },
     {
       "type": "patchouli:crafting",

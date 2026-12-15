@@ -7,14 +7,20 @@ import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.item.ItemPropertiesRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.AlchemyConstants;
+import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.init.ModBlocks;
@@ -30,6 +36,18 @@ public final class AspectAlchemyClient {
 
     public static void init() {
         RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.ASPECT_CAULDRON.get());
+        RenderTypeRegistry.register(RenderType.translucent(), Blocks.WATER_CAULDRON);
+
+        ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
+            var mc = Minecraft.getInstance();
+            if (mc.level != null && pos != null) {
+                CauldronVisualState visual = ClientCauldronCache.get(mc.level.dimension().location(), pos);
+                if (visual != null && visual.hasCustomColor()) {
+                    return visual.waterColor();
+                }
+            }
+            return world != null && pos != null ? BiomeColors.getAverageWaterColor(world, pos) : -1;
+        }, Blocks.WATER_CAULDRON);
 
         ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
             if (world != null && pos != null) {
@@ -50,7 +68,20 @@ public final class AspectAlchemyClient {
 
         registerItemProperties();
 
-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ClientDiscoveryCache.clear());
+        ClientCauldronCache.setDirtyListener((dimension, positions) -> {
+            var mc = Minecraft.getInstance();
+            if (mc.level != null && mc.level.dimension().location().equals(dimension)) {
+                for (BlockPos pos : positions) {
+                    BlockState state = mc.level.getBlockState(pos);
+                    mc.level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
+                }
+            }
+        });
+
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
+            ClientDiscoveryCache.clear();
+            ClientCauldronCache.clear();
+        });
 
         ClientTooltipEvent.ITEM.register((stack, lines, tooltipContext, tooltipFlag) -> {
             List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(stack);

@@ -1,17 +1,22 @@
 package nezerx.aspectalchemy.compat.jade;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
+import net.minecraft.world.level.block.Blocks;
+import nezerx.aspectalchemy.alchemy.CauldronManager;
+import nezerx.aspectalchemy.alchemy.CauldronState;
+import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import nezerx.aspectalchemy.util.RomanNumerals;
 import snownee.jade.api.BlockAccessor;
@@ -24,6 +29,7 @@ import snownee.jade.api.ui.IElementHelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
     INSTANCE;
@@ -32,6 +38,11 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
         IElementHelper helper = IElementHelper.get();
+
+        // Compact boiling/heating status indicator
+        if (data.getBoolean("CauldronBoiling")) {
+            tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+        }
 
         // Loaded ingredients as a compact horizontal icon row
         if (data.contains("CauldronContents", Tag.TAG_LIST)) {
@@ -75,29 +86,36 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
             }
         }
 
-        // Active effects with inline tinted potion icon and Roman numerals
+        // Active effects in one compact horizontal row of MobEffect icons + Roman numerals
         if (data.contains("CauldronEffects", Tag.TAG_LIST)) {
             ListTag effects = data.getList("CauldronEffects", Tag.TAG_COMPOUND);
             if (!effects.isEmpty()) {
                 tooltip.add(Component.translatable("jade.aspectalchemy.effects").withStyle(ChatFormatting.GOLD));
+                tooltip.append(helper.spacer(4, 0));
                 for (int i = 0; i < effects.size(); i++) {
                     CompoundTag eff = effects.getCompound(i);
-                    String descId = eff.getString("descId");
+                    ResourceLocation effectId = ResourceLocation.tryParse(eff.getString("id"));
                     boolean beneficial = eff.getBoolean("beneficial");
                     int color = eff.getInt("color");
                     int amplifier = eff.getInt("amplifier");
 
-                    ItemStack iconStack = PotionStackAdapter.createColoredIconStack(color);
-
-                    MutableComponent line = Component.translatable(descId)
-                            .withStyle(beneficial ? ChatFormatting.AQUA : ChatFormatting.RED);
-                    if (amplifier > 0) {
-                        line.append(Component.literal(" " + RomanNumerals.format(amplifier + 1))
-                                .withStyle(ChatFormatting.GRAY));
+                    Optional<Holder.Reference<MobEffect>> holder = effectId != null
+                            ? BuiltInRegistries.MOB_EFFECT.getHolder(effectId)
+                            : Optional.empty();
+                    if (holder.isPresent()) {
+                        tooltip.append(JadeClientElements.mobEffect(holder.get(), 10));
+                    } else {
+                        tooltip.append(helper.item(PotionStackAdapter.createColoredIconStack(color), 0.6f));
                     }
 
-                    tooltip.add(helper.item(iconStack, 0.55f));
-                    tooltip.append(line);
+                    if (amplifier > 0) {
+                        tooltip.append(helper.spacer(1, 0));
+                        tooltip.append(Component.literal(RomanNumerals.format(amplifier + 1))
+                                .withStyle(beneficial ? ChatFormatting.AQUA : ChatFormatting.RED));
+                    }
+                    if (i + 1 < effects.size()) {
+                        tooltip.append(helper.spacer(4, 0));
+                    }
                 }
             }
         }
@@ -105,12 +123,27 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
 
     @Override
     public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-        if (!(accessor.getBlockEntity() instanceof AspectCauldronBlockEntity be)) {
+        if (!accessor.getBlockState().is(Blocks.WATER_CAULDRON)) {
+            return;
+        }
+        if (!(accessor.getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        CauldronState cauldron = CauldronWorldSavedData.get(serverLevel).getValid(serverLevel, accessor.getPosition());
+        boolean heatedBelow = CauldronManager.hasHeatSourceBelow(serverLevel, accessor.getPosition());
+        if (cauldron == null) {
+            if (heatedBelow) {
+                data.putBoolean("CauldronBoiling", true);
+            }
             return;
         }
 
+        if (cauldron.isBoiling() || heatedBelow) {
+            data.putBoolean("CauldronBoiling", true);
+        }
+
         ListTag list = new ListTag();
-        for (ItemStack stack : be.getInventory()) {
+        for (ItemStack stack : cauldron.getInventory()) {
             if (!stack.isEmpty()) {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
                 CompoundTag tag = new CompoundTag();
@@ -121,22 +154,26 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
         }
         data.put("CauldronContents", list);
 
-        if (be.hasLoadedDye()) {
-            ItemStack dye = be.getLoadedDye();
+        if (cauldron.hasLoadedDye()) {
+            ItemStack dye = cauldron.getLoadedDyeStack();
             if (!dye.isEmpty()) {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(dye.getItem());
                 CompoundTag tag = new CompoundTag();
                 tag.putString("id", id.toString());
                 tag.putInt("count", dye.getCount());
-                tag.putInt("color", be.getWaterColor());
+                tag.putInt("color", cauldron.getWaterColor());
                 data.put("JadeDye", tag);
             }
         }
 
         ListTag effectList = new ListTag();
-        for (var effect : be.getActiveEffects()) {
+        for (var effect : cauldron.getActiveEffects()) {
             var mobEffect = effect.getEffect().value();
+            ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect);
             CompoundTag eff = new CompoundTag();
+            if (effectId != null) {
+                eff.putString("id", effectId.toString());
+            }
             eff.putString("descId", mobEffect.getDescriptionId());
             eff.putBoolean("beneficial", mobEffect.isBeneficial());
             eff.putInt("color", mobEffect.getColor());

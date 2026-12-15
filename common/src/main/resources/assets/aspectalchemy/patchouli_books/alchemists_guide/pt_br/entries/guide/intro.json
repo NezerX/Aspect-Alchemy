@@ -1,7 +1,7 @@
 {
   "name": "O Caldeirão: Introdução",
   "category": "aspectalchemy:guide",
-  "icon": "aspectalchemy:aspect_cauldron",
+  "icon": "minecraft:cauldron",
   "pages": [
     {
       "type": "aspectalchemy:cauldron_scheme"

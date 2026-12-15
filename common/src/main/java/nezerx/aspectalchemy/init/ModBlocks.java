@@ -21,6 +21,7 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> ASPECT_EMPTY_CAULDRON = registerBlock("aspect_empty_cauldron",
             () -> new AspectEmptyCauldronBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON)
                     .noOcclusion()
+                    .randomTicks()
                     .strength(2.0f, 3.0f)
                     .requiresCorrectToolForDrops())
     );
@@ -34,10 +35,7 @@ public class ModBlocks {
 
     private static RegistrySupplier<Block> registerBlock(String name, Supplier<Block> blockSupplier) {
         RegistrySupplier<Block> block = BLOCKS.register(name, blockSupplier);
-        Item.Properties props = name.equals("aspect_empty_cauldron")
-                ? new Item.Properties().arch$tab(net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS)
-                : new Item.Properties();
-        ITEMS.register(name, () -> new BlockItem(block.get(), props));
+        ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         return block;
     }
 

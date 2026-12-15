@@ -4,8 +4,12 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
+    "BlockClientMixin"
   ],
   "mixins": [
+    "AbstractCauldronBlockMixin",
+    "BlockBehaviourMixin",
+    "LayeredCauldronBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

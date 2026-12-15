@@ -1,11 +1,12 @@
 package nezerx.aspectalchemy.block;
 
-import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -15,6 +16,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -55,11 +58,23 @@ public class AspectEmptyCauldronBlock extends Block {
     }
 
     @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        level.setBlock(pos, Blocks.CAULDRON.defaultBlockState(), Block.UPDATE_ALL);
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        if (!level.isClientSide) {
+            level.setBlock(pos, Blocks.CAULDRON.defaultBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.is(Items.WATER_BUCKET)) {
             if (!level.isClientSide) {
-                level.setBlock(pos, ModBlocks.ASPECT_CAULDRON.get().defaultBlockState()
-                        .setValue(AspectCauldronBlock.LEVEL, 3), Block.UPDATE_ALL);
+                level.setBlock(pos, Blocks.WATER_CAULDRON.defaultBlockState()
+                        .setValue(LayeredCauldronBlock.LEVEL, 3), Block.UPDATE_ALL);
                 level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0f, 1.0f);
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
                 player.awardStat(Stats.FILL_CAULDRON);
@@ -69,8 +84,8 @@ public class AspectEmptyCauldronBlock extends Block {
 
         if (stack.is(Items.POTION) && PotionStackAdapter.isWaterBottle(stack)) {
             if (!level.isClientSide) {
-                level.setBlock(pos, ModBlocks.ASPECT_CAULDRON.get().defaultBlockState()
-                        .setValue(AspectCauldronBlock.LEVEL, 1), Block.UPDATE_ALL);
+                level.setBlock(pos, Blocks.WATER_CAULDRON.defaultBlockState()
+                        .setValue(LayeredCauldronBlock.LEVEL, 1), Block.UPDATE_ALL);
                 level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0f, 1.0f);
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
                 player.awardStat(Stats.USE_CAULDRON);
@@ -78,6 +93,9 @@ public class AspectEmptyCauldronBlock extends Block {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
+        if (!level.isClientSide) {
+            level.setBlock(pos, Blocks.CAULDRON.defaultBlockState(), Block.UPDATE_ALL);
+        }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

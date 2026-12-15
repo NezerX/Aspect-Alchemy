@@ -56,6 +56,7 @@
   "item.aspectalchemy.arrow.prefix.harmful": "Flecha Envenenada de",
   "jade.aspectalchemy.dye": "Tinte:",
   "jade.aspectalchemy.effects": "Efectos:",
+  "jade.aspectalchemy.boiling": "Hirviendo",
   "block.aspectalchemy.cauldron.armor_too_weak": "Se requieren efectos no instantáneos de nivel II+ para infundir armadura",
   "tooltip.aspectalchemy.infused_effects": "Efectos infundidos:",
   "commands.aspectalchemy.discovery.grant_all": "Se desbloquearon todos los aspectos para %s jugador(es)",

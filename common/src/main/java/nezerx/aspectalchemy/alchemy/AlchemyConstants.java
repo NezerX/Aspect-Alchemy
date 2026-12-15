@@ -14,7 +14,6 @@ public final class AlchemyConstants {
     public static int arrowsPerLevel() { return AlchemyConfig.get().arrowsPerLevel; }
     public static int baseEffectDuration() { return AlchemyConfig.get().baseEffectDuration; }
     public static int shortenedSideEffectDuration() { return AlchemyConfig.get().shortenedSideEffectDuration; }
-    public static int bathEffectDuration() { return AlchemyConfig.get().bathEffectDuration; }
     public static int instantEffectCooldown() { return AlchemyConfig.get().instantEffectCooldown; }
     public static float boilDamage() { return AlchemyConfig.get().boilDamage; }
 }

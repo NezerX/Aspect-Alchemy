@@ -5,13 +5,13 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Bevor man mit dem Großen Werk beginnen kann, müssen die richtigen Gefäße geschmiedet werden. Der Aspektkessel ist kein gewöhnlicher Topf, und das für die Lagerung von Essenzen benötigte Glas muss mit Edelmetallen verstärkt werden."
+      "text": "Bevor man mit dem Großen Werk beginnen kann, müssen die richtigen Gefäße vorbereitet werden. Ein gewöhnlicher Eisenkessel dient zum Brauen, während das für die Lagerung von Essenzen benötigte Glas mit Edelmetallen verstärkt werden muss."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "aspectalchemy:aspect_empty_cauldron",
-      "title": "Das Schmieden des Kessels",
-      "text": "Das Fundament deines Labors. Ein schweres Gefäß aus Kupfer und Gold, geschmiedet, um der immensen Hitze und dem spirituellen Druck der Aspekt-Transmutation standzuhalten."
+      "recipe": "minecraft:cauldron",
+      "title": "Der Braukessel",
+      "text": "Das Fundament deines Labors. Fülle einen gewöhnlichen Kessel mit Wasser und stelle ihn über eine Wärmequelle wie ein Lagerfeuer, Feuer, einen Magmablock oder Lava, um die Aspekt-Transmutation zu beginnen."
     },
     {
       "type": "patchouli:crafting",

@@ -1,7 +1,6 @@
 package nezerx.aspectalchemy.compat.jade;
 
-import nezerx.aspectalchemy.block.AspectCauldronBlock;
-import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
@@ -14,7 +13,7 @@ public class AspectAlchemyJadePlugin implements IWailaPlugin {
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(
                 AspectCauldronProvider.INSTANCE,
-                AspectCauldronBlockEntity.class
+                LayeredCauldronBlock.class
         );
     }
 
@@ -22,7 +21,7 @@ public class AspectAlchemyJadePlugin implements IWailaPlugin {
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(
                 AspectCauldronProvider.INSTANCE,
-                AspectCauldronBlock.class
+                LayeredCauldronBlock.class
         );
     }
 }
