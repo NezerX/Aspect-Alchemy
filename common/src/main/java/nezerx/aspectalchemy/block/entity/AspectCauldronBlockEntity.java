@@ -1,7 +1,7 @@
 package nezerx.aspectalchemy.block.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.alchemy.CauldronState;
@@ -39,7 +41,7 @@ public class AspectCauldronBlockEntity extends BlockEntity {
     // ── Автомиграция в ванильный котёл ────────────────────────────────────────
 
     public static void tick(Level level, BlockPos pos, BlockState state, AspectCauldronBlockEntity be) {
-        if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) return;
+        if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) return;
 
         int waterLevel = state.getOptionalValue(AspectCauldronBlock.LEVEL).orElse(0);
         if (waterLevel <= 0) {
@@ -47,10 +49,7 @@ public class AspectCauldronBlockEntity extends BlockEntity {
             return;
         }
 
-        CauldronState migrated = new CauldronState();
-        CompoundTag transfer = new CompoundTag();
-        be.cauldronState.saveToTag(transfer, serverLevel.registryAccess());
-        migrated.loadFromTag(transfer, serverLevel.registryAccess());
+        CauldronState migrated = be.cauldronState.copy();
 
         int clampedLevel = Math.clamp(waterLevel, 1, 3);
         level.setBlock(pos, Blocks.WATER_CAULDRON.defaultBlockState()
@@ -65,7 +64,7 @@ public class AspectCauldronBlockEntity extends BlockEntity {
     // ── NBT ───────────────────────────────────────────────────────────────────
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return saveWithoutMetadata(registries);
     }
 
@@ -76,18 +75,18 @@ public class AspectCauldronBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        cauldronState.loadFromTag(tag, registries);
-        if (getLevel() != null && getLevel().isClientSide) {
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        cauldronState.loadFromValueInput(input);
+        if (getLevel() != null && getLevel().isClientSide()) {
             getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        cauldronState.saveToTag(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        cauldronState.saveToValueOutput(output);
     }
 
     // ── Делегаты состояния ────────────────────────────────────────────────────
@@ -154,7 +153,7 @@ public class AspectCauldronBlockEntity extends BlockEntity {
 
     private void syncToClients() {
         super.setChanged();
-        if (getLevel() != null && !getLevel().isClientSide) {
+        if (getLevel() != null && !getLevel().isClientSide()) {
             getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
     }
@@ -168,7 +167,7 @@ public class AspectCauldronBlockEntity extends BlockEntity {
     public ItemStack createPotionStack(Item targetPotionItem, @Nullable Player player) {
         AlchemyEngine.BrewResult brew = cauldronState.getBrewResult();
         ItemStack bottle = PotionStackAdapter.createPotionStack(targetPotionItem, brew);
-        if (!brew.isEmpty() && player instanceof ServerPlayer serverPlayer && getLevel() != null && !getLevel().isClientSide) {
+        if (!brew.isEmpty() && player instanceof ServerPlayer serverPlayer && getLevel() != null && !getLevel().isClientSide()) {
             checkAndUnlockAspects(serverPlayer, brew.getBottleEffects());
         }
         return bottle;
@@ -180,7 +179,7 @@ public class AspectCauldronBlockEntity extends BlockEntity {
 
     public ItemStack createTippedArrowStack(int count, @Nullable Player player) {
         AlchemyEngine.BrewResult brew = cauldronState.getBrewResult();
-        if (!brew.isEmpty() && player instanceof ServerPlayer serverPlayer && getLevel() != null && !getLevel().isClientSide) {
+        if (!brew.isEmpty() && player instanceof ServerPlayer serverPlayer && getLevel() != null && !getLevel().isClientSide()) {
             checkAndUnlockAspects(serverPlayer, brew.activeEffects());
         }
         return PotionStackAdapter.createTippedArrowStack(count, brew);
@@ -188,7 +187,7 @@ public class AspectCauldronBlockEntity extends BlockEntity {
 
     public void unlockDiscoveries(@Nullable Player player) {
         AlchemyEngine.BrewResult brew = cauldronState.getBrewResult();
-        if (!brew.isEmpty() && player instanceof ServerPlayer serverPlayer && getLevel() != null && !getLevel().isClientSide) {
+        if (!brew.isEmpty() && player instanceof ServerPlayer serverPlayer && getLevel() != null && !getLevel().isClientSide()) {
             checkAndUnlockAspects(serverPlayer, brew.activeEffects());
         }
     }

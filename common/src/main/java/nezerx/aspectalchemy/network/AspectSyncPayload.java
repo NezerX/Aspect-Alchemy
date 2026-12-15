@@ -7,7 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import nezerx.aspectalchemy.AspectAlchemyMod;
@@ -23,7 +23,7 @@ public record AspectSyncPayload(
 ) implements CustomPacketPayload {
 
     public static final Type<AspectSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "aspect_sync"));
+            new Type<>(Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "aspect_sync"));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, Map<Item, List<Holder<MobEffect>>>> ASPECT_MAP_CODEC =
             ByteBufCodecs.map(

@@ -127,6 +127,15 @@
         "minecraft:absorption",
         "minecraft:absorption"
       ]
+    },
+    {
+      "item": "minecraft:ice_ball",
+      "effects": [
+        "minecraft:freezing",
+        "minecraft:freezing",
+        "minecraft:slowness",
+        "minecraft:resistance"
+      ]
     }
   ]
 }

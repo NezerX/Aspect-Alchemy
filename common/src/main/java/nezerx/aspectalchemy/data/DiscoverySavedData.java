@@ -3,20 +3,19 @@ package nezerx.aspectalchemy.data;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.LevelResource;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 
@@ -37,29 +36,39 @@ import java.util.Set;
 import java.util.UUID;
 
 public class DiscoverySavedData extends SavedData {
-    private static final String DATA_NAME = "aspectalchemy_discoveries";
-    private static final String TAG_PLAYER_DISCOVERIES = "PlayerDiscoveries";
-    private static final String TAG_PLAYER = "Player";
-    private static final String TAG_ENTRIES = "Entries";
-    private static final String TAG_ITEM = "Item";
-    private static final String TAG_EFFECT = "Effect";
-    private static final String TAG_MIGRATED_PLAYERS = "MigratedPlayers";
+    private static final Identifier DATA_ID = Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "discoveries");
     private static final String LEGACY_DISCOVERY_PREFIX = "aspectalchemy:discovery/";
 
-    public record DiscoveryKey(ResourceLocation itemId, ResourceLocation effectId) {
+    public record DiscoveryKey(Identifier itemId, Identifier effectId) {
+        public static final Codec<DiscoveryKey> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Identifier.CODEC.fieldOf("Item").forGetter(DiscoveryKey::itemId),
+                Identifier.CODEC.fieldOf("Effect").forGetter(DiscoveryKey::effectId)
+        ).apply(instance, DiscoveryKey::new));
     }
+
+    private record PlayerDiscoveryRecord(UUID player, List<DiscoveryKey> entries) {
+        static final Codec<PlayerDiscoveryRecord> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                UUIDUtil.STRING_CODEC.fieldOf("Player").forGetter(PlayerDiscoveryRecord::player),
+                DiscoveryKey.CODEC.listOf().optionalFieldOf("Entries", List.of()).forGetter(PlayerDiscoveryRecord::entries)
+        ).apply(instance, PlayerDiscoveryRecord::new));
+    }
+
+    public static final Codec<DiscoverySavedData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            PlayerDiscoveryRecord.CODEC.listOf().optionalFieldOf("PlayerDiscoveries", List.of()).forGetter(DiscoverySavedData::toPlayerRecords),
+            UUIDUtil.STRING_CODEC.listOf().optionalFieldOf("MigratedPlayers", List.of()).forGetter(d -> List.copyOf(d.migratedPlayers))
+    ).apply(instance, DiscoverySavedData::fromCodec));
+
+    public static final SavedDataType<DiscoverySavedData> TYPE =
+            new SavedDataType<>(DATA_ID, DiscoverySavedData::new, CODEC, null);
 
     private final Map<UUID, Set<DiscoveryKey>> playerDiscoveries = new HashMap<>();
     private final Set<UUID> migratedPlayers = new HashSet<>();
 
     public static DiscoverySavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(
-                new Factory<>(DiscoverySavedData::new, DiscoverySavedData::load, null),
-                DATA_NAME
-        );
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
-    public boolean isDiscovered(UUID playerId, ResourceLocation itemId, ResourceLocation effectId) {
+    public boolean isDiscovered(UUID playerId, Identifier itemId, Identifier effectId) {
         Set<DiscoveryKey> keys = playerDiscoveries.get(playerId);
         return keys != null && keys.contains(new DiscoveryKey(itemId, effectId));
     }
@@ -77,8 +86,8 @@ public class DiscoverySavedData extends SavedData {
         List<Holder<MobEffect>> effects = AspectAlchemyData.getEffects(item);
         if (effects.isEmpty()) return Optional.empty();
 
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
-        ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(effects.get(0).value());
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+        Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(effects.get(0).value());
         if (effectId == null) return Optional.empty();
 
         DiscoveryKey key = new DiscoveryKey(itemId, effectId);
@@ -93,17 +102,12 @@ public class DiscoverySavedData extends SavedData {
     public List<DiscoveryKey> unlockFirstForInventory(ServerPlayer player) {
         List<DiscoveryKey> newlyUnlocked = new ArrayList<>();
         var inventory = player.getInventory();
-        collectFirstUnlocks(player, inventory.items, newlyUnlocked);
-        collectFirstUnlocks(player, inventory.offhand, newlyUnlocked);
-        collectFirstUnlocks(player, inventory.armor, newlyUnlocked);
-        return newlyUnlocked;
-    }
-
-    private void collectFirstUnlocks(ServerPlayer player, List<ItemStack> slots, List<DiscoveryKey> out) {
-        for (ItemStack stack : slots) {
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
             if (stack.isEmpty() || !AspectAlchemyData.hasAspects(stack.getItem())) continue;
-            unlockFirst(player, stack.getItem()).ifPresent(out::add);
+            unlockFirst(player, stack.getItem()).ifPresent(newlyUnlocked::add);
         }
+        return newlyUnlocked;
     }
 
     public boolean unlockAll(ServerPlayer player, Item item, Collection<Holder<MobEffect>> effects) {
@@ -112,12 +116,12 @@ public class DiscoverySavedData extends SavedData {
 
     public List<DiscoveryKey> unlockAndCollect(ServerPlayer player, Item item, Collection<Holder<MobEffect>> effects) {
         if (effects.isEmpty()) return Collections.emptyList();
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
         Set<DiscoveryKey> set = playerDiscoveries.computeIfAbsent(player.getUUID(), id -> new LinkedHashSet<>());
         List<DiscoveryKey> newlyUnlocked = new ArrayList<>();
 
         for (Holder<MobEffect> effectHolder : effects) {
-            ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(effectHolder.value());
+            Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(effectHolder.value());
             if (effectId == null) continue;
             DiscoveryKey key = new DiscoveryKey(itemId, effectId);
             if (set.add(key)) {
@@ -135,9 +139,9 @@ public class DiscoverySavedData extends SavedData {
         Set<DiscoveryKey> set = playerDiscoveries.computeIfAbsent(player.getUUID(), id -> new LinkedHashSet<>());
         boolean changed = false;
         for (Map.Entry<Item, List<Holder<MobEffect>>> entry : AspectAlchemyData.getAspectMap().entrySet()) {
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getKey());
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getKey());
             for (Holder<MobEffect> effect : entry.getValue()) {
-                ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
+                Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
                 if (effectId != null && set.add(new DiscoveryKey(itemId, effectId))) {
                     changed = true;
                 }
@@ -179,10 +183,10 @@ public class DiscoverySavedData extends SavedData {
     public int grantItem(ServerPlayer player, Item item) {
         List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(item);
         if (aspects.isEmpty()) return 0;
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
         int count = 0;
         for (AspectAlchemyData.AspectEntry aspect : aspects) {
-            ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspect.effect().value());
+            Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspect.effect().value());
             if (effectId != null && grant(player, new DiscoveryKey(itemId, effectId))) {
                 count++;
             }
@@ -193,7 +197,7 @@ public class DiscoverySavedData extends SavedData {
     public int revokeItem(ServerPlayer player, Item item) {
         Set<DiscoveryKey> set = playerDiscoveries.get(player.getUUID());
         if (set == null || set.isEmpty()) return 0;
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
         int before = set.size();
         set.removeIf(key -> key.itemId().equals(itemId));
         int removed = before - set.size();
@@ -213,7 +217,7 @@ public class DiscoverySavedData extends SavedData {
         }
 
         int imported = 0;
-        Path advFile = player.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR)
+        Path advFile = player.level().getServer().getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR)
                 .resolve(playerId + ".json");
 
         if (Files.isRegularFile(advFile)) {
@@ -248,8 +252,8 @@ public class DiscoverySavedData extends SavedData {
                         for (Item item : matchingItems) {
                             List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(item);
                             if (index >= 0 && index < aspects.size()) {
-                                ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
-                                ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(
+                                Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+                                Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(
                                         aspects.get(index).effect().value());
                                 if (effectId != null && grant(player, new DiscoveryKey(itemId, effectId))) {
                                     imported++;
@@ -260,7 +264,7 @@ public class DiscoverySavedData extends SavedData {
                 }
             } catch (Exception e) {
                 AspectAlchemyMod.LOGGER.warn("Failed to migrate legacy discovery advancements for {}",
-                        player.getGameProfile().getName(), e);
+                        player.getName().getString(), e);
             }
         }
 
@@ -268,7 +272,7 @@ public class DiscoverySavedData extends SavedData {
         setDirty();
         if (imported > 0) {
             AspectAlchemyMod.LOGGER.info("Migrated {} legacy aspect discoveries for {}",
-                    imported, player.getGameProfile().getName());
+                    imported, player.getName().getString());
         }
         return true;
     }
@@ -282,62 +286,23 @@ public class DiscoverySavedData extends SavedData {
         return byPath;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        ListTag playersList = new ListTag();
+    private List<PlayerDiscoveryRecord> toPlayerRecords() {
+        List<PlayerDiscoveryRecord> records = new ArrayList<>();
         for (Map.Entry<UUID, Set<DiscoveryKey>> playerEntry : playerDiscoveries.entrySet()) {
             if (playerEntry.getValue().isEmpty()) continue;
-            CompoundTag playerTag = new CompoundTag();
-            playerTag.putUUID(TAG_PLAYER, playerEntry.getKey());
-
-            ListTag entriesList = new ListTag();
-            for (DiscoveryKey key : playerEntry.getValue()) {
-                CompoundTag entryTag = new CompoundTag();
-                entryTag.putString(TAG_ITEM, key.itemId().toString());
-                entryTag.putString(TAG_EFFECT, key.effectId().toString());
-                entriesList.add(entryTag);
-            }
-            playerTag.put(TAG_ENTRIES, entriesList);
-            playersList.add(playerTag);
+            records.add(new PlayerDiscoveryRecord(playerEntry.getKey(), List.copyOf(playerEntry.getValue())));
         }
-        tag.put(TAG_PLAYER_DISCOVERIES, playersList);
-
-        ListTag migratedList = new ListTag();
-        for (UUID uuid : migratedPlayers) {
-            migratedList.add(StringTag.valueOf(uuid.toString()));
-        }
-        tag.put(TAG_MIGRATED_PLAYERS, migratedList);
-        return tag;
+        return records;
     }
 
-    public static DiscoverySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static DiscoverySavedData fromCodec(List<PlayerDiscoveryRecord> records, List<UUID> migrated) {
         DiscoverySavedData data = new DiscoverySavedData();
-
-        ListTag playersList = tag.getList(TAG_PLAYER_DISCOVERIES, Tag.TAG_COMPOUND);
-        for (int i = 0; i < playersList.size(); i++) {
-            CompoundTag playerTag = playersList.getCompound(i);
-            if (!playerTag.hasUUID(TAG_PLAYER)) continue;
-            UUID playerId = playerTag.getUUID(TAG_PLAYER);
-
-            Set<DiscoveryKey> entries = data.playerDiscoveries.computeIfAbsent(playerId, id -> new LinkedHashSet<>());
-            ListTag entriesList = playerTag.getList(TAG_ENTRIES, Tag.TAG_COMPOUND);
-            for (int j = 0; j < entriesList.size(); j++) {
-                CompoundTag entryTag = entriesList.getCompound(j);
-                ResourceLocation itemId = ResourceLocation.tryParse(entryTag.getString(TAG_ITEM));
-                ResourceLocation effectId = ResourceLocation.tryParse(entryTag.getString(TAG_EFFECT));
-                if (itemId != null && effectId != null) {
-                    entries.add(new DiscoveryKey(itemId, effectId));
-                }
+        for (PlayerDiscoveryRecord rec : records) {
+            if (!rec.entries().isEmpty()) {
+                data.playerDiscoveries.put(rec.player(), new LinkedHashSet<>(rec.entries()));
             }
         }
-
-        ListTag migratedList = tag.getList(TAG_MIGRATED_PLAYERS, Tag.TAG_STRING);
-        for (int i = 0; i < migratedList.size(); i++) {
-            try {
-                data.migratedPlayers.add(UUID.fromString(migratedList.getString(i)));
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
+        data.migratedPlayers.addAll(migrated);
         return data;
     }
 }

@@ -4,7 +4,7 @@ import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.ClientDiscoveryCache;
 import nezerx.aspectalchemy.data.DiscoverySavedData.DiscoveryKey;
@@ -18,7 +18,7 @@ public record DiscoverySyncPayload(
 ) implements CustomPacketPayload {
 
     public static final Type<DiscoverySyncPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "discovery_sync")
+            Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "discovery_sync")
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, DiscoverySyncPayload> STREAM_CODEC =
@@ -29,8 +29,8 @@ public record DiscoverySyncPayload(
                     int size = buf.readVarInt();
                     List<DiscoveryKey> entries = new ArrayList<>(size);
                     for (int i = 0; i < size; i++) {
-                        ResourceLocation itemId = buf.readResourceLocation();
-                        ResourceLocation effectId = buf.readResourceLocation();
+                        Identifier itemId = buf.readIdentifier();
+                        Identifier effectId = buf.readIdentifier();
                         entries.add(new DiscoveryKey(itemId, effectId));
                     }
                     return new DiscoverySyncPayload(fullSync, entries);
@@ -41,8 +41,8 @@ public record DiscoverySyncPayload(
                     buf.writeBoolean(payload.fullSync());
                     buf.writeVarInt(payload.entries().size());
                     for (DiscoveryKey entry : payload.entries()) {
-                        buf.writeResourceLocation(entry.itemId());
-                        buf.writeResourceLocation(entry.effectId());
+                        buf.writeIdentifier(entry.itemId());
+                        buf.writeIdentifier(entry.effectId());
                     }
                 }
             };

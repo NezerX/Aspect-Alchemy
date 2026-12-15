@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:potent_sulfur",
+    "minecraft:coal_block",
+    "minecraft:coal_block",
+    "minecraft:bone_block",
+    "minecraft:bone_block",
+    "minecraft:bone_block",
+    "minecraft:bone_block",
+    "minecraft:bone_block",
+    "minecraft:bone_block"
+  ],
+  "result": {
+    "id": "minecraft:gunpowder",
+    "count": 64
+  }
+}

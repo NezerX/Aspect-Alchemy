@@ -1,7 +1,7 @@
 package nezerx.aspectalchemy.client;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,22 +13,22 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 public final class ClientCauldronCache {
-    private static final Map<ResourceLocation, Map<BlockPos, CauldronVisualState>> CACHE = new HashMap<>();
-    private static @Nullable BiConsumer<ResourceLocation, Collection<BlockPos>> dirtyListener;
+    private static final Map<Identifier, Map<BlockPos, CauldronVisualState>> CACHE = new HashMap<>();
+    private static @Nullable BiConsumer<Identifier, Collection<BlockPos>> dirtyListener;
 
     private ClientCauldronCache() {}
 
-    public static void setDirtyListener(@Nullable BiConsumer<ResourceLocation, Collection<BlockPos>> listener) {
+    public static void setDirtyListener(@Nullable BiConsumer<Identifier, Collection<BlockPos>> listener) {
         dirtyListener = listener;
     }
 
-    public static @Nullable CauldronVisualState get(ResourceLocation dimension, BlockPos pos) {
+    public static @Nullable CauldronVisualState get(Identifier dimension, BlockPos pos) {
         Map<BlockPos, CauldronVisualState> byPos = CACHE.get(dimension);
         return byPos == null ? null : byPos.get(pos);
     }
 
     public static void applySync(
-            ResourceLocation dimension,
+            Identifier dimension,
             boolean fullSync,
             Map<BlockPos, CauldronVisualState> updates,
             List<BlockPos> removals

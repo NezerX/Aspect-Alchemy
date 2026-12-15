@@ -6,8 +6,8 @@
     "GGG"
   ],
   "key": {
-    "G": { "item": "minecraft:gold_ingot" },
-    "B": { "item": "aspectalchemy:glass_bottle_small" }
+    "G": "minecraft:gold_ingot",
+    "B": "aspectalchemy:glass_bottle_small"
   },
   "result": {
     "id": "aspectalchemy:glass_bottle_medium",

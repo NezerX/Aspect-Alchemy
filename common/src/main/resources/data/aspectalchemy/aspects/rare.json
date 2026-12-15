@@ -54,6 +54,15 @@
         "minecraft:hunger",
         "minecraft:hunger"
       ]
+    },
+    {
+      "item": "minecraft:nautilus_shell",
+      "effects": [
+        "minecraft:breath_of_the_nautilus",
+        "minecraft:breath_of_the_nautilus",
+        "minecraft:water_breathing",
+        "minecraft:resistance"
+      ]
     }
   ]
 }

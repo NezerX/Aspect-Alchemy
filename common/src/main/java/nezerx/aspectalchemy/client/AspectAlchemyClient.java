@@ -3,29 +3,23 @@ package nezerx.aspectalchemy.client;
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTooltipEvent;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
-import dev.architectury.registry.client.rendering.RenderTypeRegistry;
-import dev.architectury.registry.item.ItemPropertiesRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.AlchemyConstants;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.init.ModBlocks;
-import nezerx.aspectalchemy.init.ModItems;
-import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import nezerx.aspectalchemy.util.RomanNumerals;
 
@@ -35,42 +29,47 @@ public final class AspectAlchemyClient {
     private AspectAlchemyClient() {}
 
     public static void init() {
-        RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.ASPECT_CAULDRON.get());
-        RenderTypeRegistry.register(RenderType.translucent(), Blocks.WATER_CAULDRON);
-
-        ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
-            var mc = Minecraft.getInstance();
-            if (mc.level != null && pos != null) {
-                CauldronVisualState visual = ClientCauldronCache.get(mc.level.dimension().location(), pos);
-                if (visual != null && visual.hasCustomColor()) {
-                    return visual.waterColor();
-                }
+        BlockTintSource defaultWaterTint = BlockTintSources.water();
+        ColorHandlerRegistry.registerBlockColors(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return defaultWaterTint.color(state);
             }
-            return world != null && pos != null ? BiomeColors.getAverageWaterColor(world, pos) : -1;
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter world, BlockPos pos) {
+                var mc = Minecraft.getInstance();
+                if (mc.level != null && pos != null) {
+                    CauldronVisualState visual = ClientCauldronCache.get(mc.level.dimension().identifier(), pos);
+                    if (visual != null && visual.hasCustomColor()) {
+                        return 0xFF000000 | (visual.waterColor() & 0x00FFFFFF);
+                    }
+                }
+                return defaultWaterTint.colorInWorld(state, world, pos);
+            }
         }, Blocks.WATER_CAULDRON);
 
-        ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
-            if (world != null && pos != null) {
-                var be = world.getBlockEntity(pos);
-                if (be instanceof AspectCauldronBlockEntity cauldron) {
-                    return cauldron.getWaterColor();
+        ColorHandlerRegistry.registerBlockColors(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return 0xFF000000 | (AlchemyConstants.DEFAULT_WATER_COLOR & 0x00FFFFFF);
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter world, BlockPos pos) {
+                if (world != null && pos != null) {
+                    var be = world.getBlockEntity(pos);
+                    if (be instanceof AspectCauldronBlockEntity cauldron) {
+                        return 0xFF000000 | (cauldron.getWaterColor() & 0x00FFFFFF);
+                    }
                 }
+                return 0xFF000000 | (AlchemyConstants.DEFAULT_WATER_COLOR & 0x00FFFFFF);
             }
-            return AlchemyConstants.DEFAULT_WATER_COLOR;
         }, ModBlocks.ASPECT_CAULDRON);
-
-        ColorHandlerRegistry.registerItemColors((stack, tintIndex) -> {
-            if (tintIndex == 0) {
-                return PotionStackAdapter.getPotionColor(stack) | 0xDD000000;
-            }
-            return -1;
-        }, ModItems.POTION_SMALL, ModItems.POTION_MEDIUM, ModItems.POTION_LARGE);
-
-        registerItemProperties();
 
         ClientCauldronCache.setDirtyListener((dimension, positions) -> {
             var mc = Minecraft.getInstance();
-            if (mc.level != null && mc.level.dimension().location().equals(dimension)) {
+            if (mc.level != null && mc.level.dimension().identifier().equals(dimension)) {
                 for (BlockPos pos : positions) {
                     BlockState state = mc.level.getBlockState(pos);
                     mc.level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
@@ -124,19 +123,5 @@ public final class AspectAlchemyClient {
                 );
             }
         });
-    }
-
-    private static void registerItemProperties() {
-        ResourceLocation sipsUsedId = ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "sips_used");
-        registerSipProperty(ModItems.POTION_SMALL.get(), sipsUsedId);
-        registerSipProperty(ModItems.POTION_MEDIUM.get(), sipsUsedId);
-        registerSipProperty(ModItems.POTION_LARGE.get(), sipsUsedId);
-    }
-
-    private static void registerSipProperty(Item item, ResourceLocation id) {
-        if (item instanceof MultiUsePotionItem multi) {
-            ItemPropertiesRegistry.register(item, id, (stack, level, entity, seed) ->
-                    (float) (multi.getMaxSips() - multi.getSipsLeft(stack)) / multi.getMaxSips());
-        }
     }
 }

@@ -66,7 +66,7 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (type != ModBlockEntities.ASPECT_CAULDRON.get() || level.isClientSide) return null;
+        if (type != ModBlockEntities.ASPECT_CAULDRON.get() || level.isClientSide()) return null;
         return (l, p, s, be) -> AspectCauldronBlockEntity.tick(l, p, s, (AspectCauldronBlockEntity) be);
     }
 }

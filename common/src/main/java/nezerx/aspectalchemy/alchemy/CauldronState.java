@@ -1,14 +1,18 @@
 package nezerx.aspectalchemy.alchemy;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,6 +21,37 @@ import java.util.List;
 
 public class CauldronState {
     public record HeatUpdate(boolean boilingChanged, boolean dirty) {}
+
+    public static final Codec<CauldronState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            ItemStack.OPTIONAL_CODEC.listOf().optionalFieldOf("Items", List.of()).forGetter(s -> List.copyOf(s.inventory)),
+            DyeColor.CODEC.listOf().optionalFieldOf("LoadedDyes", List.of()).forGetter(s -> List.copyOf(s.loadedDyes)),
+            Codec.INT.optionalFieldOf("TippedArrowsUsed", 0).forGetter(s -> s.tippedArrowsUsed),
+            Codec.INT.optionalFieldOf("HeatTicks", 0).forGetter(s -> s.heatTicks),
+            Codec.BOOL.optionalFieldOf("PendingLevelDecrease", false).forGetter(s -> s.pendingLevelDecrease)
+    ).apply(instance, CauldronState::fromCodec));
+
+    private static CauldronState fromCodec(
+            List<ItemStack> items,
+            List<DyeColor> dyes,
+            int tippedArrowsUsed,
+            int heatTicks,
+            boolean pendingLevelDecrease
+    ) {
+        CauldronState state = new CauldronState();
+        int count = Math.min(items.size(), state.inventory.size());
+        for (int i = 0; i < count; i++) {
+            state.inventory.set(i, items.get(i).copy());
+        }
+        state.loadedDyes.addAll(dyes);
+        state.tippedArrowsUsed = tippedArrowsUsed;
+        state.heatTicks = heatTicks;
+        state.pendingLevelDecrease = pendingLevelDecrease;
+        return state;
+    }
+
+    public CauldronState copy() {
+        return fromCodec(inventory, loadedDyes, tippedArrowsUsed, heatTicks, pendingLevelDecrease);
+    }
 
     private final List<ItemStack> inventory;
     private final List<DyeColor> loadedDyes = new ArrayList<>();
@@ -94,8 +129,10 @@ public class CauldronState {
     }
 
     public boolean loadDye(ItemStack stack) {
-        if (getIngredientCount() > 0 || !(stack.getItem() instanceof DyeItem dyeItem)) return false;
-        loadedDyes.add(dyeItem.getDyeColor());
+        if (getIngredientCount() > 0 || !(stack.getItem() instanceof DyeItem)) return false;
+        DyeColor color = stack.get(DataComponents.DYE);
+        if (color == null) return false;
+        loadedDyes.add(color);
         invalidateCache();
         return true;
     }
@@ -116,7 +153,9 @@ public class CauldronState {
 
     public ItemStack getLoadedDyeStack() {
         DyeColor color = getLoadedDyeColor();
-        return color != null ? new ItemStack(DyeItem.byColor(color)) : ItemStack.EMPTY;
+        if (color == null) return ItemStack.EMPTY;
+        Item dyeItem = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getName() + "_dye"));
+        return dyeItem != Items.AIR ? new ItemStack(dyeItem) : ItemStack.EMPTY;
     }
 
     public void clearLoadedDye() {
@@ -196,58 +235,31 @@ public class CauldronState {
         return canTip;
     }
 
-    public void loadFromTag(CompoundTag tag, HolderLookup.Provider registries) {
-        tippedArrowsUsed = tag.getInt("TippedArrowsUsed");
+    public void loadFromValueInput(ValueInput input) {
+        tippedArrowsUsed = input.getIntOr("TippedArrowsUsed", 0);
         for (int i = 0; i < inventory.size(); i++) {
             inventory.set(i, ItemStack.EMPTY);
         }
-        ListTag list = tag.getList("Items", Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) {
-            CompoundTag slot = list.getCompound(i);
-            int slotIdx = slot.getByte("Slot");
-            if (slotIdx >= 0 && slotIdx < inventory.size()) {
-                inventory.set(slotIdx, ItemStack.parseOptional(registries, slot));
+        input.read("Items", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(items -> {
+            int count = Math.min(items.size(), inventory.size());
+            for (int i = 0; i < count; i++) {
+                inventory.set(i, items.get(i).copy());
             }
-        }
+        });
         loadedDyes.clear();
-        if (tag.contains("LoadedDyes", Tag.TAG_LIST)) {
-            ListTag dyeList = tag.getList("LoadedDyes", Tag.TAG_STRING);
-            for (int i = 0; i < dyeList.size(); i++) {
-                DyeColor color = DyeColor.byName(dyeList.getString(i), null);
-                if (color != null) loadedDyes.add(color);
-            }
-        } else if (tag.contains("LoadedDye", Tag.TAG_COMPOUND)) {
-            ItemStack legacyDye = ItemStack.parseOptional(registries, tag.getCompound("LoadedDye"));
-            if (legacyDye.getItem() instanceof DyeItem dyeItem) {
-                loadedDyes.add(dyeItem.getDyeColor());
-            }
-        }
-        heatTicks = tag.getInt("HeatTicks");
-        pendingLevelDecrease = tag.getBoolean("PendingLevelDecrease");
+        input.read("LoadedDyes", DyeColor.CODEC.listOf()).ifPresent(loadedDyes::addAll);
+        heatTicks = input.getIntOr("HeatTicks", 0);
+        pendingLevelDecrease = input.getBooleanOr("PendingLevelDecrease", false);
         invalidateCache();
     }
 
-    public void saveToTag(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("TippedArrowsUsed", tippedArrowsUsed);
-        tag.putInt("HeatTicks", heatTicks);
-        tag.putBoolean("PendingLevelDecrease", pendingLevelDecrease);
-        ListTag list = new ListTag();
-        for (int i = 0; i < inventory.size(); i++) {
-            if (!inventory.get(i).isEmpty()) {
-                Tag itemTag = inventory.get(i).saveOptional(registries);
-                if (itemTag instanceof CompoundTag slot) {
-                    slot.putByte("Slot", (byte) i);
-                    list.add(slot);
-                }
-            }
-        }
-        tag.put("Items", list);
+    public void saveToValueOutput(ValueOutput output) {
+        output.putInt("TippedArrowsUsed", tippedArrowsUsed);
+        output.putInt("HeatTicks", heatTicks);
+        output.putBoolean("PendingLevelDecrease", pendingLevelDecrease);
+        output.store("Items", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(inventory));
         if (!loadedDyes.isEmpty()) {
-            ListTag dyeList = new ListTag();
-            for (DyeColor color : loadedDyes) {
-                dyeList.add(StringTag.valueOf(color.getName()));
-            }
-            tag.put("LoadedDyes", dyeList);
+            output.store("LoadedDyes", DyeColor.CODEC.listOf(), List.copyOf(loadedDyes));
         }
     }
 }

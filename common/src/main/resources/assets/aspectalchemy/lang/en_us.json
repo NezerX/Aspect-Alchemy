@@ -67,6 +67,8 @@
   "effect.aspectalchemy.declined.unluck": "Bad Luck",
   "effect.aspectalchemy.declined.dolphins_grace": "Dolphin's Grace",
   "effect.aspectalchemy.declined.hero_of_the_village": "Hero of the Village",
+  "effect.aspectalchemy.declined.freezing": "Freezing",
+  "effect.aspectalchemy.declined.breath_of_the_nautilus": "Breath of the Nautilus",
 
   "item.aspectalchemy.potion_small.effect.empty": "Small Water Bottle",
   "item.aspectalchemy.potion_medium.effect.empty": "Medium Water Bottle",
@@ -127,6 +129,10 @@
   "item.aspectalchemy.potion_small.effect.slow_falling": "Small Potion of Slow Falling",
   "item.aspectalchemy.potion_medium.effect.slow_falling": "Medium Potion of Slow Falling",
   "item.aspectalchemy.potion_large.effect.slow_falling": "Large Potion of Slow Falling",
+
+  "item.aspectalchemy.potion_small.effect.freezing": "Small Potion of Freezing",
+  "item.aspectalchemy.potion_medium.effect.freezing": "Medium Potion of Freezing",
+  "item.aspectalchemy.potion_large.effect.freezing": "Large Potion of Freezing",
 
   "commands.aspectalchemy.discovery.grant_all": "Granted all aspect discoveries to %s player(s)",
   "commands.aspectalchemy.discovery.grant_item": "Granted %s aspect discoveries to %s player(s)",

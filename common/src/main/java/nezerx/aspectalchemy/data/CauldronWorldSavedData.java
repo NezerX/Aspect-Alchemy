@@ -1,14 +1,15 @@
 package nezerx.aspectalchemy.data;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
@@ -21,20 +22,27 @@ import java.util.List;
 import java.util.Map;
 
 public class CauldronWorldSavedData extends SavedData {
-    private static final String DATA_NAME = "aspectalchemy_cauldrons";
-    private static final String TAG_CAULDRONS = "Cauldrons";
-    private static final String TAG_X = "X";
-    private static final String TAG_Y = "Y";
-    private static final String TAG_Z = "Z";
+    private static final Identifier DATA_ID = Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "cauldrons");
+
+    private record SavedEntry(BlockPos pos, CauldronState state) {
+        static final Codec<SavedEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockPos.CODEC.fieldOf("Pos").forGetter(SavedEntry::pos),
+                CauldronState.CODEC.fieldOf("State").forGetter(SavedEntry::state)
+        ).apply(instance, SavedEntry::new));
+    }
+
+    public static final Codec<CauldronWorldSavedData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            SavedEntry.CODEC.listOf().optionalFieldOf("Cauldrons", List.of()).forGetter(CauldronWorldSavedData::toEntries)
+    ).apply(instance, CauldronWorldSavedData::fromEntries));
+
+    public static final SavedDataType<CauldronWorldSavedData> TYPE =
+            new SavedDataType<>(DATA_ID, CauldronWorldSavedData::new, CODEC, null);
 
     private final Map<BlockPos, CauldronState> cauldrons = new HashMap<>();
     private final Map<BlockPos, CauldronVisualState> lastSyncedVisuals = new HashMap<>();
 
     public static CauldronWorldSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                new Factory<>(CauldronWorldSavedData::new, CauldronWorldSavedData::load, null),
-                DATA_NAME
-        );
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public @Nullable CauldronState get(BlockPos pos) {
@@ -162,35 +170,18 @@ public class CauldronWorldSavedData extends SavedData {
         return loaded;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        ListTag list = new ListTag();
+    private List<SavedEntry> toEntries() {
+        List<SavedEntry> entries = new ArrayList<>(cauldrons.size());
         for (Map.Entry<BlockPos, CauldronState> entry : cauldrons.entrySet()) {
-            BlockPos pos = entry.getKey();
-            CompoundTag cauldronTag = new CompoundTag();
-            cauldronTag.putInt(TAG_X, pos.getX());
-            cauldronTag.putInt(TAG_Y, pos.getY());
-            cauldronTag.putInt(TAG_Z, pos.getZ());
-            entry.getValue().saveToTag(cauldronTag, registries);
-            list.add(cauldronTag);
+            entries.add(new SavedEntry(entry.getKey(), entry.getValue()));
         }
-        tag.put(TAG_CAULDRONS, list);
-        return tag;
+        return entries;
     }
 
-    public static CauldronWorldSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static CauldronWorldSavedData fromEntries(List<SavedEntry> entries) {
         CauldronWorldSavedData data = new CauldronWorldSavedData();
-        ListTag list = tag.getList(TAG_CAULDRONS, Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) {
-            CompoundTag cauldronTag = list.getCompound(i);
-            BlockPos pos = new BlockPos(
-                    cauldronTag.getInt(TAG_X),
-                    cauldronTag.getInt(TAG_Y),
-                    cauldronTag.getInt(TAG_Z)
-            );
-            CauldronState state = new CauldronState();
-            state.loadFromTag(cauldronTag, registries);
-            data.cauldrons.put(pos, state);
+        for (SavedEntry entry : entries) {
+            data.cauldrons.put(entry.pos().immutable(), entry.state());
         }
         return data;
     }

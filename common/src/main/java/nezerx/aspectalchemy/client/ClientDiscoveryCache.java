@@ -1,6 +1,6 @@
 package nezerx.aspectalchemy.client;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import nezerx.aspectalchemy.data.DiscoverySavedData.DiscoveryKey;
 
 import java.util.Collection;
@@ -21,7 +21,7 @@ public final class ClientDiscoveryCache {
         DISCOVERED.addAll(entries);
     }
 
-    public static boolean isDiscovered(ResourceLocation itemId, ResourceLocation effectId) {
+    public static boolean isDiscovered(Identifier itemId, Identifier effectId) {
         return DISCOVERED.contains(new DiscoveryKey(itemId, effectId));
     }
 

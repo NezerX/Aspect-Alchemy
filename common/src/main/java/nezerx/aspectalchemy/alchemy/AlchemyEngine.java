@@ -54,7 +54,7 @@ public final class AlchemyEngine {
                         ? config.maxRareAmplifier
                         : config.maxRegularAmplifier;
                 int amplifier = Math.min(rawAmplifier, maxCap);
-                int duration = entry.getKey().value().isInstantenous() ? 1 : config.baseEffectDuration;
+                int duration = entry.getKey().value().isInstantaneous() ? 1 : config.baseEffectDuration;
                 active.add(new MobEffectInstance(
                         entry.getKey(),
                         duration, amplifier, false, true, true
@@ -82,8 +82,8 @@ public final class AlchemyEngine {
         }
 
         boolean healingDominant = primary.stream().anyMatch(e ->
-                e.getEffect().value() == MobEffects.HEAL ||
-                        e.getEffect().value() == MobEffects.REGENERATION
+                e.getEffect().equals(MobEffects.INSTANT_HEALTH) ||
+                        e.getEffect().equals(MobEffects.REGENERATION)
         );
 
         int waterColor = blendEffectColors(active);
@@ -99,7 +99,7 @@ public final class AlchemyEngine {
     public static List<MobEffectInstance> computeArmorInfusionEffects(List<MobEffectInstance> activeEffects) {
         List<MobEffectInstance> infused = new ArrayList<>();
         for (MobEffectInstance eff : activeEffects) {
-            if (eff.getEffect().value().isInstantenous()) continue;
+            if (eff.getEffect().value().isInstantaneous()) continue;
             if (eff.getAmplifier() <= 0) continue;
             infused.add(new MobEffectInstance(
                     eff.getEffect(),
@@ -175,8 +175,7 @@ public final class AlchemyEngine {
             int sideDuration = AlchemyConfig.get().shortenedSideEffectDuration;
             List<MobEffectInstance> adjusted = new ArrayList<>(activeEffects.size());
             for (MobEffectInstance eff : activeEffects) {
-                MobEffect type = eff.getEffect().value();
-                boolean isSideEffect = type == MobEffects.MOVEMENT_SLOWDOWN || type == MobEffects.WEAKNESS;
+                boolean isSideEffect = eff.getEffect().equals(MobEffects.SLOWNESS) || eff.getEffect().equals(MobEffects.WEAKNESS);
                 if (isSideEffect) {
                     adjusted.add(new MobEffectInstance(
                             eff.getEffect(),

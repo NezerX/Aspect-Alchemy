@@ -6,8 +6,8 @@
     "CCC"
   ],
   "key": {
-    "C": { "item": "minecraft:copper_ingot" },
-    "B": { "item": "minecraft:glass_bottle" }
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:glass_bottle"
   },
   "result": {
     "id": "aspectalchemy:glass_bottle_small",

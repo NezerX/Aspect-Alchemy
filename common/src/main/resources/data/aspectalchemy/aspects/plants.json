@@ -88,6 +88,57 @@
         "minecraft:saturation",
         "minecraft:slowness"
       ]
+    },
+    {
+      "item": "minecraft:golden_dandelion",
+      "effects": [
+        "minecraft:freezing",
+        "minecraft:breath_of_the_nautilus",
+        "minecraft:slow_falling",
+        "minecraft:luck"
+      ]
+    },
+    {
+      "item": "minecraft:cactus_flower",
+      "effects": [
+        "minecraft:instant_health",
+        "minecraft:fire_resistance",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:firefly_bush",
+      "effects": [
+        "minecraft:glowing",
+        "minecraft:night_vision",
+        "minecraft:speed",
+        "minecraft:invisibility"
+      ]
+    },
+    {
+      "item": "minecraft:open_eyeblossom",
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:night_vision",
+        "minecraft:poison",
+        "minecraft:glowing"
+      ]
+    },
+    {
+      "item": "minecraft:closed_eyeblossom",
+      "effects": [
+        "minecraft:nausea",
+        "minecraft:invisibility",
+        "minecraft:slowness"
+      ]
+    },
+    {
+      "item": "minecraft:resin_clump",
+      "effects": [
+        "minecraft:resistance",
+        "minecraft:slowness",
+        "minecraft:absorption"
+      ]
     }
   ]
 }

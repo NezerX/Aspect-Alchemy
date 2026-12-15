@@ -99,6 +99,7 @@ common/run/
 **/run/**/patchouli_books/
 **/run/**/jade/
 **/config/
+!**/src/**/config/
 **/crash-reports/
 **/logs/
 **/downloads/

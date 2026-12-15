@@ -12,7 +12,7 @@ public class AspectAlchemyJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(
-                AspectCauldronProvider.INSTANCE,
+                AspectCauldronDataProvider.INSTANCE,
                 LayeredCauldronBlock.class
         );
     }

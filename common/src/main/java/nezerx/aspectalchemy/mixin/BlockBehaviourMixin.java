@@ -2,7 +2,6 @@ package nezerx.aspectalchemy.mixin;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,19 +14,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(BlockBehaviour.class)
 public abstract class BlockBehaviourMixin {
 
-    @Inject(method = "onRemove", at = @At("HEAD"))
-    private void aspectalchemy$onRemove(
+    @Inject(method = "affectNeighborsAfterRemoval", at = @At("HEAD"))
+    private void aspectalchemy$affectNeighborsAfterRemoval(
             BlockState state,
-            Level level,
+            ServerLevel level,
             BlockPos pos,
-            BlockState newState,
             boolean movedByPiston,
             CallbackInfo ci
     ) {
-        if (!state.is(newState.getBlock())
-                && state.is(Blocks.WATER_CAULDRON)
-                && level instanceof ServerLevel serverLevel) {
-            CauldronWorldSavedData.get(serverLevel).remove(serverLevel, pos);
+        if (state.is(Blocks.WATER_CAULDRON) && !level.getBlockState(pos).is(Blocks.WATER_CAULDRON)) {
+            CauldronWorldSavedData.get(level).remove(level, pos);
         }
     }
 }

@@ -1,6 +1,6 @@
 package nezerx.aspectalchemy.compat.patchouli;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import vazkii.patchouli.api.PatchouliAPI;
 
@@ -11,7 +11,7 @@ import vazkii.patchouli.api.PatchouliAPI;
 public final class PatchouliCompat {
     private PatchouliCompat() {}
 
-    public static void openBook(ResourceLocation bookId) {
+    public static void openBook(Identifier bookId) {
         try {
             var api = PatchouliAPI.get();
             if (api.isStub()) {

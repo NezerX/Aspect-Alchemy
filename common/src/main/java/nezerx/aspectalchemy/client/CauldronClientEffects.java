@@ -17,7 +17,7 @@ public final class CauldronClientEffects {
     public static void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (!state.is(Blocks.WATER_CAULDRON)) return;
 
-        CauldronVisualState visual = ClientCauldronCache.get(level.dimension().location(), pos);
+        CauldronVisualState visual = ClientCauldronCache.get(level.dimension().identifier(), pos);
         boolean boiling = visual != null ? visual.boiling() : CauldronManager.hasHeatSourceBelow(level, pos);
         boolean hasBrewedEffects = visual != null && visual.hasBrewedEffects();
         if (!boiling && !hasBrewedEffects) return;

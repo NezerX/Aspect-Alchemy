@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.client.ClientCauldronCache;
@@ -16,21 +16,21 @@ import java.util.List;
 import java.util.Map;
 
 public record CauldronSyncPayload(
-        ResourceLocation dimension,
+        Identifier dimension,
         boolean fullSync,
         Map<BlockPos, CauldronVisualState> updates,
         List<BlockPos> removals
 ) implements CustomPacketPayload {
 
     public static final Type<CauldronSyncPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "cauldron_sync")
+            Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "cauldron_sync")
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CauldronSyncPayload> STREAM_CODEC =
             new StreamCodec<>() {
                 @Override
                 public CauldronSyncPayload decode(RegistryFriendlyByteBuf buf) {
-                    ResourceLocation dimension = buf.readResourceLocation();
+                    Identifier dimension = buf.readIdentifier();
                     boolean fullSync = buf.readBoolean();
 
                     int updateCount = buf.readVarInt();
@@ -52,7 +52,7 @@ public record CauldronSyncPayload(
 
                 @Override
                 public void encode(RegistryFriendlyByteBuf buf, CauldronSyncPayload payload) {
-                    buf.writeResourceLocation(payload.dimension());
+                    buf.writeIdentifier(payload.dimension());
                     buf.writeBoolean(payload.fullSync());
 
                     buf.writeVarInt(payload.updates().size());

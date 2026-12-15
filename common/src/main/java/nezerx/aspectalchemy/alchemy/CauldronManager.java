@@ -2,16 +2,18 @@ package nezerx.aspectalchemy.alchemy;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -78,7 +80,7 @@ public final class CauldronManager {
         return entity.getY() < pos.getY() + contentHeight && entity.getBoundingBox().maxY > pos.getY() + 0.25;
     }
 
-    public static @Nullable ItemInteractionResult onUseItemOn(
+    public static @Nullable InteractionResult onUseItemOn(
             ItemStack stack,
             BlockState state,
             Level level,
@@ -89,7 +91,7 @@ public final class CauldronManager {
     ) {
         if (!state.is(Blocks.WATER_CAULDRON)) return null;
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return handleClientUse(stack, level, pos);
         }
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -98,15 +100,15 @@ public final class CauldronManager {
         return handleServerUse(stack, serverLevel, pos, player, hand);
     }
 
-    private static @Nullable ItemInteractionResult handleClientUse(ItemStack stack, Level level, BlockPos pos) {
-        CauldronVisualState visual = ClientCauldronCache.get(level.dimension().location(), pos);
+    private static @Nullable InteractionResult handleClientUse(ItemStack stack, Level level, BlockPos pos) {
+        CauldronVisualState visual = ClientCauldronCache.get(level.dimension().identifier(), pos);
         Item item = stack.getItem();
 
         if (item instanceof MultiUsePotionItem) {
             if (visual == null) return null;
             return visual.hasBrewedEffects()
-                    ? ItemInteractionResult.sidedSuccess(true)
-                    : ItemInteractionResult.SUCCESS;
+                    ? InteractionResult.SUCCESS
+                    : InteractionResult.CONSUME;
         }
 
         Item bottleResult = getBottleResult(item);
@@ -115,34 +117,34 @@ public final class CauldronManager {
                 return null;
             }
             if (visual == null || !visual.hasBrewedEffects()) {
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.CONSUME;
             }
-            return ItemInteractionResult.sidedSuccess(true);
+            return InteractionResult.SUCCESS;
         }
 
         if (AspectAlchemyData.hasAspects(item)) {
             if (visual == null) {
-                return hasHeatSourceBelow(level, pos) ? ItemInteractionResult.sidedSuccess(true) : null;
+                return hasHeatSourceBelow(level, pos) ? InteractionResult.SUCCESS : null;
             }
             if (visual.hasLoadedDye() || !visual.boiling() || visual.ingredientCount() >= AlchemyConstants.MAX_INGREDIENTS) {
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.CONSUME;
             }
-            return ItemInteractionResult.sidedSuccess(true);
+            return InteractionResult.SUCCESS;
         }
 
         if (item == Items.ARROW) {
             if (visual == null) return null;
             return visual.hasBrewedEffects()
-                    ? ItemInteractionResult.sidedSuccess(true)
-                    : ItemInteractionResult.SUCCESS;
+                    ? InteractionResult.SUCCESS
+                    : InteractionResult.CONSUME;
         }
 
         if (item instanceof DyeItem) {
             if (!AlchemyConfig.isCauldronDyeingEnabled()) return null;
             if (visual != null && visual.ingredientCount() > 0) {
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.CONSUME;
             }
-            return ItemInteractionResult.sidedSuccess(true);
+            return InteractionResult.SUCCESS;
         }
 
         if (AlchemyConfig.get().enableArmorInfusion
@@ -150,18 +152,18 @@ public final class CauldronManager {
                 && visual != null
                 && !visual.hasLoadedDye()
                 && visual.hasBrewedEffects()) {
-            return ItemInteractionResult.sidedSuccess(true);
+            return InteractionResult.SUCCESS;
         }
 
         if (visual != null && visual.hasLoadedDye()
-                && (stack.is(ItemTags.DYEABLE) || AspectAlchemyMod.DYEABLE_ITEMS.contains(item))) {
-            return ItemInteractionResult.sidedSuccess(true);
+                && (stack.is(ItemTags.CAULDRON_CAN_REMOVE_DYE) || AspectAlchemyMod.DYEABLE_ITEMS.contains(item))) {
+            return InteractionResult.SUCCESS;
         }
 
         return null;
     }
 
-    private static @Nullable ItemInteractionResult handleServerUse(
+    private static @Nullable InteractionResult handleServerUse(
             ItemStack stack,
             ServerLevel level,
             BlockPos pos,
@@ -176,8 +178,8 @@ public final class CauldronManager {
         if (item instanceof MultiUsePotionItem multiItem) {
             if (cauldron == null) return null;
             if (cauldron.getActiveEffects().isEmpty()) {
-                player.displayClientMessage(MSG_EMPTY, true);
-                return ItemInteractionResult.SUCCESS;
+                player.sendOverlayMessage(MSG_EMPTY);
+                return InteractionResult.CONSUME;
             }
 
             if (PotionStackAdapter.isEmptyPotion(stack)) {
@@ -185,19 +187,19 @@ public final class CauldronManager {
                 stack.consume(1, player);
                 giveItem(player, hand, result);
                 lowerCauldronLevel(level, pos, data);
-                return ItemInteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS_SERVER;
             } else {
                 if (!PotionStackAdapter.isPotionMatching(stack, cauldron.getActiveEffects())) {
-                    player.displayClientMessage(MSG_POTION_MISMATCH, true);
-                    return ItemInteractionResult.SUCCESS;
+                    player.sendOverlayMessage(MSG_POTION_MISMATCH);
+                    return InteractionResult.CONSUME;
                 }
                 if (multiItem.getSipsLeft(stack) >= multiItem.getMaxSips()) {
-                    player.displayClientMessage(MSG_BOTTLE_FULL, true);
-                    return ItemInteractionResult.SUCCESS;
+                    player.sendOverlayMessage(MSG_BOTTLE_FULL);
+                    return InteractionResult.CONSUME;
                 }
                 multiItem.setSipsLeft(stack, multiItem.getSipsLeft(stack) + 1);
                 lowerCauldronLevel(level, pos, data);
-                return ItemInteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS_SERVER;
             }
         }
 
@@ -208,14 +210,14 @@ public final class CauldronManager {
                 return null;
             }
             if (cauldron == null || cauldron.getActiveEffects().isEmpty()) {
-                player.displayClientMessage(MSG_EMPTY, true);
-                return ItemInteractionResult.SUCCESS;
+                player.sendOverlayMessage(MSG_EMPTY);
+                return InteractionResult.CONSUME;
             }
             ItemStack potion = createPotionStack(cauldron, resultItem, player);
             stack.consume(1, player);
             giveItem(player, hand, potion);
             lowerCauldronLevel(level, pos, data);
-            return ItemInteractionResult.sidedSuccess(false);
+            return InteractionResult.SUCCESS_SERVER;
         }
 
         // 3. Ingredients with aspects
@@ -228,31 +230,31 @@ public final class CauldronManager {
                 cauldron.markBoiling();
             }
             if (cauldron.hasLoadedDye()) {
-                player.displayClientMessage(MSG_HAS_DYE, true);
-                return ItemInteractionResult.SUCCESS;
+                player.sendOverlayMessage(MSG_HAS_DYE);
+                return InteractionResult.CONSUME;
             }
             if (!cauldron.isBoiling()) {
-                player.displayClientMessage(MSG_NOT_BOILING, true);
-                return ItemInteractionResult.SUCCESS;
+                player.sendOverlayMessage(MSG_NOT_BOILING);
+                return InteractionResult.CONSUME;
             }
             if (!cauldron.canAddIngredient()) {
-                player.displayClientMessage(MSG_FULL, true);
-                return ItemInteractionResult.SUCCESS;
+                player.sendOverlayMessage(MSG_FULL);
+                return InteractionResult.CONSUME;
             }
             if (cauldron.addIngredient(stack)) {
                 data.markUpdated(level, pos);
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5f, 1.0f);
             }
-            return ItemInteractionResult.sidedSuccess(false);
+            return InteractionResult.SUCCESS_SERVER;
         }
 
         // 4. Tipped arrows
         if (item == Items.ARROW) {
             if (cauldron == null) return null;
             if (cauldron.getActiveEffects().isEmpty()) {
-                player.displayClientMessage(MSG_EMPTY, true);
-                return ItemInteractionResult.SUCCESS;
+                player.sendOverlayMessage(MSG_EMPTY);
+                return InteractionResult.CONSUME;
             }
             int tippedCount = cauldron.tipArrows(stack.getCount());
             if (tippedCount > 0) {
@@ -266,21 +268,23 @@ public final class CauldronManager {
                 }
                 level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4f, 1.2f);
             }
-            return ItemInteractionResult.sidedSuccess(false);
+            return InteractionResult.SUCCESS_SERVER;
         }
 
         // 5. Loading dyes (respects Amendments compat mode)
-        if (item instanceof DyeItem dyeItem) {
+        if (item instanceof DyeItem) {
             if (!AlchemyConfig.isCauldronDyeingEnabled()) {
                 return null;
             }
+            DyeColor dyeColor = stack.get(DataComponents.DYE);
+            if (dyeColor == null) return null;
             if (cauldron != null) {
                 if (cauldron.getIngredientCount() > 0) {
-                    player.displayClientMessage(MSG_HAS_INGREDIENTS, true);
-                    return ItemInteractionResult.SUCCESS;
+                    player.sendOverlayMessage(MSG_HAS_INGREDIENTS);
+                    return InteractionResult.CONSUME;
                 }
-                if (cauldron.isOnlyDye(dyeItem.getDyeColor())) {
-                    return ItemInteractionResult.SUCCESS;
+                if (cauldron.isOnlyDye(dyeColor)) {
+                    return InteractionResult.CONSUME;
                 }
             }
             CauldronState active = cauldron;
@@ -295,7 +299,7 @@ public final class CauldronManager {
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
             }
-            return ItemInteractionResult.sidedSuccess(false);
+            return InteractionResult.SUCCESS_SERVER;
         }
 
         // 6. Leather armor potion infusion (-1 amplifier)
@@ -306,8 +310,8 @@ public final class CauldronManager {
                 && !cauldron.getActiveEffects().isEmpty()) {
             List<MobEffectInstance> infused = AlchemyEngine.computeArmorInfusionEffects(cauldron.getActiveEffects());
             if (infused.isEmpty()) {
-                player.displayClientMessage(MSG_ARMOR_TOO_WEAK, true);
-                return ItemInteractionResult.SUCCESS;
+                player.sendOverlayMessage(MSG_ARMOR_TOO_WEAK);
+                return InteractionResult.CONSUME;
             }
             int cauldronColor = cauldron.getWaterColor();
             if (!PotionStackAdapter.hasMatchingInfusion(stack, infused, cauldronColor)) {
@@ -317,13 +321,13 @@ public final class CauldronManager {
                 giveItem(player, hand, infusedArmor);
                 lowerCauldronLevel(level, pos, data);
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.8f, 1.0f);
-                return ItemInteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS_SERVER;
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.CONSUME;
         }
 
-        // 7. Dyeing ItemTags.DYEABLE (leather/horse/wolf armor)
-        if (cauldron != null && cauldron.hasLoadedDye() && stack.is(ItemTags.DYEABLE)) {
+        // 7. Dyeing ItemTags.CAULDRON_CAN_REMOVE_DYE (leather/horse/wolf armor)
+        if (cauldron != null && cauldron.hasLoadedDye() && stack.is(ItemTags.CAULDRON_CAN_REMOVE_DYE)) {
             int cauldronColor = cauldron.getWaterColor();
             Integer existingColor = PotionStackAdapter.getDyedArmorColor(stack);
             if (existingColor == null || existingColor != (cauldronColor & 0x00FFFFFF)) {
@@ -332,9 +336,9 @@ public final class CauldronManager {
                 giveItem(player, hand, dyedStack);
                 lowerCauldronLevel(level, pos, data);
                 level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                return ItemInteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS_SERVER;
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.CONSUME;
         }
 
         // 8. Dyeing wool/terracotta/carpet/banner/candle/shulker
@@ -348,7 +352,7 @@ public final class CauldronManager {
                 giveItem(player, hand, dyedStack);
                 lowerCauldronLevel(level, pos, data);
                 level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                return ItemInteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS_SERVER;
             }
         }
 
@@ -356,7 +360,7 @@ public final class CauldronManager {
     }
 
     public static boolean shouldCancelVanillaEntityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) return false;
+        if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) return false;
         if (!state.is(Blocks.WATER_CAULDRON) || state.getValue(LayeredCauldronBlock.LEVEL) != 1) return false;
         if (!entity.isOnFire() || !isEntityInsideContent(state, pos, entity)) return false;
 
@@ -369,8 +373,8 @@ public final class CauldronManager {
     public static void onEntityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!state.is(Blocks.WATER_CAULDRON)) return;
 
-        if (level.isClientSide) {
-            if (entity instanceof ItemEntity && (ClientCauldronCache.get(level.dimension().location(), pos) != null || hasHeatSourceBelow(level, pos))) {
+        if (level.isClientSide()) {
+            if (entity instanceof ItemEntity && (ClientCauldronCache.get(level.dimension().identifier(), pos) != null || hasHeatSourceBelow(level, pos))) {
                 entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.5, 0.8, 0.5));
             }
             return;
@@ -409,7 +413,7 @@ public final class CauldronManager {
         if (activeEffects.isEmpty()) {
             boolean isHeated = cauldron != null ? cauldron.isBoiling() : hasHeatSourceBelow(serverLevel, pos);
             if (isHeated && config.boilDamage > 0.0F && living.tickCount % config.instantEffectCooldown == 0) {
-                living.hurt(serverLevel.damageSources().hotFloor(), config.boilDamage);
+                living.hurtServer(serverLevel, serverLevel.damageSources().hotFloor(), config.boilDamage);
             }
             return;
         }
@@ -426,11 +430,11 @@ public final class CauldronManager {
             if (!serverLevel.getBlockState(pos).is(Blocks.WATER_CAULDRON)) {
                 break;
             }
-            if (effect.getEffect().value().isInstantenous()) {
+            if (effect.getEffect().value().isInstantaneous()) {
                 if (!instantReady) continue;
-                effect.getEffect().value().applyInstantenousEffect(null, null, living, effect.getAmplifier(), 1.0D);
+                effect.getEffect().value().applyInstantaneousEffect(serverLevel, null, null, living, effect.getAmplifier(), 1.0D);
                 if (isPlayer && config.bathInstantDrainChance > 0.0
-                        && (config.bathInstantDrainChance >= 1.0 || serverLevel.random.nextDouble() < config.bathInstantDrainChance)) {
+                        && (config.bathInstantDrainChance >= 1.0 || serverLevel.getRandom().nextDouble() < config.bathInstantDrainChance)) {
                     if (!lowerCauldronLevel(serverLevel, pos, data)) {
                         break;
                     }
@@ -450,7 +454,7 @@ public final class CauldronManager {
                     if (!rolledRegularDrain) {
                         rolledRegularDrain = true;
                         if (config.bathRegularDrainChance > 0.0
-                                && (config.bathRegularDrainChance >= 1.0 || serverLevel.random.nextDouble() < config.bathRegularDrainChance)) {
+                                && (config.bathRegularDrainChance >= 1.0 || serverLevel.getRandom().nextDouble() < config.bathRegularDrainChance)) {
                             if (!lowerCauldronLevel(serverLevel, pos, data)) {
                                 break;
                             }
@@ -534,9 +538,10 @@ public final class CauldronManager {
 
             // Dyes
             if (AlchemyConfig.isCauldronDyeingEnabled()
-                    && stack.getItem() instanceof DyeItem dyeItem
+                    && stack.getItem() instanceof DyeItem
                     && cauldron.getIngredientCount() == 0) {
-                if (!cauldron.isOnlyDye(dyeItem.getDyeColor())) {
+                DyeColor dyeColor = stack.get(DataComponents.DYE);
+                if (dyeColor != null && !cauldron.isOnlyDye(dyeColor)) {
                     if (cauldron.loadDye(stack)) {
                         data.markUpdated(level, pos);
                         stack.shrink(1);
@@ -569,7 +574,7 @@ public final class CauldronManager {
             }
 
             // Dyeable armor
-            if (cauldron.hasLoadedDye() && stack.is(ItemTags.DYEABLE)) {
+            if (cauldron.hasLoadedDye() && stack.is(ItemTags.CAULDRON_CAN_REMOVE_DYE)) {
                 int cauldronColor = cauldron.getWaterColor();
                 Integer existingColor = PotionStackAdapter.getDyedArmorColor(stack);
                 if (existingColor == null || existingColor != (cauldronColor & 0x00FFFFFF)) {
@@ -666,7 +671,7 @@ public final class CauldronManager {
     }
 
     public static void unlockBrewDiscoveries(@Nullable Player player, CauldronState cauldron, List<MobEffectInstance> resultEffects) {
-        if (!(player instanceof ServerPlayer serverPlayer) || resultEffects.isEmpty() || serverPlayer.server == null) {
+        if (!(player instanceof ServerPlayer serverPlayer) || resultEffects.isEmpty() || serverPlayer.level().getServer() == null) {
             return;
         }
 
@@ -675,7 +680,7 @@ public final class CauldronManager {
             manifested.add(effect.getEffect().value());
         }
 
-        DiscoverySavedData discoveryData = DiscoverySavedData.get(serverPlayer.server);
+        DiscoverySavedData discoveryData = DiscoverySavedData.get(serverPlayer.level().getServer());
         List<DiscoverySavedData.DiscoveryKey> allNewlyUnlocked = new ArrayList<>();
 
         for (ItemStack ingredient : cauldron.getInventory()) {
@@ -707,7 +712,7 @@ public final class CauldronManager {
 
     private static void giveItem(Player player, InteractionHand hand, ItemStack stack) {
         if (player.getItemInHand(hand).isEmpty()) player.setItemInHand(hand, stack);
-        else if (!player.getInventory().add(stack)) player.drop(stack, false);
+        else if (!player.getInventory().add(stack)) player.drop(stack, false, Prediction.SERVER_ONLY);
     }
 
     private static @Nullable Item getBottleResult(Item input) {
@@ -729,6 +734,6 @@ public final class CauldronManager {
         else if (id.endsWith("_carpet")) targetId = prefix + "_carpet";
         else if (id.equals("candle") || id.endsWith("_candle")) targetId = prefix + "_candle";
         else return baseItem;
-        return BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(targetId));
+        return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(targetId));
     }
 }

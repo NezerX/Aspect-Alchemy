@@ -1,7 +1,5 @@
 package nezerx.aspectalchemy.data;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -9,11 +7,13 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.effect.MobEffect;
@@ -30,12 +30,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class AspectReloadListener extends SimpleJsonResourceReloadListener {
-    private static final Gson GSON = new GsonBuilder().create();
+public class AspectReloadListener extends SimpleJsonResourceReloadListener<JsonElement> {
     private static volatile PendingSnapshot pendingSnapshot = PendingSnapshot.EMPTY;
 
     private record PendingRule(
-            ResourceLocation sourceFile,
+            Identifier sourceFile,
             @Nullable Item item,
             @Nullable TagKey<Item> tag,
             List<Holder<MobEffect>> effects,
@@ -50,19 +49,19 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
     }
 
     public AspectReloadListener() {
-        super(GSON, "aspects");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("aspects"));
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected void apply(Map<Identifier, JsonElement> files, ResourceManager resourceManager, ProfilerFiller profiler) {
         List<PendingRule> rules = new ArrayList<>();
         Map<Holder<MobEffect>, Integer> weights = new LinkedHashMap<>();
 
-        List<Map.Entry<ResourceLocation, JsonElement>> sorted = new ArrayList<>(files.entrySet());
-        sorted.sort(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)));
+        List<Map.Entry<Identifier, JsonElement>> sorted = new ArrayList<>(files.entrySet());
+        sorted.sort(Map.Entry.comparingByKey(Comparator.comparing(Identifier::toString)));
 
-        for (Map.Entry<ResourceLocation, JsonElement> fileEntry : sorted) {
-            ResourceLocation fileId = fileEntry.getKey();
+        for (Map.Entry<Identifier, JsonElement> fileEntry : sorted) {
+            Identifier fileId = fileEntry.getKey();
             JsonElement root = fileEntry.getValue();
 
             try {
@@ -103,17 +102,17 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
     }
 
     private static void parseNamingWeights(
-            ResourceLocation fileId,
+            Identifier fileId,
             JsonObject weightsObj,
             Map<Holder<MobEffect>, Integer> outWeights
     ) {
         for (Map.Entry<String, JsonElement> entry : weightsObj.entrySet()) {
-            ResourceLocation effectId = ResourceLocation.tryParse(entry.getKey());
+            Identifier effectId = Identifier.tryParse(entry.getKey());
             if (effectId == null) {
                 AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Invalid effect ID '{}' in naming_weights of {}", entry.getKey(), fileId);
                 continue;
             }
-            Optional<Holder.Reference<MobEffect>> holder = BuiltInRegistries.MOB_EFFECT.getHolder(effectId);
+            Optional<Holder.Reference<MobEffect>> holder = BuiltInRegistries.MOB_EFFECT.get(effectId);
             if (holder.isEmpty()) {
                 AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Unknown effect '{}' in naming_weights of {}", effectId, fileId);
                 continue;
@@ -126,7 +125,7 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
         }
     }
 
-    private static void parseEntry(ResourceLocation fileId, JsonObject obj, List<PendingRule> outRules) {
+    private static void parseEntry(Identifier fileId, JsonObject obj, List<PendingRule> outRules) {
         boolean hasItem = obj.has("item");
         boolean hasTag = obj.has("tag");
         if (hasItem == hasTag) {
@@ -142,12 +141,12 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
 
         if (hasItem) {
             String rawItem = GsonHelper.getAsString(obj, "item");
-            ResourceLocation itemId = ResourceLocation.tryParse(rawItem);
+            Identifier itemId = Identifier.tryParse(rawItem);
             if (itemId == null) {
                 AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Invalid item ID '{}' in {}", rawItem, fileId);
                 return;
             }
-            Item item = BuiltInRegistries.ITEM.get(itemId);
+            Item item = BuiltInRegistries.ITEM.getValue(itemId);
             if (item == Items.AIR) {
                 AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Unknown item '{}' in {}", itemId, fileId);
                 return;
@@ -158,7 +157,7 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
             if (rawTag.startsWith("#")) {
                 rawTag = rawTag.substring(1);
             }
-            ResourceLocation tagId = ResourceLocation.tryParse(rawTag);
+            Identifier tagId = Identifier.tryParse(rawTag);
             if (tagId == null) {
                 AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Invalid item tag '{}' in {}", rawTag, fileId);
                 return;
@@ -167,7 +166,7 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
         }
     }
 
-    private static List<Holder<MobEffect>> parseEffects(ResourceLocation fileId, JsonObject obj) {
+    private static List<Holder<MobEffect>> parseEffects(Identifier fileId, JsonObject obj) {
         if (!obj.has("effects") || !obj.get("effects").isJsonArray()) {
             AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Missing 'effects' array in entry of {}", fileId);
             return List.of();
@@ -180,12 +179,12 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
                 continue;
             }
             String rawEffect = elem.getAsString();
-            ResourceLocation effectId = ResourceLocation.tryParse(rawEffect);
+            Identifier effectId = Identifier.tryParse(rawEffect);
             if (effectId == null) {
                 AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Invalid effect ID '{}' in {}", rawEffect, fileId);
                 continue;
             }
-            Optional<Holder.Reference<MobEffect>> holder = BuiltInRegistries.MOB_EFFECT.getHolder(effectId);
+            Optional<Holder.Reference<MobEffect>> holder = BuiltInRegistries.MOB_EFFECT.get(effectId);
             if (holder.isEmpty()) {
                 AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Unknown effect '{}' in {}", effectId, fileId);
                 continue;
@@ -207,7 +206,7 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
             if (rule.item() != null) {
                 applyRuleToItem(resolved, rule.item(), rule.effects(), rule.replace());
             } else if (resolveTags && rule.tag() != null) {
-                Optional<HolderSet.Named<Item>> tagSet = BuiltInRegistries.ITEM.getTag(rule.tag());
+                Optional<HolderSet.Named<Item>> tagSet = BuiltInRegistries.ITEM.get(rule.tag());
                 if (tagSet.isEmpty()) {
                     AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Unknown or empty item tag '{}' in {}", rule.tag().location(), rule.sourceFile());
                     continue;

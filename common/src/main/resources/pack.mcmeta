@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "description": "Aspect Alchemy resources",
+    "pack_format": 104,
+    "min_format": [99, 0],
+    "max_format": [104, 0]
+  }
+}

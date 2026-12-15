@@ -77,7 +77,7 @@ public final class AspectAlchemyNetworking {
     ) {
         NetworkManager.sendToPlayer(
                 player,
-                new CauldronSyncPayload(level.dimension().location(), true, snapshot, List.of())
+                new CauldronSyncPayload(level.dimension().identifier(), true, snapshot, List.of())
         );
     }
 
@@ -89,7 +89,7 @@ public final class AspectAlchemyNetworking {
         if (players.isEmpty()) return;
         NetworkManager.sendToPlayers(
                 players,
-                new CauldronSyncPayload(level.dimension().location(), true, snapshot, List.of())
+                new CauldronSyncPayload(level.dimension().identifier(), true, snapshot, List.of())
         );
     }
 
@@ -98,7 +98,7 @@ public final class AspectAlchemyNetworking {
         if (players.isEmpty()) return;
         NetworkManager.sendToPlayers(
                 players,
-                new CauldronSyncPayload(level.dimension().location(), false, Map.of(pos, state), List.of())
+                new CauldronSyncPayload(level.dimension().identifier(), false, Map.of(pos, state), List.of())
         );
     }
 
@@ -107,7 +107,7 @@ public final class AspectAlchemyNetworking {
         if (players.isEmpty()) return;
         NetworkManager.sendToPlayers(
                 players,
-                new CauldronSyncPayload(level.dimension().location(), false, Map.of(), List.of(pos))
+                new CauldronSyncPayload(level.dimension().identifier(), false, Map.of(), List.of(pos))
         );
     }
 
@@ -117,12 +117,12 @@ public final class AspectAlchemyNetworking {
         if (players.isEmpty()) return;
         NetworkManager.sendToPlayers(
                 players,
-                new CauldronSyncPayload(level.dimension().location(), false, Map.of(), List.copyOf(positions))
+                new CauldronSyncPayload(level.dimension().identifier(), false, Map.of(), List.copyOf(positions))
         );
     }
 
     public static void sendFullDiscoverySync(ServerPlayer player) {
-        DiscoverySavedData data = DiscoverySavedData.get(player.server);
+        DiscoverySavedData data = DiscoverySavedData.get(player.level().getServer());
         List<DiscoverySavedData.DiscoveryKey> entries = new ArrayList<>(data.getDiscoveries(player.getUUID()));
         NetworkManager.sendToPlayer(player, new DiscoverySyncPayload(true, entries));
     }

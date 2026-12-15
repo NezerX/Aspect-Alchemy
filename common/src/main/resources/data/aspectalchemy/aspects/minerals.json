@@ -60,7 +60,8 @@
         "minecraft:wither",
         "minecraft:unluck",
         "minecraft:invisibility",
-        "minecraft:bad_omen"
+        "minecraft:bad_omen",
+        "minecraft:freezing"
       ]
     },
     {
@@ -101,6 +102,42 @@
       "effects": [
         "minecraft:dolphins_grace",
         "minecraft:water_breathing"
+      ]
+    },
+    {
+      "item": "minecraft:potent_sulfur",
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:instant_damage",
+        "minecraft:hunger",
+        "minecraft:nausea",
+        "minecraft:levitation"
+      ]
+    },
+    {
+      "item": "minecraft:cinnabar",
+      "effects": [
+        "minecraft:haste",
+        "minecraft:strength",
+        "minecraft:health_boost",
+        "minecraft:poison"
+      ]
+    },
+    {
+      "item": "minecraft:ice_crystal",
+      "effects": [
+        "minecraft:night_vision",
+        "minecraft:haste",
+        "minecraft:glowing",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:brittle_ice",
+      "effects": [
+        "minecraft:slow_falling",
+        "minecraft:invisibility",
+        "minecraft:weakness"
       ]
     }
   ]

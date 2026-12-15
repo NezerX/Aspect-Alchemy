@@ -3,6 +3,8 @@ package nezerx.aspectalchemy.init;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -12,14 +14,14 @@ import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.block.AspectCauldronBlock;
 import nezerx.aspectalchemy.block.AspectEmptyCauldronBlock;
 
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 public class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(AspectAlchemyMod.MOD_ID, Registries.BLOCK);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(AspectAlchemyMod.MOD_ID, Registries.ITEM);
 
     public static final RegistrySupplier<Block> ASPECT_EMPTY_CAULDRON = registerBlock("aspect_empty_cauldron",
-            () -> new AspectEmptyCauldronBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON)
+            props -> new AspectEmptyCauldronBlock(props
                     .noOcclusion()
                     .randomTicks()
                     .strength(2.0f, 3.0f)
@@ -27,15 +29,19 @@ public class ModBlocks {
     );
 
     public static final RegistrySupplier<Block> ASPECT_CAULDRON = registerBlock("aspect_cauldron",
-            () -> new AspectCauldronBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON)
+            props -> new AspectCauldronBlock(props
                     .noOcclusion()
                     .strength(2.0f, 3.0f)
                     .requiresCorrectToolForDrops())
     );
 
-    private static RegistrySupplier<Block> registerBlock(String name, Supplier<Block> blockSupplier) {
-        RegistrySupplier<Block> block = BLOCKS.register(name, blockSupplier);
-        ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+    private static RegistrySupplier<Block> registerBlock(String name, Function<BlockBehaviour.Properties, Block> factory) {
+        Identifier id = Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, name);
+        ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
+        ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
+        RegistrySupplier<Block> block = BLOCKS.register(name, () ->
+                factory.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).setId(blockKey)));
+        ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties().setId(itemKey)));
         return block;
     }
 

@@ -2,11 +2,11 @@ package nezerx.aspectalchemy.client.patchouli;
 
 import com.google.gson.JsonElement;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import nezerx.aspectalchemy.client.ClientDiscoveryCache;
@@ -39,7 +39,7 @@ public class AspectCatalogComponent implements ICustomComponent {
     private transient int cachedGeneration = -1;
     private transient List<CatalogItem> cachedItems = List.of();
 
-    private record CatalogItem(Item item, ResourceLocation itemId, ItemStack stack) {
+    private record CatalogItem(Item item, Identifier itemId, ItemStack stack) {
     }
 
     @Override
@@ -74,7 +74,7 @@ public class AspectCatalogComponent implements ICustomComponent {
     }
 
     @Override
-    public void render(GuiGraphics graphics, IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
         ensureCacheFresh();
 
         int start = resolvedPageIndex * ITEMS_PER_PAGE;
@@ -97,7 +97,7 @@ public class AspectCatalogComponent implements ICustomComponent {
                 drawSlotHighlight(graphics, cellX - 1, cellY - 1);
             }
 
-            graphics.renderItem(entry.stack(), cellX, cellY);
+            graphics.item(entry.stack(), cellX, cellY);
 
             if (hovered) {
                 context.setHoverTooltipComponents(buildItemTooltip(entry));
@@ -105,7 +105,7 @@ public class AspectCatalogComponent implements ICustomComponent {
         }
     }
 
-    private static void drawSlotHighlight(GuiGraphics graphics, int x, int y) {
+    private static void drawSlotHighlight(GuiGraphicsExtractor graphics, int x, int y) {
         int fill = 0x338B6F47;
         int border = 0x666B5030;
         graphics.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, fill);
@@ -122,11 +122,11 @@ public class AspectCatalogComponent implements ICustomComponent {
 
         List<CatalogItem> items = new ArrayList<>();
         for (Item item : AspectAlchemyData.getAspectMap().keySet()) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
             items.add(new CatalogItem(item, id, new ItemStack(item)));
         }
         items.sort(Comparator
-                .comparing((CatalogItem entry) -> entry.item().getDescription().getString(), String.CASE_INSENSITIVE_ORDER)
+                .comparing((CatalogItem entry) -> entry.stack().getHoverName().getString(), String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(entry -> entry.itemId().toString()));
         cachedItems = items;
     }
@@ -137,7 +137,7 @@ public class AspectCatalogComponent implements ICustomComponent {
 
         List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(entry.item());
         for (AspectAlchemyData.AspectEntry aspect : aspects) {
-            ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspect.effect().value());
+            Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspect.effect().value());
             if (effectId != null && ClientDiscoveryCache.isDiscovered(entry.itemId(), effectId)) {
                 String power = aspect.power() > 1 ? " (" + RomanNumerals.format(aspect.power()) + ")" : "";
                 lines.add(Component.literal("- ")

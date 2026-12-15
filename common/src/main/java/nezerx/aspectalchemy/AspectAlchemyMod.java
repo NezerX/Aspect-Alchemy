@@ -5,11 +5,12 @@ import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,30 +54,30 @@ public class AspectAlchemyMod {
         ReloadListenerRegistry.register(
                 PackType.SERVER_DATA,
                 new AspectReloadListener(),
-                ResourceLocation.fromNamespaceAndPath(MOD_ID, "aspects")
+                Identifier.fromNamespaceAndPath(MOD_ID, "aspects")
         );
         LifecycleEvent.SERVER_STARTED.register(AspectReloadListener::onTagsBoundAndReloaded);
         TickEvent.SERVER_LEVEL_POST.register(CauldronManager::tickServerLevel);
         AspectAlchemyCommands.register();
         PlayerEvent.PLAYER_JOIN.register(player -> {
             AspectAlchemyNetworking.sendToPlayer(player);
-            DiscoverySavedData data = DiscoverySavedData.get(player.server);
+            DiscoverySavedData data = DiscoverySavedData.get(player.level().getServer());
             data.migrateLegacyAdvancements(player);
             data.unlockFirstForInventory(player);
             AspectAlchemyNetworking.sendFullDiscoverySync(player);
-            CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel());
+            CauldronWorldSavedData.get(player.level()).sendAllToPlayer(player, player.level());
         });
         PlayerEvent.CHANGE_DIMENSION.register((player, oldLevel, newLevel) -> {
-            ServerLevel target = player.server.getLevel(newLevel);
+            ServerLevel target = player.level().getServer().getLevel(newLevel);
             if (target != null) {
                 CauldronWorldSavedData.get(target).sendAllToPlayer(player, target);
             }
         });
         PlayerEvent.PLAYER_RESPAWN.register((player, conqueredEnd, removalReason) ->
-                CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel()));
+                CauldronWorldSavedData.get(player.level()).sendAllToPlayer(player, player.level()));
         PlayerEvent.PICKUP_ITEM_POST.register((player, entity, stack) -> {
             if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty() && AspectAlchemyData.hasAspects(stack.getItem())) {
-                DiscoverySavedData.get(serverPlayer.server)
+                DiscoverySavedData.get(serverPlayer.level().getServer())
                         .unlockFirst(serverPlayer, stack.getItem())
                         .ifPresent(key -> AspectAlchemyNetworking.sendIncrementalDiscoverySync(serverPlayer, List.of(key)));
             }
@@ -84,13 +85,17 @@ public class AspectAlchemyMod {
         registerPlayerTick();
     }
 
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
+    };
+
     private static void registerPlayerTick() {
         TickEvent.PLAYER_POST.register(player -> {
-            if (player.level().isClientSide) return;
+            if (player.level().isClientSide()) return;
 
             if (player.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
                 List<DiscoverySavedData.DiscoveryKey> newlyUnlocked =
-                        DiscoverySavedData.get(serverPlayer.server).unlockFirstForInventory(serverPlayer);
+                        DiscoverySavedData.get(serverPlayer.level().getServer()).unlockFirstForInventory(serverPlayer);
                 if (!newlyUnlocked.isEmpty()) {
                     AspectAlchemyNetworking.sendIncrementalDiscoverySync(serverPlayer, newlyUnlocked);
                 }
@@ -99,7 +104,8 @@ public class AspectAlchemyMod {
             if (!AlchemyConfig.get().enableArmorInfusion) return;
             if (player.tickCount % 40 != 0) return;
 
-            for (ItemStack armorStack : player.getArmorSlots()) {
+            for (EquipmentSlot slot : ARMOR_SLOTS) {
+                ItemStack armorStack = player.getItemBySlot(slot);
                 if (armorStack.isEmpty()) continue;
                 List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(armorStack);
                 if (infused.isEmpty()) continue;
@@ -133,8 +139,8 @@ public class AspectAlchemyMod {
     }
 
     private static void safeAdd(String namespace, String path) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, path);
-        Item item = BuiltInRegistries.ITEM.get(id); // В 1.21.1 BuiltInRegistries.ITEM.get возвращает Item напрямую
+        Identifier id = Identifier.fromNamespaceAndPath(namespace, path);
+        Item item = BuiltInRegistries.ITEM.getValue(id);
         if (item != Items.AIR) {
             DYEABLE_ITEMS.add(item);
         }

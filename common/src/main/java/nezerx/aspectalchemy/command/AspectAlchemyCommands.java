@@ -3,6 +3,7 @@ package nezerx.aspectalchemy.command;
 import com.mojang.brigadier.CommandDispatcher;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -11,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.DiscoverySavedData;
 import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
@@ -27,25 +29,25 @@ public final class AspectAlchemyCommands {
 
     private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(Commands.literal("aspectalchemy")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("discovery")
                         .then(Commands.literal("grant")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(ctx -> grantAll(
                                                 ctx.getSource(),
                                                 EntityArgument.getPlayers(ctx, "targets")))
-                                        .then(Commands.argument("item", ItemArgument.item(context))
+                                        .then(Commands.argument("item", ItemArgument.item())
                                                 .executes(ctx -> grantItem(
                                                         ctx.getSource(),
                                                         EntityArgument.getPlayers(ctx, "targets"),
-                                                        ItemArgument.getItem(ctx, "item").getItem())))))
+                                                        ItemArgument.getItem(ctx, "item").item().value())))))
                         .then(Commands.literal("revoke")
                                 .then(Commands.argument("targets", EntityArgument.players())
-                                        .then(Commands.argument("item", ItemArgument.item(context))
+                                        .then(Commands.argument("item", ItemArgument.item())
                                                 .executes(ctx -> revokeItem(
                                                         ctx.getSource(),
                                                         EntityArgument.getPlayers(ctx, "targets"),
-                                                        ItemArgument.getItem(ctx, "item").getItem())))))
+                                                        ItemArgument.getItem(ctx, "item").item().value())))))
                         .then(Commands.literal("reset")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(ctx -> resetAll(
@@ -78,7 +80,7 @@ public final class AspectAlchemyCommands {
         }
         source.sendSuccess(() -> Component.translatable(
                 "commands.aspectalchemy.discovery.grant_item",
-                item.getDescription(), targets.size()), true);
+                new ItemStack(item).getHoverName(), targets.size()), true);
         return targets.size();
     }
 
@@ -90,7 +92,7 @@ public final class AspectAlchemyCommands {
         }
         source.sendSuccess(() -> Component.translatable(
                 "commands.aspectalchemy.discovery.revoke_item",
-                item.getDescription(), targets.size()), true);
+                new ItemStack(item).getHoverName(), targets.size()), true);
         return targets.size();
     }
 

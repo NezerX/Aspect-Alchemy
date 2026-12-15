@@ -36,7 +36,8 @@ public final class PotionStackAdapter {
         PotionContents contents = new PotionContents(
                 Optional.empty(),
                 Optional.of(brew.waterColor()),
-                brew.getBottleEffects()
+                brew.getBottleEffects(),
+                Optional.empty()
         );
         bottle.set(DataComponents.POTION_CONTENTS, contents);
         bottle.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(false));
@@ -50,7 +51,8 @@ public final class PotionStackAdapter {
         PotionContents contents = new PotionContents(
                 Optional.empty(),
                 Optional.of(brew.waterColor()),
-                brew.activeEffects()
+                brew.activeEffects(),
+                Optional.empty()
         );
         arrow.set(DataComponents.POTION_CONTENTS, contents);
         arrow.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(true));
@@ -60,7 +62,7 @@ public final class PotionStackAdapter {
     public static ItemStack createColoredIconStack(int color) {
         ItemStack stack = new ItemStack(Items.POTION);
         stack.set(DataComponents.POTION_CONTENTS,
-                new PotionContents(Optional.empty(), Optional.of(color), List.of()));
+                new PotionContents(Optional.empty(), Optional.of(color), List.of(), Optional.empty()));
         return stack;
     }
 
@@ -116,7 +118,7 @@ public final class PotionStackAdapter {
 
     public static ItemStack applyArmorDye(ItemStack input, int rgb) {
         ItemStack result = input.copyWithCount(1);
-        result.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb, true));
+        result.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb));
         return result;
     }
 
@@ -156,7 +158,7 @@ public final class PotionStackAdapter {
     public static ItemStack infuseArmor(ItemStack input, List<MobEffectInstance> infusedEffects, int waterColor) {
         ItemStack result = input.copyWithCount(1);
         result.set(ModDataComponents.INFUSED_EFFECTS.get(), List.copyOf(infusedEffects));
-        result.set(DataComponents.DYED_COLOR, new DyedItemColor(waterColor, true));
+        result.set(DataComponents.DYED_COLOR, new DyedItemColor(waterColor));
         return result;
     }
 
