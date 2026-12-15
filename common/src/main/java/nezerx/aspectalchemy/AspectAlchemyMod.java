@@ -1,0 +1,140 @@
+package nezerx.aspectalchemy;
+
+import dev.architectury.event.events.common.LifecycleEvent;
+import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.event.events.common.TickEvent;
+import dev.architectury.registry.ReloadListenerRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import nezerx.aspectalchemy.alchemy.CauldronManager;
+import nezerx.aspectalchemy.command.AspectAlchemyCommands;
+import nezerx.aspectalchemy.config.AlchemyConfig;
+import nezerx.aspectalchemy.data.AspectAlchemyData;
+import nezerx.aspectalchemy.data.AspectReloadListener;
+import nezerx.aspectalchemy.data.CauldronWorldSavedData;
+import nezerx.aspectalchemy.data.DiscoverySavedData;
+import nezerx.aspectalchemy.init.ModBlockEntities;
+import nezerx.aspectalchemy.init.ModBlocks;
+import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.PotionStackAdapter;
+import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+// УБРАЛИ implements ModInitializer
+public class AspectAlchemyMod {
+    public static final String MOD_ID = "aspectalchemy";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final Set<Item> DYEABLE_ITEMS = new HashSet<>();
+
+    // Переименовали в init и сделали static
+    public static void init() {
+        LOGGER.info("Initializing Aspect Alchemy!");
+        AlchemyConfig.load();
+        AspectAlchemyNetworking.register();
+        ModBlocks.register();
+        ModBlockEntities.register();
+        ModItems.register();
+        initDyeableItems();
+        ReloadListenerRegistry.register(
+                PackType.SERVER_DATA,
+                new AspectReloadListener(),
+                new ResourceLocation(MOD_ID, "aspects")
+        );
+        LifecycleEvent.SERVER_STARTED.register(AspectReloadListener::onTagsBoundAndReloaded);
+        TickEvent.SERVER_LEVEL_POST.register(CauldronManager::tickServerLevel);
+        AspectAlchemyCommands.register();
+        PlayerEvent.PLAYER_JOIN.register(player -> {
+            AspectAlchemyNetworking.sendToPlayer(player);
+            DiscoverySavedData data = DiscoverySavedData.get(player.server);
+            data.migrateLegacyAdvancements(player);
+            data.unlockFirstForInventory(player);
+            AspectAlchemyNetworking.sendFullDiscoverySync(player);
+            CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel());
+        });
+        PlayerEvent.CHANGE_DIMENSION.register((player, oldLevel, newLevel) -> {
+            ServerLevel target = player.server.getLevel(newLevel);
+            if (target != null) {
+                CauldronWorldSavedData.get(target).sendAllToPlayer(player, target);
+            }
+        });
+        PlayerEvent.PLAYER_RESPAWN.register((player, conqueredEnd) ->
+                CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel()));
+        PlayerEvent.PICKUP_ITEM_POST.register((player, entity, stack) -> {
+            if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty() && AspectAlchemyData.hasAspects(stack.getItem())) {
+                DiscoverySavedData.get(serverPlayer.server)
+                        .unlockFirst(serverPlayer, stack.getItem())
+                        .ifPresent(key -> AspectAlchemyNetworking.sendIncrementalDiscoverySync(serverPlayer, List.of(key)));
+            }
+        });
+        registerPlayerTick();
+    }
+
+    private static void registerPlayerTick() {
+        TickEvent.PLAYER_POST.register(player -> {
+            if (player.level().isClientSide) return;
+
+            if (player.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
+                List<DiscoverySavedData.DiscoveryKey> newlyUnlocked =
+                        DiscoverySavedData.get(serverPlayer.server).unlockFirstForInventory(serverPlayer);
+                if (!newlyUnlocked.isEmpty()) {
+                    AspectAlchemyNetworking.sendIncrementalDiscoverySync(serverPlayer, newlyUnlocked);
+                }
+            }
+
+            if (!AlchemyConfig.get().enableArmorInfusion) return;
+            if (player.tickCount % 40 != 0) return;
+
+            for (ItemStack armorStack : player.getArmorSlots()) {
+                if (armorStack.isEmpty()) continue;
+                List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(armorStack);
+                if (infused.isEmpty()) continue;
+                for (MobEffectInstance effect : infused) {
+                    player.addEffect(new MobEffectInstance(
+                            effect.getEffect(),
+                            100,
+                            effect.getAmplifier(),
+                            true,
+                            false,
+                            true
+                    ));
+                }
+            }
+        });
+    }
+
+    public static void initDyeableItems() {
+        for (DyeColor color : DyeColor.values()) {
+            String colorName = color.getName();
+            safeAdd("minecraft", colorName + "_wool");
+            safeAdd("minecraft", colorName + "_terracotta");
+            safeAdd("minecraft", colorName + "_carpet");
+            safeAdd("minecraft", colorName + "_banner");
+            safeAdd("minecraft", colorName + "_candle");
+            safeAdd("minecraft", colorName + "_shulker_box");
+        }
+        safeAdd("minecraft", "candle");
+        safeAdd("minecraft", "terracotta");
+        safeAdd("minecraft", "shulker_box");
+    }
+
+    private static void safeAdd(String namespace, String path) {
+        ResourceLocation id = new ResourceLocation(namespace, path);
+        Item item = BuiltInRegistries.ITEM.get(id);
+        if (item != Items.AIR) {
+            DYEABLE_ITEMS.add(item);
+        }
+    }
+}

@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/NezerX/Aspect-Alchemy/issues"
+
+[[mods]]
+modId = "aspectalchemy"
+version = "${version}"
+displayName = "Aspect Alchemy"
+authors = "NezerX"
+displayURL = "https://github.com/NezerX/Aspect-Alchemy"
+logoFile = "assets/aspectalchemy/icon.png"
+description = '''
+Brew unique potions by combining alchemical aspects of Minecraft items!
+'''
+
+[[dependencies.aspectalchemy]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.aspectalchemy]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.aspectalchemy]]
+modId = "architectury"
+mandatory = true
+versionRange = "[${architectury_api_version},)"
+ordering = "AFTER"
+side = "BOTH"

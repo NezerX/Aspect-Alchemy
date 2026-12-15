@@ -1,0 +1,19 @@
+{
+  "name": "Infusão de Armadura",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:leather_chestplate",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:leather_chestplate[dyed_color=8171462]",
+      "title": "Couro Infundido",
+      "text": "Qualquer peça de armadura de couro (capacete, peitoral, calças ou botas) pode ser infundida em um Caldeirão de Aspectos preparado sem corante.$(br2)Clique com o botão direito no caldeirão com a peça — ou jogue-a dentro — para consumir um nível de água, tingir o couro na cor da mistura e fixar sua essência. Vestir a armadura concede os efeitos continuamente."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ressonância e Limites",
+      "text": "Fixar magia no couro reduz sua potência. Cada efeito infundido cai em $(6)1 nível (-1 de amplificador)$(0):$(br2)• Apenas efeitos de $(6)Nível II+$(0) são transferidos (Nível II vira Nível I; Nível III vira Nível II).$(br)• Efeitos de $(6)Nível I$(0) e efeitos $(6)instantâneos$(0) (como Cura ou Dano Instantâneo) não podem ser infundidos.$(br2)Se o caldeirão contiver corante em vez de aspectos, a armadura será apenas tingida."
+    }
+  ]
+}

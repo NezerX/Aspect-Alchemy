@@ -1,0 +1,26 @@
+{
+  "name": "Der Kessel: Einführung",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:cauldron",
+  "pages": [
+    {
+      "type": "aspectalchemy:cauldron_scheme"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Das Große Werk",
+      "text": "Der Aspektkessel steht als Herzstück im Zentrum einer Alchemistenwerkstatt. Um seine schlummernde Macht zu erwecken, muss eine konstante Hitzequelle unter seinem Eisenbauch aufrechterhalten werden. Sobald die Flüssigkeit zu wallen und zu sprudeln beginnt, kann die Transmutation beginnen.$(br2)I. Gib vorsichtig bis zu $(6)3 einzigartige Zutaten$(0) in die brodelnde Tiefe.$(br)II. Die verborgenen Essenzen manifestieren sich nur, wenn $(6)mindestens 2 Zutaten$(0) eine gemeinsame Resonanz teilen.$(br)III. Tritt in den Dampf, fülle den Trank in Flaschen ab oder infundiere Lederrüstung."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stärke & Baden",
+      "text": "Die Effektstufe wächst mit der Aspekt-Resonanz:$(br2)• $(6)Stufe I$(0): 2 passende Aspekte.$(br)• $(6)Stufe II$(0): 3 passende Aspekte (Limit für normale Zutaten).$(br)• $(6)Stufe III$(0): Erfordert eine seltene Doppelaspekt-Zutat (Echoscherbe, Witherrose, Fackellilie oder Kannenpflanze).$(br2)• $(6)Spieler$(0): Baden verlängert Effekte um $(6)+15s/s$(0) (bis zu 3 Min.) und verbraucht langsam Wasser.$(br)• $(6)Kreaturen$(0): Erhalten Effekte $(6)ohne Wasserverbrauch$(0).$(br)• $(6)Sofort$(0): Impulse verbrauchen bei Spielern 1 Wasserstufe."
+    },
+    {
+      "type": "aspectalchemy:cauldron_arrows"
+    },
+    {
+      "type": "aspectalchemy:cauldron_colouring"
+    }
+  ]
+}

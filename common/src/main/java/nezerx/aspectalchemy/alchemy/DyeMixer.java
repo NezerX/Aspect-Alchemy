@@ -1,0 +1,100 @@
+package nezerx.aspectalchemy.alchemy;
+
+import net.minecraft.world.item.DyeColor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class DyeMixer {
+    private DyeMixer() {}
+
+    private record OkLabColor(DyeColor dye, double l, double a, double b) {}
+
+    private static final List<OkLabColor> DYE_OKLAB_PALETTE = buildDyeOkLabPalette();
+
+    private static List<OkLabColor> buildDyeOkLabPalette() {
+        DyeColor[] values = DyeColor.values();
+        List<OkLabColor> palette = new ArrayList<>(values.length);
+        for (DyeColor color : values) {
+            float[] rgb = color.getTextureDiffuseColors();
+            int packed = (Math.round(rgb[0] * 255.0F) << 16)
+                    | (Math.round(rgb[1] * 255.0F) << 8)
+                    | Math.round(rgb[2] * 255.0F);
+            double[] lab = rgbToOkLab(packed);
+            palette.add(new OkLabColor(color, lab[0], lab[1], lab[2]));
+        }
+        return palette;
+    }
+
+    public static int blendColors(List<DyeColor> dyes) {
+        if (dyes.isEmpty()) {
+            return AlchemyConstants.DEFAULT_WATER_COLOR;
+        }
+        if (dyes.size() == 1) {
+            return dyes.get(0).getFireworkColor();
+        }
+        int totalR = 0;
+        int totalG = 0;
+        int totalB = 0;
+        int totalMax = 0;
+        int count = dyes.size();
+        for (DyeColor dyeColor : dyes) {
+            int rgb = dyeColor.getFireworkColor();
+            int r = (rgb >> 16) & 0xFF;
+            int g = (rgb >> 8) & 0xFF;
+            int b = rgb & 0xFF;
+            totalMax += Math.max(r, Math.max(g, b));
+            totalR += r;
+            totalG += g;
+            totalB += b;
+        }
+        int avgR = totalR / count;
+        int avgG = totalG / count;
+        int avgB = totalB / count;
+        float avgMax = (float) totalMax / count;
+        float maxOfAvg = Math.max(avgR, Math.max(avgG, avgB));
+        if (maxOfAvg > 0) {
+            avgR = (int) (avgR * avgMax / maxOfAvg);
+            avgG = (int) (avgG * avgMax / maxOfAvg);
+            avgB = (int) (avgB * avgMax / maxOfAvg);
+        }
+        return (Math.min(255, avgR) << 16) | (Math.min(255, avgG) << 8) | Math.min(255, avgB);
+    }
+
+    public static DyeColor findNearestDyeColor(int targetRgb) {
+        double[] targetLab = rgbToOkLab(targetRgb);
+        DyeColor best = DyeColor.WHITE;
+        double bestDist = Double.MAX_VALUE;
+        for (OkLabColor candidate : DYE_OKLAB_PALETTE) {
+            double dl = targetLab[0] - candidate.l();
+            double da = targetLab[1] - candidate.a();
+            double db = targetLab[2] - candidate.b();
+            double dist = dl * dl + da * da + db * db;
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = candidate.dye();
+            }
+        }
+        return best;
+    }
+
+    private static double[] rgbToOkLab(int rgb) {
+        double r = srgbToLinear(((rgb >> 16) & 0xFF) / 255.0);
+        double g = srgbToLinear(((rgb >> 8) & 0xFF) / 255.0);
+        double b = srgbToLinear((rgb & 0xFF) / 255.0);
+
+        double l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        double m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        double s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+
+        return new double[]{
+                0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+                1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+                0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+        };
+    }
+
+    private static double srgbToLinear(double c) {
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+}

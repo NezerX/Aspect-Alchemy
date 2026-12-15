@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "nezerx.aspectalchemy.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "client": [
+    "BlockClientMixin"
+  ],
+  "mixins": [
+    "AbstractCauldronBlockMixin",
+    "BlockBehaviourMixin",
+    "LayeredCauldronBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

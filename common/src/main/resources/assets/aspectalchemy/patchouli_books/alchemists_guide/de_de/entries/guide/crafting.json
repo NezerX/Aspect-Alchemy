@@ -1,0 +1,33 @@
+{
+  "name": "Alchemistische Ausrüstung",
+  "category": "aspectalchemy:guide",
+  "icon": "aspectalchemy:glass_bottle_medium",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Bevor man mit dem Großen Werk beginnen kann, müssen die richtigen Gefäße vorbereitet werden. Ein gewöhnlicher Eisenkessel dient zum Brauen, während das für die Lagerung von Essenzen benötigte Glas mit Edelmetallen verstärkt werden muss."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "minecraft:cauldron",
+      "title": "Der Braukessel",
+      "text": "Das Fundament deines Labors. Fülle einen gewöhnlichen Kessel mit Wasser und stelle ihn über eine Wärmequelle wie ein Lagerfeuer, Feuer, einen Magmablock oder Lava, um die Aspekt-Transmutation zu beginnen."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aspectalchemy:glass_bottle_small",
+      "text": "Gewöhnliches Glas ist zu zerbrechlich für reine Essenzen. Indem du eine Flasche mit Kupfer verstärkst, erschaffst du ein Gefäß, das in der Lage ist, grundlegende alchemistische Sude zu halten."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aspectalchemy:glass_bottle_medium",
+      "text": "Die Vergoldung des Glases sorgt für eine höhere Resonanz, sodass die Flasche komplexere Mischungen aufnehmen kann, ohne durch die innere Energie zu zerbersten."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aspectalchemy:glass_bottle_large",
+      "title": "Große alchemistische Flasche",
+      "text": "Der Gipfel der Lagerung. Amethyst- und Diamantsplitter stabilisieren größte Mengen an flüssiger Magie und schaffen ein nahezu perfektes Eindämmungsfeld für die flüchtigsten Elixiere."
+    }
+  ]
+}

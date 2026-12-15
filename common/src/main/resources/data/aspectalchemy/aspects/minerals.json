@@ -1,0 +1,107 @@
+{
+  "entries": [
+    {
+      "item": "minecraft:redstone",
+      "effects": [
+        "minecraft:haste",
+        "minecraft:strength",
+        "minecraft:night_vision",
+        "minecraft:instant_damage"
+      ]
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "effects": [
+        "minecraft:haste",
+        "minecraft:water_breathing",
+        "minecraft:hunger",
+        "minecraft:luck"
+      ]
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "effects": [
+        "minecraft:night_vision",
+        "minecraft:nausea",
+        "minecraft:glowing",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "effects": [
+        "minecraft:resistance",
+        "minecraft:night_vision",
+        "minecraft:luck",
+        "minecraft:luck",
+        "minecraft:slowness"
+      ]
+    },
+    {
+      "item": "minecraft:quartz",
+      "effects": [
+        "minecraft:haste",
+        "minecraft:glowing",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:coal",
+      "effects": [
+        "minecraft:strength",
+        "minecraft:hunger",
+        "minecraft:instant_damage"
+      ]
+    },
+    {
+      "item": "minecraft:soul_sand",
+      "effects": [
+        "minecraft:slowness",
+        "minecraft:wither",
+        "minecraft:unluck",
+        "minecraft:invisibility",
+        "minecraft:bad_omen"
+      ]
+    },
+    {
+      "item": "minecraft:clay_ball",
+      "effects": [
+        "minecraft:slowness",
+        "minecraft:resistance",
+        "minecraft:instant_health"
+      ]
+    },
+    {
+      "item": "minecraft:obsidian",
+      "effects": [
+        "minecraft:resistance",
+        "minecraft:slowness",
+        "minecraft:fire_resistance"
+      ]
+    },
+    {
+      "item": "minecraft:diamond",
+      "effects": [
+        "minecraft:resistance",
+        "minecraft:resistance",
+        "minecraft:health_boost",
+        "minecraft:luck"
+      ]
+    },
+    {
+      "item": "minecraft:nether_brick",
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:strength",
+        "minecraft:wither"
+      ]
+    },
+    {
+      "item": "minecraft:prismarine_crystals",
+      "effects": [
+        "minecraft:dolphins_grace",
+        "minecraft:water_breathing"
+      ]
+    }
+  ]
+}
