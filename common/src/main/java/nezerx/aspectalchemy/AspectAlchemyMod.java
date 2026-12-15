@@ -12,8 +12,10 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import nezerx.aspectalchemy.command.AspectAlchemyCommands;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectReloadListener;
+import nezerx.aspectalchemy.data.DiscoverySavedData;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModDataComponents;
@@ -49,7 +51,13 @@ public class AspectAlchemyMod {
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "aspects")
         );
         LifecycleEvent.SERVER_STARTED.register(AspectReloadListener::onTagsBoundAndReloaded);
-        PlayerEvent.PLAYER_JOIN.register(AspectAlchemyNetworking::sendToPlayer);
+        AspectAlchemyCommands.register();
+        PlayerEvent.PLAYER_JOIN.register(player -> {
+            AspectAlchemyNetworking.sendToPlayer(player);
+            DiscoverySavedData data = DiscoverySavedData.get(player.server);
+            data.migrateLegacyAdvancements(player);
+            AspectAlchemyNetworking.sendFullDiscoverySync(player);
+        });
         registerPlayerArmorTick();
     }
 

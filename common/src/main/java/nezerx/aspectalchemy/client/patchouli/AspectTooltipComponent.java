@@ -1,17 +1,18 @@
 package nezerx.aspectalchemy.client.patchouli;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import nezerx.aspectalchemy.client.ClientDiscoveryCache;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.util.RomanNumerals;
 import vazkii.patchouli.api.IComponentRenderContext;
 import vazkii.patchouli.api.ICustomComponent;
 import vazkii.patchouli.api.IVariable;
-import vazkii.patchouli.client.base.ClientAdvancements;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,17 +68,17 @@ public class AspectTooltipComponent implements ICustomComponent {
         List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(stack.getItem());
         if (aspects.isEmpty()) return lines;
 
-        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-        for (int i = 0; i < aspects.size(); i++) {
-            AspectAlchemyData.AspectEntry entry = aspects.get(i);
-            String advId = "aspectalchemy:discovery/" + itemId + "_" + i;
-            if (ClientAdvancements.hasDone(advId)) {
-                // В Mojmap для MobEffect используется getDisplayName()
-                String effectName = entry.effect().value().getDisplayName().getString();
+        ResourceLocation itemKey = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        for (AspectAlchemyData.AspectEntry entry : aspects) {
+            ResourceLocation effectKey = BuiltInRegistries.MOB_EFFECT.getKey(entry.effect().value());
+            if (effectKey != null && ClientDiscoveryCache.isDiscovered(itemKey, effectKey)) {
                 String power = entry.power() > 1 ? " (" + RomanNumerals.format(entry.power()) + ")" : "";
-                lines.add(Component.literal("§7- " + effectName + power));
+                lines.add(Component.literal("- ")
+                        .append(entry.effect().value().getDisplayName())
+                        .append(power)
+                        .withStyle(ChatFormatting.GRAY));
             } else {
-                lines.add(Component.literal("§8- ???"));
+                lines.add(Component.literal("- ???").withStyle(ChatFormatting.DARK_GRAY));
             }
         }
         return lines;

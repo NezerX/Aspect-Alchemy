@@ -1,5 +1,6 @@
 package nezerx.aspectalchemy.client;
 
+import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTooltipEvent;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
@@ -48,6 +49,8 @@ public final class AspectAlchemyClient {
         }, ModItems.POTION_SMALL, ModItems.POTION_MEDIUM, ModItems.POTION_LARGE);
 
         registerItemProperties();
+
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ClientDiscoveryCache.clear());
 
         ClientTooltipEvent.ITEM.register((stack, lines, tooltipContext, tooltipFlag) -> {
             List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(stack);

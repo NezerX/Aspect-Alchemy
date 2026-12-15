@@ -57,5 +57,10 @@
   "jade.aspectalchemy.dye": "Tinte:",
   "jade.aspectalchemy.effects": "Efectos:",
   "block.aspectalchemy.cauldron.armor_too_weak": "Se requieren efectos no instantáneos de nivel II+ para infundir armadura",
-  "tooltip.aspectalchemy.infused_effects": "Efectos infundidos:"
+  "tooltip.aspectalchemy.infused_effects": "Efectos infundidos:",
+  "commands.aspectalchemy.discovery.grant_all": "Se desbloquearon todos los aspectos para %s jugador(es)",
+  "commands.aspectalchemy.discovery.grant_item": "Se desbloquearon los aspectos de %s para %s jugador(es)",
+  "commands.aspectalchemy.discovery.revoke_item": "Se revocaron los aspectos de %s para %s jugador(es)",
+  "commands.aspectalchemy.discovery.reset": "Se restablecieron todos los descubrimientos de %s jugador(es)",
+  "commands.aspectalchemy.discovery.no_aspects": "El objeto %s no tiene aspectos registrados"
 }

@@ -1,13 +1,10 @@
 package nezerx.aspectalchemy.block.entity;
 
-import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -35,11 +32,16 @@ import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.block.AspectCauldronBlock;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
+import nezerx.aspectalchemy.data.DiscoverySavedData;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
+import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class AspectCauldronBlockEntity extends BlockEntity {
 
@@ -329,49 +331,56 @@ public class AspectCauldronBlockEntity extends BlockEntity {
     }
 
     public ItemStack createTippedArrowStack(int count) {
-        return PotionStackAdapter.createTippedArrowStack(count, cauldronState.getBrewResult());
+        return createTippedArrowStack(count, null);
     }
 
-    // ── Достижения ────────────────────────────────────────────────────────────
+    public ItemStack createTippedArrowStack(int count, @Nullable Player player) {
+        AlchemyEngine.BrewResult brew = cauldronState.getBrewResult();
+        if (!brew.isEmpty() && player instanceof ServerPlayer serverPlayer && getLevel() != null && !getLevel().isClientSide) {
+            checkAndUnlockAspects(serverPlayer, brew.activeEffects());
+        }
+        return PotionStackAdapter.createTippedArrowStack(count, brew);
+    }
+
+    public void unlockDiscoveries(@Nullable Player player) {
+        AlchemyEngine.BrewResult brew = cauldronState.getBrewResult();
+        if (!brew.isEmpty() && player instanceof ServerPlayer serverPlayer && getLevel() != null && !getLevel().isClientSide) {
+            checkAndUnlockAspects(serverPlayer, brew.activeEffects());
+        }
+    }
+
+    // ── Открытие аспектов ─────────────────────────────────────────────────────
 
     private void checkAndUnlockAspects(ServerPlayer player, List<MobEffectInstance> resultEffects) {
+        if (resultEffects.isEmpty() || player.server == null) return;
+
+        Set<MobEffect> manifested = new HashSet<>();
+        for (MobEffectInstance effect : resultEffects) {
+            manifested.add(effect.getEffect().value());
+        }
+
+        DiscoverySavedData data = DiscoverySavedData.get(player.server);
+        List<DiscoverySavedData.DiscoveryKey> allNewlyUnlocked = new ArrayList<>();
+
         for (ItemStack ingredient : cauldronState.getInventory()) {
             if (ingredient.isEmpty()) continue;
             Item item = ingredient.getItem();
             List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.getGroupedAspects(item);
             if (entries.isEmpty()) continue;
 
-            String itemId = BuiltInRegistries.ITEM.getKey(item).getPath();
-
-            for (int i = 0; i < entries.size(); i++) {
-                MobEffect aspect = entries.get(i).effect().value();
-                ResourceLocation advId = ResourceLocation.fromNamespaceAndPath(
-                        "aspectalchemy", "discovery/" + itemId + "_" + i);
-
-                boolean effectPresent = resultEffects.stream()
-                        .anyMatch(e -> e.getEffect().value() == aspect);
-
-                if (effectPresent) {
-                    grantAdvancement(player, advId);
-                    if (i + 1 < entries.size()) {
-                        grantAdvancement(player, ResourceLocation.fromNamespaceAndPath(
-                                "aspectalchemy", "discovery/" + itemId + "_" + (i + 1)));
-                    }
+            List<Holder<MobEffect>> matchingEffects = new ArrayList<>();
+            for (AspectAlchemyData.AspectEntry entry : entries) {
+                if (manifested.contains(entry.effect().value())) {
+                    matchingEffects.add(entry.effect());
                 }
+            }
+            if (!matchingEffects.isEmpty()) {
+                allNewlyUnlocked.addAll(data.unlockAndCollect(player, item, matchingEffects));
             }
         }
-    }
 
-    private void grantAdvancement(ServerPlayer player, ResourceLocation id) {
-        if (player.getServer() == null) return;
-        AdvancementHolder advancement = player.getServer().getAdvancements().get(id);
-        if (advancement != null) {
-            AdvancementProgress progress = player.getAdvancements().getOrStartProgress(advancement);
-            if (!progress.isDone()) {
-                for (String criterion : progress.getRemainingCriteria()) {
-                    player.getAdvancements().award(advancement, criterion);
-                }
-            }
+        if (!allNewlyUnlocked.isEmpty()) {
+            AspectAlchemyNetworking.sendIncrementalDiscoverySync(player, allNewlyUnlocked);
         }
     }
 }

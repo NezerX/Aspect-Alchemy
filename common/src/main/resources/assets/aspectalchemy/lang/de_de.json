@@ -57,5 +57,10 @@
   "jade.aspectalchemy.dye": "Farbstoff:",
   "jade.aspectalchemy.effects": "Effekte:",
   "block.aspectalchemy.cauldron.armor_too_weak": "Für Rüstungsinfusion sind nicht-sofortige Effekte der Stufe II+ nötig",
-  "tooltip.aspectalchemy.infused_effects": "Infusions-Effekte:"
+  "tooltip.aspectalchemy.infused_effects": "Infusions-Effekte:",
+  "commands.aspectalchemy.discovery.grant_all": "Alle Aspekt-Entdeckungen für %s Spieler freigeschaltet",
+  "commands.aspectalchemy.discovery.grant_item": "Aspekte von %s für %s Spieler freigeschaltet",
+  "commands.aspectalchemy.discovery.revoke_item": "Aspekte von %s für %s Spieler widerrufen",
+  "commands.aspectalchemy.discovery.reset": "Alle Aspekt-Entdeckungen für %s Spieler zurückgesetzt",
+  "commands.aspectalchemy.discovery.no_aspects": "Gegenstand %s hat keine registrierten Aspekte"
 }

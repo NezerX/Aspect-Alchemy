@@ -277,7 +277,7 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
             if (!level.isClientSide) {
                 int tippedCount = cauldron.tipArrows(stack.getCount());
                 if (tippedCount > 0) {
-                    ItemStack tippedArrows = cauldron.createTippedArrowStack(tippedCount);
+                    ItemStack tippedArrows = cauldron.createTippedArrowStack(tippedCount, player);
                     stack.consume(tippedCount, player);
                     giveItem(player, hand, tippedArrows);
                     if (cauldron.consumePendingLevelDecrease()) {
@@ -315,6 +315,7 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
             if (!PotionStackAdapter.hasMatchingInfusion(stack, infused, cauldronColor)) {
                 if (!level.isClientSide) {
                     ItemStack infusedArmor = PotionStackAdapter.infuseArmor(stack, infused, cauldronColor);
+                    cauldron.unlockDiscoveries(player);
                     stack.consume(1, player);
                     giveItem(player, hand, infusedArmor);
                     decreaseCauldronLevel(level, pos, cauldron);
