@@ -9,7 +9,12 @@
     {
       "type": "patchouli:text",
       "title": "La Gran Obra",
-      "text": "El Caldero de Aspectos se erige como el corazón del taller de un alquimista. Para despertar su poder latente, se debe mantener una fuente de calor constante bajo su vientre de hierro. Una vez que el líquido comience a agitarse y burbujear, la transmutación podrá comenzar.$(br2)I. Introduce con cuidado hasta $(6)3 ingredientes únicos$(0) en las profundidades turbulentas.$(br)II. Las esencias ocultas solo se manifestarán si $(6)al menos 2 ingredientes$(0) comparten una resonancia común.$(br)III. Uno puede adentrarse en los vapores humeantes para abrazar sus dones efímeros, o usar botellas de vidrio para preservar el ungüento para un uso posterior."
+      "text": "El Caldero de Aspectos se erige como el corazón del taller de un alquimista. Para despertar su poder latente, se debe mantener una fuente de calor constante bajo su vientre de hierro. Una vez que el líquido comience a agitarse y burbujear, la transmutación podrá comenzar.$(br2)I. Introduce con cuidado hasta $(6)3 ingredientes únicos$(0) en las profundidades turbulentas.$(br)II. Las esencias ocultas solo se manifestarán si $(6)al menos 2 ingredientes$(0) comparten una resonancia común.$(br)III. Adéntrate en los vapores, embotella el brebaje o infunde armadura de cuero."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Potencia y Baño",
+      "text": "La intensidad de un efecto escala según su resonancia:$(br2)• $(6)Nivel I$(0): 2 aspectos coincidentes.$(br)• $(6)Nivel II$(0): 3 aspectos coincidentes (el límite para ingredientes comunes).$(br)• $(6)Nivel III$(0): Requiere al menos un ingrediente raro de aspecto doble (Fragmento de Eco, Rosa del Wither, Antorchaflor o Planta Odre).$(br2)Bañarse en el caldero consume gradualmente el agua; los efectos $(6)instantáneos$(0) (Curación o Daño) gastan $(6)1 nivel de agua por pulso$(0)."
     },
     {
       "type": "aspectalchemy:cauldron_arrows"

@@ -120,6 +120,46 @@ public final class PotionStackAdapter {
         return result;
     }
 
+    public static boolean isLeatherArmor(ItemStack stack) {
+        return stack.is(Items.LEATHER_HELMET)
+                || stack.is(Items.LEATHER_CHESTPLATE)
+                || stack.is(Items.LEATHER_LEGGINGS)
+                || stack.is(Items.LEATHER_BOOTS);
+    }
+
+    public static List<MobEffectInstance> getInfusedEffects(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.INFUSED_EFFECTS.get(), List.of());
+    }
+
+    public static boolean hasMatchingInfusion(ItemStack stack, List<MobEffectInstance> targetEffects, int targetColor) {
+        Integer existingColor = getDyedArmorColor(stack);
+        if (existingColor == null || existingColor != (targetColor & 0x00FFFFFF)) {
+            return false;
+        }
+        List<MobEffectInstance> existing = getInfusedEffects(stack);
+        if (existing.size() != targetEffects.size()) {
+            return false;
+        }
+        for (MobEffectInstance target : targetEffects) {
+            boolean found = false;
+            for (MobEffectInstance cur : existing) {
+                if (cur.getEffect() == target.getEffect() && cur.getAmplifier() == target.getAmplifier()) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        }
+        return true;
+    }
+
+    public static ItemStack infuseArmor(ItemStack input, List<MobEffectInstance> infusedEffects, int waterColor) {
+        ItemStack result = input.copyWithCount(1);
+        result.set(ModDataComponents.INFUSED_EFFECTS.get(), List.copyOf(infusedEffects));
+        result.set(DataComponents.DYED_COLOR, new DyedItemColor(waterColor, true));
+        return result;
+    }
+
     public static ItemStack createDyedBlockStack(ItemStack input, Item dyedItem, int count) {
         if (input.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof ShulkerBoxBlock) {
             ItemStack result = new ItemStack(dyedItem, count);

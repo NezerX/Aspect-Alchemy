@@ -34,10 +34,11 @@ public class CauldronState {
     }
 
     public HeatUpdate tickHeat(boolean hasHeatBelow) {
+        int boilTicks = AlchemyConstants.boilTicks();
         if (hasHeatBelow) {
-            if (heatTicks < AlchemyConstants.BOIL_TICKS) {
-                heatTicks = Math.min(AlchemyConstants.BOIL_TICKS, heatTicks + AlchemyConstants.HEAT_CHECK_INTERVAL);
-                return new HeatUpdate(heatTicks == AlchemyConstants.BOIL_TICKS, true);
+            if (heatTicks < boilTicks) {
+                heatTicks = Math.min(boilTicks, heatTicks + AlchemyConstants.HEAT_CHECK_INTERVAL);
+                return new HeatUpdate(heatTicks == boilTicks, true);
             }
         } else {
             if (heatTicks > 0) {
@@ -49,7 +50,7 @@ public class CauldronState {
     }
 
     public boolean isBoiling() {
-        return heatTicks >= AlchemyConstants.BOIL_TICKS;
+        return heatTicks >= AlchemyConstants.boilTicks();
     }
 
     public boolean canAddIngredient() {
@@ -153,11 +154,11 @@ public class CauldronState {
     }
 
     public boolean canTipArrows() {
-        return !getBrewResult().isEmpty() && tippedArrowsUsed < AlchemyConstants.ARROWS_PER_LEVEL;
+        return !getBrewResult().isEmpty() && tippedArrowsUsed < AlchemyConstants.arrowsPerLevel();
     }
 
     public int getRemainingArrows() {
-        return AlchemyConstants.ARROWS_PER_LEVEL - tippedArrowsUsed;
+        return Math.max(0, AlchemyConstants.arrowsPerLevel() - tippedArrowsUsed);
     }
 
     public boolean consumePendingLevelDecrease() {
@@ -172,7 +173,7 @@ public class CauldronState {
         int canTip = Math.min(count, getRemainingArrows());
         if (canTip <= 0) return 0;
         tippedArrowsUsed += canTip;
-        if (tippedArrowsUsed >= AlchemyConstants.ARROWS_PER_LEVEL) {
+        if (tippedArrowsUsed >= AlchemyConstants.arrowsPerLevel()) {
             tippedArrowsUsed = 0;
             pendingLevelDecrease = true;
         }

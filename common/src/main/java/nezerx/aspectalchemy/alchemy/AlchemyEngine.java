@@ -9,11 +9,13 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
+import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.util.RomanNumerals;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,13 +24,24 @@ public final class AlchemyEngine {
     private AlchemyEngine() {}
 
     public static BrewResult brew(List<ItemStack> ingredients) {
+        AlchemyConfig config = AlchemyConfig.get();
         Map<MobEffect, Integer> powerSums = new LinkedHashMap<>();
+        Map<MobEffect, Boolean> hasRareContributor = new HashMap<>();
+
         for (ItemStack stack : ingredients) {
             if (stack.isEmpty()) continue;
             List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.ASPECT_MAP.get(stack.getItem());
             if (entries == null) continue;
+
+            Map<MobEffect, Integer> perItemSums = new HashMap<>();
             for (AspectAlchemyData.AspectEntry entry : entries) {
                 powerSums.merge(entry.effect(), entry.power(), Integer::sum);
+                perItemSums.merge(entry.effect(), entry.power(), Integer::sum);
+            }
+            for (Map.Entry<MobEffect, Integer> itemEntry : perItemSums.entrySet()) {
+                if (itemEntry.getValue() >= 2) {
+                    hasRareContributor.put(itemEntry.getKey(), true);
+                }
             }
         }
 
@@ -36,8 +49,12 @@ public final class AlchemyEngine {
         for (Map.Entry<MobEffect, Integer> entry : powerSums.entrySet()) {
             int totalPower = entry.getValue();
             if (totalPower >= AlchemyConstants.MIN_EFFECT_POWER) {
-                int amplifier = Math.min(totalPower - AlchemyConstants.MIN_EFFECT_POWER, AlchemyConstants.MAX_EFFECT_AMPLIFIER);
-                int duration = entry.getKey().isInstantenous() ? 1 : AlchemyConstants.BASE_EFFECT_DURATION;
+                int rawAmplifier = totalPower - AlchemyConstants.MIN_EFFECT_POWER;
+                int maxCap = hasRareContributor.getOrDefault(entry.getKey(), false)
+                        ? config.maxRareAmplifier
+                        : config.maxRegularAmplifier;
+                int amplifier = Math.min(rawAmplifier, maxCap);
+                int duration = entry.getKey().isInstantenous() ? 1 : config.baseEffectDuration;
                 active.add(new MobEffectInstance(
                         BuiltInRegistries.MOB_EFFECT.wrapAsHolder(entry.getKey()),
                         duration, amplifier, false, true, true
@@ -77,6 +94,23 @@ public final class AlchemyEngine {
                 waterColor,
                 healingDominant
         );
+    }
+
+    public static List<MobEffectInstance> computeArmorInfusionEffects(List<MobEffectInstance> activeEffects) {
+        List<MobEffectInstance> infused = new ArrayList<>();
+        for (MobEffectInstance eff : activeEffects) {
+            if (eff.getEffect().value().isInstantenous()) continue;
+            if (eff.getAmplifier() <= 0) continue;
+            infused.add(new MobEffectInstance(
+                    eff.getEffect(),
+                    100,
+                    eff.getAmplifier() - 1,
+                    true,
+                    false,
+                    true
+            ));
+        }
+        return List.copyOf(infused);
     }
 
     private static int blendEffectColors(List<MobEffectInstance> effects) {
@@ -138,6 +172,7 @@ public final class AlchemyEngine {
             if (!healingDominant) {
                 return List.copyOf(activeEffects);
             }
+            int sideDuration = AlchemyConfig.get().shortenedSideEffectDuration;
             List<MobEffectInstance> adjusted = new ArrayList<>(activeEffects.size());
             for (MobEffectInstance eff : activeEffects) {
                 MobEffect type = eff.getEffect().value();
@@ -145,7 +180,7 @@ public final class AlchemyEngine {
                 if (isSideEffect) {
                     adjusted.add(new MobEffectInstance(
                             eff.getEffect(),
-                            AlchemyConstants.SHORTENED_SIDE_EFFECT_DURATION,
+                            sideDuration,
                             eff.getAmplifier(),
                             false, false, true
                     ));

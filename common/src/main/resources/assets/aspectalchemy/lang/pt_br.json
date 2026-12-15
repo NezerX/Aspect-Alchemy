@@ -55,5 +55,7 @@
   "item.aspectalchemy.arrow.prefix.beneficial": "Flecha de",
   "item.aspectalchemy.arrow.prefix.harmful": "Flecha Envenenada de",
   "jade.aspectalchemy.dye": "Corante:",
-  "jade.aspectalchemy.effects": "Efeitos:"
+  "jade.aspectalchemy.effects": "Efeitos:",
+  "block.aspectalchemy.cauldron.armor_too_weak": "São necessários efeitos não instantâneos de nível II+ para infundir armadura",
+  "tooltip.aspectalchemy.infused_effects": "Efeitos infundidos:"
 }

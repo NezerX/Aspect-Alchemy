@@ -5,7 +5,7 @@
     { "type": "patchouli:item", "item": "minecraft:redstone", "x": 76, "y": 10 },
     { "type": "patchouli:item", "item": "aspectalchemy:aspect_cauldron", "x": 48, "y": 45 },
     { "type": "patchouli:image", "image": "aspectalchemy:textures/gui/arrow.png", "x": 72, "y": 48, "width": 16, "height": 13 },
-    { "type": "patchouli:item", "item": "minecraft:potion[potion_contents={potion:'minecraft:strength'}]", ",x": 94, "y": 45 },
+    { "type": "patchouli:item", "item": "minecraft:potion[potion_contents={potion:'minecraft:strength'}]", "x": 94, "y": 45 },
     { "type": "patchouli:item", "item": "minecraft:campfire", "x": 10, "y": 80 },
     { "type": "patchouli:item", "item": "minecraft:magma_block", "x": 35, "y": 80 },
     { "type": "patchouli:item", "item": "minecraft:lava_bucket", "x": 60, "y": 80 },

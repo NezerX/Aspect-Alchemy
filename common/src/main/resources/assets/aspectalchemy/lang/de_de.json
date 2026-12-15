@@ -55,5 +55,7 @@
   "item.aspectalchemy.arrow.prefix.beneficial": "Pfeil der",
   "item.aspectalchemy.arrow.prefix.harmful": "Vergifteter Pfeil der",
   "jade.aspectalchemy.dye": "Farbstoff:",
-  "jade.aspectalchemy.effects": "Effekte:"
+  "jade.aspectalchemy.effects": "Effekte:",
+  "block.aspectalchemy.cauldron.armor_too_weak": "Für Rüstungsinfusion sind nicht-sofortige Effekte der Stufe II+ nötig",
+  "tooltip.aspectalchemy.infused_effects": "Infusions-Effekte:"
 }

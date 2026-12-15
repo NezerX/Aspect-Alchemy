@@ -33,6 +33,7 @@ import nezerx.aspectalchemy.alchemy.AlchemyConstants;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.block.AspectCauldronBlock;
+import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
@@ -78,7 +79,8 @@ public class AspectCauldronBlockEntity extends BlockEntity {
         boolean canProcessItems = (be.isBoiling() && be.canAddIngredient() && !be.hasLoadedDye())
                 || be.getIngredientCount() == 0
                 || be.hasLoadedDye()
-                || be.canTipArrows();
+                || be.canTipArrows()
+                || (AlchemyConfig.get().enableArmorInfusion && !be.getActiveEffects().isEmpty());
         if (!canProcessItems) return;
 
         List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, be.itemCollectionBox,
@@ -107,6 +109,33 @@ public class AspectCauldronBlockEntity extends BlockEntity {
                         if (stack.isEmpty()) itemEntity.discard();
                         else itemEntity.setItem(stack);
                         level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 0.8f, 1.0f);
+                    }
+                }
+                continue;
+            }
+
+            // Насыщение кожаной брони эффектами (-1 уровень)
+            if (AlchemyConfig.get().enableArmorInfusion
+                    && !be.hasLoadedDye()
+                    && !be.getActiveEffects().isEmpty()
+                    && PotionStackAdapter.isLeatherArmor(stack)) {
+                List<MobEffectInstance> infused = AlchemyEngine.computeArmorInfusionEffects(be.getActiveEffects());
+                int cauldronColor = be.getWaterColor();
+                if (!infused.isEmpty()
+                        && !PotionStackAdapter.hasMatchingInfusion(stack, infused, cauldronColor)
+                        && level.getBlockState(pos).getBlock() instanceof AspectCauldronBlock block) {
+                    ItemStack result = PotionStackAdapter.infuseArmor(stack, infused, cauldronColor);
+                    stack.shrink(1);
+                    if (stack.isEmpty()) itemEntity.discard();
+                    else itemEntity.setItem(stack);
+                    ItemEntity output = new ItemEntity(level,
+                            itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), result);
+                    output.setDeltaMovement(0, 0.1, 0);
+                    level.addFreshEntity(output);
+                    block.decreaseCauldronLevel(level, pos, be);
+                    level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.8f, 1.0f);
+                    if (!(level.getBlockState(pos).getBlock() instanceof AspectCauldronBlock)) {
+                        break;
                     }
                 }
                 continue;

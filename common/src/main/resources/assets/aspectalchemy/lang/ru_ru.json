@@ -55,5 +55,7 @@
   "item.aspectalchemy.arrow.prefix.beneficial": "Стрела",
   "item.aspectalchemy.arrow.prefix.harmful": "Отравленная Стрела",
   "jade.aspectalchemy.dye": "Краситель:",
-  "jade.aspectalchemy.effects": "Эффекты:"
+  "jade.aspectalchemy.effects": "Эффекты:",
+  "block.aspectalchemy.cauldron.armor_too_weak": "Для пропитки брони нужны не мгновенные эффекты II уровня или выше",
+  "tooltip.aspectalchemy.infused_effects": "Пропитанные эффекты:"
 }

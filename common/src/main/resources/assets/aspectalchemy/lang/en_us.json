@@ -16,6 +16,8 @@
   "block.aspectalchemy.cauldron.potion_mismatch": "Potion effects do not match",
   "block.aspectalchemy.cauldron.bottle_full": "The bottle is already full",
   "block.aspectalchemy.cauldron.dye_loaded": "The cauldron already contains dye",
+  "block.aspectalchemy.cauldron.armor_too_weak": "Brew requires Level II+ non-instant effects to infuse armor",
+  "tooltip.aspectalchemy.infused_effects": "Infused effects:",
 
   "item.aspectalchemy.glass_bottle_small": "Small glass bottle",
   "item.aspectalchemy.glass_bottle_medium": "Medium glass bottle",

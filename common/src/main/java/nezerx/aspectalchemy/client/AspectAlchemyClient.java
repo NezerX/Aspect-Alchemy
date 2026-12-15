@@ -8,7 +8,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.AlchemyConstants;
@@ -48,6 +50,25 @@ public final class AspectAlchemyClient {
         registerItemProperties();
 
         ClientTooltipEvent.ITEM.register((stack, lines, tooltipContext, tooltipFlag) -> {
+            List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(stack);
+            if (!infused.isEmpty()) {
+                lines.add(Component.empty());
+                lines.add(Component.translatable("tooltip.aspectalchemy.infused_effects")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                for (MobEffectInstance eff : infused) {
+                    var mobEffect = eff.getEffect().value();
+                    ChatFormatting color = mobEffect.isBeneficial() ? ChatFormatting.AQUA : ChatFormatting.RED;
+                    MutableComponent line = Component.literal("  • ")
+                            .withStyle(ChatFormatting.GRAY)
+                            .append(mobEffect.getDisplayName().copy().withStyle(color));
+                    if (eff.getAmplifier() > 0) {
+                        line.append(Component.literal(" " + RomanNumerals.format(eff.getAmplifier() + 1))
+                                .withStyle(ChatFormatting.GRAY));
+                    }
+                    lines.add(line);
+                }
+            }
+
             var player = Minecraft.getInstance().player;
             if (player == null || !player.isCreative()) return;
 
