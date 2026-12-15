@@ -33,10 +33,10 @@
     "minecraft": ">=26.3 <26.5",
     "java": ">=25",
     "architectury": ">=${architectury_api_version}",
-    "fabric-api": "*",
-    "patchouli": "*"
+    "fabric-api": "*"
   },
   "suggests": {
+    "patchouli": "*",
     "jade": "*"
   }
 }
