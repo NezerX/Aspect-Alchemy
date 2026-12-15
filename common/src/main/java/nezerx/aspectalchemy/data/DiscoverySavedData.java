@@ -15,6 +15,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.LevelResource;
 import nezerx.aspectalchemy.AspectAlchemyMod;
@@ -31,6 +32,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -69,6 +71,39 @@ public class DiscoverySavedData extends SavedData {
 
     public boolean isMigrated(UUID playerId) {
         return migratedPlayers.contains(playerId);
+    }
+
+    public Optional<DiscoveryKey> unlockFirst(ServerPlayer player, Item item) {
+        List<Holder<MobEffect>> effects = AspectAlchemyData.getEffects(item);
+        if (effects.isEmpty()) return Optional.empty();
+
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
+        ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(effects.get(0).value());
+        if (effectId == null) return Optional.empty();
+
+        DiscoveryKey key = new DiscoveryKey(itemId, effectId);
+        Set<DiscoveryKey> set = playerDiscoveries.computeIfAbsent(player.getUUID(), id -> new LinkedHashSet<>());
+        if (set.add(key)) {
+            setDirty();
+            return Optional.of(key);
+        }
+        return Optional.empty();
+    }
+
+    public List<DiscoveryKey> unlockFirstForInventory(ServerPlayer player) {
+        List<DiscoveryKey> newlyUnlocked = new ArrayList<>();
+        var inventory = player.getInventory();
+        collectFirstUnlocks(player, inventory.items, newlyUnlocked);
+        collectFirstUnlocks(player, inventory.offhand, newlyUnlocked);
+        collectFirstUnlocks(player, inventory.armor, newlyUnlocked);
+        return newlyUnlocked;
+    }
+
+    private void collectFirstUnlocks(ServerPlayer player, List<ItemStack> slots, List<DiscoveryKey> out) {
+        for (ItemStack stack : slots) {
+            if (stack.isEmpty() || !AspectAlchemyData.hasAspects(stack.getItem())) continue;
+            unlockFirst(player, stack.getItem()).ifPresent(out::add);
+        }
     }
 
     public boolean unlockAll(ServerPlayer player, Item item, Collection<Holder<MobEffect>> effects) {

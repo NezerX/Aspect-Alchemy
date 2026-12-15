@@ -6,6 +6,7 @@ import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.DyeColor;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.command.AspectAlchemyCommands;
 import nezerx.aspectalchemy.config.AlchemyConfig;
+import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.AspectReloadListener;
 import nezerx.aspectalchemy.data.DiscoverySavedData;
 import nezerx.aspectalchemy.init.ModBlockEntities;
@@ -56,14 +58,31 @@ public class AspectAlchemyMod {
             AspectAlchemyNetworking.sendToPlayer(player);
             DiscoverySavedData data = DiscoverySavedData.get(player.server);
             data.migrateLegacyAdvancements(player);
+            data.unlockFirstForInventory(player);
             AspectAlchemyNetworking.sendFullDiscoverySync(player);
         });
-        registerPlayerArmorTick();
+        PlayerEvent.PICKUP_ITEM_POST.register((player, entity, stack) -> {
+            if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty() && AspectAlchemyData.hasAspects(stack.getItem())) {
+                DiscoverySavedData.get(serverPlayer.server)
+                        .unlockFirst(serverPlayer, stack.getItem())
+                        .ifPresent(key -> AspectAlchemyNetworking.sendIncrementalDiscoverySync(serverPlayer, List.of(key)));
+            }
+        });
+        registerPlayerTick();
     }
 
-    private static void registerPlayerArmorTick() {
+    private static void registerPlayerTick() {
         TickEvent.PLAYER_POST.register(player -> {
             if (player.level().isClientSide) return;
+
+            if (player.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
+                List<DiscoverySavedData.DiscoveryKey> newlyUnlocked =
+                        DiscoverySavedData.get(serverPlayer.server).unlockFirstForInventory(serverPlayer);
+                if (!newlyUnlocked.isEmpty()) {
+                    AspectAlchemyNetworking.sendIncrementalDiscoverySync(serverPlayer, newlyUnlocked);
+                }
+            }
+
             if (!AlchemyConfig.get().enableArmorInfusion) return;
             if (player.tickCount % 40 != 0) return;
 
