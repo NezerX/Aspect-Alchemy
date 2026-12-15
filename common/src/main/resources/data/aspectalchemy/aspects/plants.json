@@ -1,0 +1,93 @@
+{
+  "entries": [
+    {
+      "item": "minecraft:nether_wart",
+      "effects": [
+        "minecraft:resistance",
+        "minecraft:fire_resistance",
+        "minecraft:poison",
+        "minecraft:unluck",
+        "minecraft:slowness"
+      ]
+    },
+    {
+      "item": "minecraft:red_mushroom",
+      "effects": [
+        "minecraft:poison",
+        "minecraft:nausea",
+        "minecraft:strength"
+      ]
+    },
+    {
+      "item": "minecraft:brown_mushroom",
+      "effects": [
+        "minecraft:instant_health",
+        "minecraft:hunger",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:sweet_berries",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:hunger",
+        "minecraft:hunger",
+        "minecraft:instant_damage"
+      ]
+    },
+    {
+      "item": "minecraft:torchflower",
+      "effects": [
+        "minecraft:regeneration",
+        "minecraft:regeneration",
+        "minecraft:night_vision",
+        "minecraft:luck"
+      ]
+    },
+    {
+      "item": "minecraft:pitcher_plant",
+      "effects": [
+        "minecraft:absorption",
+        "minecraft:absorption",
+        "minecraft:slowness",
+        "minecraft:poison",
+        "minecraft:water_breathing"
+      ]
+    },
+    {
+      "item": "minecraft:wither_rose",
+      "effects": [
+        "minecraft:wither",
+        "minecraft:wither",
+        "minecraft:instant_damage",
+        "minecraft:strength",
+        "minecraft:bad_omen"
+      ]
+    },
+    {
+      "item": "minecraft:chorus_fruit",
+      "effects": [
+        "minecraft:levitation",
+        "minecraft:levitation",
+        "minecraft:nausea",
+        "minecraft:invisibility"
+      ]
+    },
+    {
+      "item": "minecraft:fermented_spider_eye",
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:speed",
+        "minecraft:jump_boost"
+      ]
+    },
+    {
+      "item": "minecraft:glistering_melon_slice",
+      "effects": [
+        "minecraft:health_boost",
+        "minecraft:saturation",
+        "minecraft:slowness"
+      ]
+    }
+  ]
+}

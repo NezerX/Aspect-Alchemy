@@ -1,19 +1,25 @@
 package nezerx.aspectalchemy;
 
+import dev.architectury.event.events.common.LifecycleEvent;
+import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
+import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.config.AlchemyConfig;
+import nezerx.aspectalchemy.data.AspectReloadListener;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModDataComponents;
 import nezerx.aspectalchemy.init.ModItems;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
+import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,11 +37,19 @@ public class AspectAlchemyMod {
     public static void init() {
         LOGGER.info("Initializing Aspect Alchemy!");
         AlchemyConfig.load();
+        AspectAlchemyNetworking.register();
         ModDataComponents.register();
         ModBlocks.register();
         ModBlockEntities.register();
         ModItems.register();
         initDyeableItems();
+        ReloadListenerRegistry.register(
+                PackType.SERVER_DATA,
+                new AspectReloadListener(),
+                ResourceLocation.fromNamespaceAndPath(MOD_ID, "aspects")
+        );
+        LifecycleEvent.SERVER_STARTED.register(AspectReloadListener::onTagsBoundAndReloaded);
+        PlayerEvent.PLAYER_JOIN.register(AspectAlchemyNetworking::sendToPlayer);
         registerPlayerArmorTick();
     }
 

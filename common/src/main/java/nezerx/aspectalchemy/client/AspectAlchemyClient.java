@@ -72,19 +72,20 @@ public final class AspectAlchemyClient {
             var player = Minecraft.getInstance().player;
             if (player == null || !player.isCreative()) return;
 
-            List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.ASPECT_MAP.get(stack.getItem());
-            if (entries == null || entries.isEmpty()) return;
+            List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.getGroupedAspects(stack.getItem());
+            if (entries.isEmpty()) return;
 
             lines.add(Component.empty());
             lines.add(Component.translatable("item.aspectalchemy.tooltip.aspects")
                     .withStyle(ChatFormatting.DARK_AQUA));
 
             for (AspectAlchemyData.AspectEntry entry : entries) {
-                ChatFormatting color = entry.effect().isBeneficial() ? ChatFormatting.AQUA : ChatFormatting.RED;
+                var mobEffect = entry.effect().value();
+                ChatFormatting color = mobEffect.isBeneficial() ? ChatFormatting.AQUA : ChatFormatting.RED;
                 String power = entry.power() > 1 ? " (" + RomanNumerals.format(entry.power()) + ")" : "";
                 lines.add(Component.literal("  • ")
                         .withStyle(ChatFormatting.GRAY)
-                        .append(Component.translatable(entry.effect().getDescriptionId()).withStyle(color))
+                        .append(Component.translatable(mobEffect.getDescriptionId()).withStyle(color))
                         .append(Component.literal(power).withStyle(ChatFormatting.GRAY))
                 );
             }

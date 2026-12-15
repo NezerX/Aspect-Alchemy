@@ -1,7 +1,7 @@
 package nezerx.aspectalchemy.alchemy;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -25,20 +25,20 @@ public final class AlchemyEngine {
 
     public static BrewResult brew(List<ItemStack> ingredients) {
         AlchemyConfig config = AlchemyConfig.get();
-        Map<MobEffect, Integer> powerSums = new LinkedHashMap<>();
-        Map<MobEffect, Boolean> hasRareContributor = new HashMap<>();
+        Map<Holder<MobEffect>, Integer> powerSums = new LinkedHashMap<>();
+        Map<Holder<MobEffect>, Boolean> hasRareContributor = new HashMap<>();
 
         for (ItemStack stack : ingredients) {
             if (stack.isEmpty()) continue;
-            List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.ASPECT_MAP.get(stack.getItem());
-            if (entries == null) continue;
+            List<Holder<MobEffect>> entries = AspectAlchemyData.getEffects(stack.getItem());
+            if (entries.isEmpty()) continue;
 
-            Map<MobEffect, Integer> perItemSums = new HashMap<>();
-            for (AspectAlchemyData.AspectEntry entry : entries) {
-                powerSums.merge(entry.effect(), entry.power(), Integer::sum);
-                perItemSums.merge(entry.effect(), entry.power(), Integer::sum);
+            Map<Holder<MobEffect>, Integer> perItemSums = new HashMap<>();
+            for (Holder<MobEffect> effect : entries) {
+                powerSums.merge(effect, 1, Integer::sum);
+                perItemSums.merge(effect, 1, Integer::sum);
             }
-            for (Map.Entry<MobEffect, Integer> itemEntry : perItemSums.entrySet()) {
+            for (Map.Entry<Holder<MobEffect>, Integer> itemEntry : perItemSums.entrySet()) {
                 if (itemEntry.getValue() >= 2) {
                     hasRareContributor.put(itemEntry.getKey(), true);
                 }
@@ -46,7 +46,7 @@ public final class AlchemyEngine {
         }
 
         List<MobEffectInstance> active = new ArrayList<>();
-        for (Map.Entry<MobEffect, Integer> entry : powerSums.entrySet()) {
+        for (Map.Entry<Holder<MobEffect>, Integer> entry : powerSums.entrySet()) {
             int totalPower = entry.getValue();
             if (totalPower >= AlchemyConstants.MIN_EFFECT_POWER) {
                 int rawAmplifier = totalPower - AlchemyConstants.MIN_EFFECT_POWER;
@@ -54,9 +54,9 @@ public final class AlchemyEngine {
                         ? config.maxRareAmplifier
                         : config.maxRegularAmplifier;
                 int amplifier = Math.min(rawAmplifier, maxCap);
-                int duration = entry.getKey().isInstantenous() ? 1 : config.baseEffectDuration;
+                int duration = entry.getKey().value().isInstantenous() ? 1 : config.baseEffectDuration;
                 active.add(new MobEffectInstance(
-                        BuiltInRegistries.MOB_EFFECT.wrapAsHolder(entry.getKey()),
+                        entry.getKey(),
                         duration, amplifier, false, true, true
                 ));
             }
@@ -68,7 +68,7 @@ public final class AlchemyEngine {
 
         active.sort(
                 Comparator.comparingInt(MobEffectInstance::getAmplifier).reversed()
-                        .thenComparingInt(e -> -AspectAlchemyData.NAMING_WEIGHT.getOrDefault(e.getEffect().value(), 0))
+                        .thenComparingInt(e -> -AspectAlchemyData.getNamingWeight(e.getEffect()))
         );
 
         int maxAmplifier = active.get(0).getAmplifier();

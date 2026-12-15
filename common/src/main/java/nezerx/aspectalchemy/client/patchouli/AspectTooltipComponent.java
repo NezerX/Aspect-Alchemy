@@ -64,8 +64,8 @@ public class AspectTooltipComponent implements ICustomComponent {
         List<Component> lines = new ArrayList<>();
         lines.add(stack.getHoverName().copy().withStyle(s -> s.withColor(0xFFAA00)));
 
-        List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.ASPECT_MAP.get(stack.getItem());
-        if (aspects == null) return lines;
+        List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(stack.getItem());
+        if (aspects.isEmpty()) return lines;
 
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         for (int i = 0; i < aspects.size(); i++) {
@@ -73,7 +73,7 @@ public class AspectTooltipComponent implements ICustomComponent {
             String advId = "aspectalchemy:discovery/" + itemId + "_" + i;
             if (ClientAdvancements.hasDone(advId)) {
                 // В Mojmap для MobEffect используется getDisplayName()
-                String effectName = entry.effect().getDisplayName().getString();
+                String effectName = entry.effect().value().getDisplayName().getString();
                 String power = entry.power() > 1 ? " (" + RomanNumerals.format(entry.power()) + ")" : "";
                 lines.add(Component.literal("§7- " + effectName + power));
             } else {

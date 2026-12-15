@@ -90,7 +90,7 @@ public class AspectCauldronBlockEntity extends BlockEntity {
             ItemStack stack = itemEntity.getItem();
 
             // Ингредиенты
-            if (AspectAlchemyData.ASPECT_MAP.containsKey(stack.getItem())) {
+            if (AspectAlchemyData.hasAspects(stack.getItem())) {
                 if (!be.isBoiling() || !be.canAddIngredient() || be.hasLoadedDye()) continue;
                 if (be.addIngredient(stack)) {
                     stack.shrink(1);
@@ -338,13 +338,13 @@ public class AspectCauldronBlockEntity extends BlockEntity {
         for (ItemStack ingredient : cauldronState.getInventory()) {
             if (ingredient.isEmpty()) continue;
             Item item = ingredient.getItem();
-            List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.ASPECT_MAP.get(item);
-            if (entries == null) continue;
+            List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.getGroupedAspects(item);
+            if (entries.isEmpty()) continue;
 
             String itemId = BuiltInRegistries.ITEM.getKey(item).getPath();
 
             for (int i = 0; i < entries.size(); i++) {
-                MobEffect aspect = entries.get(i).effect();
+                MobEffect aspect = entries.get(i).effect().value();
                 ResourceLocation advId = ResourceLocation.fromNamespaceAndPath(
                         "aspectalchemy", "discovery/" + itemId + "_" + i);
 

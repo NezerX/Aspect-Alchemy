@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import nezerx.aspectalchemy.data.AspectAlchemyData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ public class CauldronState {
 
     private @Nullable AlchemyEngine.BrewResult cachedBrew = null;
     private @Nullable Integer cachedWaterColor = null;
+    private int cachedGeneration = -1;
 
     public CauldronState() {
         this.inventory = new ArrayList<>(AlchemyConstants.MAX_INGREDIENTS);
@@ -131,11 +133,15 @@ public class CauldronState {
     public void invalidateCache() {
         cachedBrew = null;
         cachedWaterColor = null;
+        cachedGeneration = -1;
     }
 
     public AlchemyEngine.BrewResult getBrewResult() {
-        if (cachedBrew == null) {
+        int currentGen = AspectAlchemyData.getGeneration();
+        if (cachedBrew == null || cachedGeneration != currentGen) {
             cachedBrew = AlchemyEngine.brew(inventory);
+            cachedWaterColor = null;
+            cachedGeneration = currentGen;
         }
         return cachedBrew;
     }
@@ -145,7 +151,8 @@ public class CauldronState {
     }
 
     public int getWaterColor() {
-        if (cachedWaterColor == null) {
+        int currentGen = AspectAlchemyData.getGeneration();
+        if (cachedWaterColor == null || (loadedDyes.isEmpty() && cachedGeneration != currentGen)) {
             cachedWaterColor = !loadedDyes.isEmpty()
                     ? DyeMixer.blendColors(loadedDyes)
                     : getBrewResult().waterColor();

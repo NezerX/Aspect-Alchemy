@@ -248,7 +248,7 @@ public class AspectCauldronBlock extends Block implements EntityBlock {
         }
 
         // 3. Ингредиенты
-        if (AspectAlchemyData.ASPECT_MAP.containsKey(item)) {
+        if (AspectAlchemyData.hasAspects(item)) {
             if (cauldron.hasLoadedDye()) {
                 if (!level.isClientSide) player.displayClientMessage(MSG_HAS_DYE, true);
                 return ItemInteractionResult.SUCCESS;

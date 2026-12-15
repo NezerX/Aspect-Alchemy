@@ -1,0 +1,59 @@
+{
+  "entries": [
+    {
+      "item": "minecraft:enchanted_golden_apple",
+      "effects": [
+        "minecraft:regeneration",
+        "minecraft:regeneration",
+        "minecraft:absorption",
+        "minecraft:absorption",
+        "minecraft:luck",
+        "minecraft:luck",
+        "minecraft:fire_resistance",
+        "minecraft:fire_resistance",
+        "minecraft:strength",
+        "minecraft:strength"
+      ]
+    },
+    {
+      "item": "minecraft:dragon_breath",
+      "effects": [
+        "minecraft:absorption",
+        "minecraft:instant_damage",
+        "minecraft:instant_damage",
+        "minecraft:levitation",
+        "minecraft:bad_omen",
+        "minecraft:bad_omen"
+      ]
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "effects": [
+        "minecraft:strength",
+        "minecraft:strength",
+        "minecraft:speed",
+        "minecraft:wither"
+      ]
+    },
+    {
+      "item": "minecraft:experience_bottle",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:speed",
+        "minecraft:luck",
+        "minecraft:luck",
+        "minecraft:hero_of_the_village",
+        "minecraft:hero_of_the_village"
+      ]
+    },
+    {
+      "item": "minecraft:emerald_block",
+      "effects": [
+        "minecraft:luck",
+        "minecraft:hero_of_the_village",
+        "minecraft:hunger",
+        "minecraft:hunger"
+      ]
+    }
+  ]
+}
