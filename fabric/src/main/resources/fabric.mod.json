@@ -26,7 +26,8 @@
     ]
   },
   "mixins": [
-    "aspectalchemy.mixins.json"
+    "aspectalchemy.mixins.json",
+    "aspectalchemy.fabric.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",

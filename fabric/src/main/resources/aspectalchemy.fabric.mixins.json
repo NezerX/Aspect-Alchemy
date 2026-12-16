@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "nezerx.aspectalchemy.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "mixins": [
+    "FluidVariantAttributesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

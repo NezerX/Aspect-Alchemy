@@ -2,28 +2,26 @@ package nezerx.aspectalchemy.alchemy;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class CauldronState {
     public record HeatUpdate(boolean boilingChanged, boolean dirty) {}
 
     private final List<ItemStack> inventory;
     private final List<DyeColor> loadedDyes = new ArrayList<>();
-    private @Nullable PotionContents pumpedPotion = null;
+    private @Nullable CompoundTag pumpedPotion = null;
     private int tippedArrowsUsed = 0;
     private int heatTicks = 0;
     private boolean brewCompleted = false;
@@ -177,26 +175,30 @@ public class CauldronState {
         return pumpedPotion != null;
     }
 
-    public @Nullable PotionContents getPumpedPotion() {
+    public @Nullable CompoundTag getPumpedPotion() {
         return pumpedPotion;
     }
 
-    public void setPumpedPotion(@Nullable PotionContents contents) {
-        if (contents == null) {
+    public void setPumpedPotion(@Nullable CompoundTag tag) {
+        if (tag == null) {
             this.pumpedPotion = null;
         } else {
             List<MobEffectInstance> copied = new ArrayList<>();
-            for (MobEffectInstance eff : contents.getAllEffects()) {
+            for (MobEffectInstance eff : PotionUtils.getAllEffects(tag)) {
                 copied.add(new MobEffectInstance(eff));
             }
             if (copied.isEmpty()) {
                 this.pumpedPotion = null;
             } else {
-                this.pumpedPotion = new PotionContents(
-                        Optional.of(Potions.MUNDANE),
-                        Optional.of(contents.getColor()),
-                        List.copyOf(copied)
-                );
+                ItemStack temp = new ItemStack(Items.POTION);
+                PotionUtils.setCustomEffects(temp, copied);
+                CompoundTag clean = temp.getOrCreateTag();
+                clean.putString(PotionUtils.TAG_POTION, "minecraft:mundane");
+                int color = tag.contains(PotionUtils.TAG_CUSTOM_POTION_COLOR, Tag.TAG_ANY_NUMERIC)
+                        ? tag.getInt(PotionUtils.TAG_CUSTOM_POTION_COLOR)
+                        : PotionUtils.getColor(copied);
+                clean.putInt(PotionUtils.TAG_CUSTOM_POTION_COLOR, color);
+                this.pumpedPotion = clean;
             }
         }
         invalidateCache();
@@ -227,7 +229,7 @@ public class CauldronState {
         int currentGen = AspectAlchemyData.getGeneration();
         if (cachedBrew == null || cachedGeneration != currentGen) {
             if (pumpedPotion != null) {
-                cachedBrew = AlchemyEngine.fromPotionContents(pumpedPotion);
+                cachedBrew = AlchemyEngine.fromPotionTag(pumpedPotion);
             } else if (brewCompleted) {
                 cachedBrew = AlchemyEngine.brew(inventory);
             } else {
@@ -317,10 +319,8 @@ public class CauldronState {
                     || (getIngredientCount() > 0 && (heatTicks >= AlchemyConstants.boilTicks() || heatTicks >= 200));
         }
         pumpedPotion = null;
-        if (tag.contains("PumpedPotion")) {
-            PotionContents.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("PumpedPotion"))
-                    .result()
-                    .ifPresent(this::setPumpedPotion);
+        if (tag.contains("PumpedPotion", Tag.TAG_COMPOUND)) {
+            setPumpedPotion(tag.getCompound("PumpedPotion"));
         }
         invalidateCache();
     }
@@ -348,9 +348,7 @@ public class CauldronState {
             tag.put("LoadedDyes", dyeList);
         }
         if (pumpedPotion != null) {
-            PotionContents.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), pumpedPotion)
-                    .result()
-                    .ifPresent(encoded -> tag.put("PumpedPotion", encoded));
+            tag.put("PumpedPotion", pumpedPotion.copy());
         }
     }
 }

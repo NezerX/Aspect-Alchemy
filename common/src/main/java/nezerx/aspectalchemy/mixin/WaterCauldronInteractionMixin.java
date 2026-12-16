@@ -40,11 +40,11 @@ public abstract class WaterCauldronInteractionMixin {
             cir.setReturnValue(null);
             return;
         }
-        if (snap.kind() == CreatePotionHelper.CauldronFluidKind.POTION && snap.potionContents() != null) {
+        if (snap.kind() == CreatePotionHelper.CauldronFluidKind.POTION && snap.potionTag() != null) {
             Object offer = SupplementariesCompat.createPotionFluidOffer(
                     serverLevel,
                     snap.level(),
-                    snap.potionContents(),
+                    snap.potionTag(),
                     snap.displayName()
             );
             cir.setReturnValue(offer);

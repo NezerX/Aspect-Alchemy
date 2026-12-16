@@ -1,18 +1,25 @@
 package nezerx.aspectalchemy.forge;
 
+import dev.architectury.platform.Platform;
 import dev.architectury.platform.forge.EventBuses;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.data.AspectReloadListener;
+import nezerx.aspectalchemy.forge.compat.CreateForgeCompat;
 
 @Mod(AspectAlchemyMod.MOD_ID)
 public final class AspectAlchemyForge {
     public AspectAlchemyForge() {
         EventBuses.registerModEventBus(AspectAlchemyMod.MOD_ID, FMLJavaModLoadingContext.get().getModEventBus());
         AspectAlchemyMod.init();
+
+        if (Platform.isModLoaded("create")) {
+            MinecraftForge.EVENT_BUS.addGenericListener(ItemStack.class, CreateForgeCompat::onAttachItemCapabilities);
+        }
 
         MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {
             if (event.getPlayer() == null) {

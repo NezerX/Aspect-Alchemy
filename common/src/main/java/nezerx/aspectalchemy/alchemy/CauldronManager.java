@@ -61,10 +61,10 @@ public final class CauldronManager {
 
     private CauldronManager() {}
 
-    private static final ResourceLocation CREATE_BLAZE_BURNER = ResourceLocation.fromNamespaceAndPath("create", "blaze_burner");
-    private static final ResourceLocation CREATE_LIT_BLAZE_BURNER = ResourceLocation.fromNamespaceAndPath("create", "lit_blaze_burner");
-    private static final ResourceLocation SUPPLEMENTARIES_SOAP = ResourceLocation.fromNamespaceAndPath("supplementaries", "soap");
-    private static final ResourceLocation SUPPLEMENTARIES_SOAP_WASH_SOUND = ResourceLocation.fromNamespaceAndPath("supplementaries", "item.soap.wash");
+    private static final ResourceLocation CREATE_BLAZE_BURNER = new ResourceLocation("create", "blaze_burner");
+    private static final ResourceLocation CREATE_LIT_BLAZE_BURNER = new ResourceLocation("create", "lit_blaze_burner");
+    private static final ResourceLocation SUPPLEMENTARIES_SOAP = new ResourceLocation("supplementaries", "soap");
+    private static final ResourceLocation SUPPLEMENTARIES_SOAP_WASH_SOUND = new ResourceLocation("supplementaries", "item.soap.wash");
 
     public static boolean hasHeatSourceBelow(Level level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());

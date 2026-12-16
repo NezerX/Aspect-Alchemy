@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "nezerx.aspectalchemy.forge.mixin",
+  "plugin": "nezerx.aspectalchemy.forge.mixin.AspectAlchemyForgeMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "mixins": [
+    "FluidTypeMixin",
+    "OpenEndFluidHandlerMixin",
+    "OpenEndedPipeMixin",
+    "VanillaFluidTargetsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

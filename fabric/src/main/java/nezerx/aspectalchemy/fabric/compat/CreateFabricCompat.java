@@ -11,12 +11,10 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -60,28 +58,16 @@ public final class CreateFabricCompat {
         );
     }
 
-    private static @Nullable PotionContents getPotionContents(FluidVariant variant) {
-        Optional<? extends PotionContents> opt = variant.getComponents().get(DataComponents.POTION_CONTENTS);
-        return opt != null ? opt.orElse(null) : null;
-    }
-
     private static FluidVariant createPotionVariant(
-            @Nullable PotionContents contents,
+            @Nullable CompoundTag potionTag,
             @Nullable Component displayName
     ) {
         Optional<Fluid> createPotion = CreatePotionHelper.getCreatePotionFluid();
         if (createPotion.isEmpty()) {
             return FluidVariant.blank();
         }
-        PotionContents safe = CreatePotionHelper.copyContents(contents);
-        DataComponentPatch.Builder patch = DataComponentPatch.builder()
-                .set(DataComponents.POTION_CONTENTS, safe);
-        if (displayName != null) {
-            Component copy = displayName.copy();
-            patch.set(DataComponents.CUSTOM_NAME, copy);
-            patch.set(DataComponents.ITEM_NAME, copy);
-        }
-        return FluidVariant.of(createPotion.get(), patch.build());
+        CompoundTag safeTag = CreatePotionHelper.copyPotionTag(potionTag, displayName);
+        return FluidVariant.of(createPotion.get(), safeTag);
     }
 
     private static final class MultiUseBottleFluidStorage implements SingleSlotStorage<FluidVariant> {
@@ -104,8 +90,7 @@ public final class CreateFabricCompat {
             if (maxAmount < DROPLETS_PER_LEVEL || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
                 return 0;
             }
-            PotionContents incoming = getPotionContents(resource);
-            ItemStack updated = CreatePotionHelper.applyFillToBottle(currentStack(), incoming);
+            ItemStack updated = CreatePotionHelper.applyFillToBottle(currentStack(), resource.getNbt());
             if (updated.isEmpty()) {
                 return 0;
             }
@@ -118,7 +103,11 @@ public final class CreateFabricCompat {
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount < DROPLETS_PER_LEVEL || !resource.equals(getResource())) {
+            FluidVariant current = getResource();
+            if (maxAmount < DROPLETS_PER_LEVEL
+                    || current.isBlank()
+                    || resource.getFluid() != current.getFluid()
+                    || !CreatePotionHelper.effectsMatch(current.getNbt(), resource.getNbt())) {
                 return 0;
             }
             ItemStack updated = CreatePotionHelper.applyDrainFromBottle(currentStack());
@@ -141,9 +130,9 @@ public final class CreateFabricCompat {
             ItemStack stack = currentStack();
             if (stack.getItem() instanceof MultiUsePotionItem multi && !PotionStackAdapter.isEmptyPotion(stack)) {
                 if (multi.getSipsLeft(stack) > 0) {
-                    PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-                    Component displayName = CreatePotionHelper.getPotionDisplayName(stack, contents);
-                    return createPotionVariant(contents, displayName);
+                    CompoundTag tag = stack.getTag();
+                    Component displayName = CreatePotionHelper.getPotionDisplayName(stack, tag);
+                    return createPotionVariant(tag, displayName);
                 }
             }
             return FluidVariant.blank();
@@ -170,7 +159,7 @@ public final class CreateFabricCompat {
         private record State(
                 int level,
                 Fluid fluid,
-                @Nullable PotionContents contents,
+                @Nullable CompoundTag potionTag,
                 @Nullable Component displayName,
                 @Nullable FluidVariant bufferVariant,
                 long bufferedDroplets
@@ -201,10 +190,10 @@ public final class CreateFabricCompat {
             if (snap.kind() == CreatePotionHelper.CauldronFluidKind.WATER) {
                 return new State(snap.level(), Fluids.WATER, null, null, bufVariant, bufDroplets);
             }
-            if (snap.kind() == CreatePotionHelper.CauldronFluidKind.POTION && snap.potionContents() != null) {
+            if (snap.kind() == CreatePotionHelper.CauldronFluidKind.POTION && snap.potionTag() != null) {
                 Optional<Fluid> createPotion = CreatePotionHelper.getCreatePotionFluid();
                 if (createPotion.isPresent()) {
-                    return new State(snap.level(), createPotion.get(), snap.potionContents(), snap.displayName(), bufVariant, bufDroplets);
+                    return new State(snap.level(), createPotion.get(), snap.potionTag(), snap.displayName(), bufVariant, bufDroplets);
                 }
             }
             return new State(snap.level(), Fluids.EMPTY, null, null, null, 0L);
@@ -226,7 +215,7 @@ public final class CreateFabricCompat {
             if (delta < 0) {
                 CreatePotionHelper.drainCauldronLevels(level, pos, -delta);
             } else if (delta > 0) {
-                CreatePotionHelper.fillCauldronLevels(level, pos, currentState.fluid(), currentState.contents(), delta);
+                CreatePotionHelper.fillCauldronLevels(level, pos, currentState.fluid(), currentState.potionTag(), delta);
             }
 
             if (currentState.bufferedDroplets() > 0
@@ -254,14 +243,13 @@ public final class CreateFabricCompat {
             }
 
             Fluid incomingFluid = resource.getFluid();
-            PotionContents incomingContents = getPotionContents(resource);
+            CompoundTag incomingTag = resource.getNbt();
 
             int maxLevels;
             if (currentState.level() == initialState.level()) {
-                maxLevels = CreatePotionHelper.getFillableCauldronLevels(level, pos, incomingFluid, incomingContents);
+                maxLevels = CreatePotionHelper.getFillableCauldronLevels(level, pos, incomingFluid, incomingTag);
             } else {
-                // Already modified in this transaction: check compatibility against currentState
-                maxLevels = getFillableLevelsInTransaction(incomingFluid, incomingContents);
+                maxLevels = getFillableLevelsInTransaction(incomingFluid, incomingTag);
             }
 
             if (maxLevels <= 0) {
@@ -273,7 +261,7 @@ public final class CreateFabricCompat {
                     return 0;
                 }
                 if (CreatePotionHelper.isCreatePotionFluid(incomingFluid)
-                        && !CreatePotionHelper.effectsMatch(getPotionContents(currentState.bufferVariant()), incomingContents)) {
+                        && !CreatePotionHelper.effectsMatch(currentState.bufferVariant().getNbt(), incomingTag)) {
                     return 0;
                 }
             }
@@ -290,14 +278,14 @@ public final class CreateFabricCompat {
             long remainingBuffer = totalBuffered - (levelsToAdd * DROPLETS_PER_LEVEL);
 
             Fluid nextFluid = levelsToAdd > 0 ? incomingFluid : currentState.fluid();
-            PotionContents nextContents = currentState.contents();
+            CompoundTag nextTag = currentState.potionTag();
             Component nextName = currentState.displayName();
             if (levelsToAdd > 0 && CreatePotionHelper.isCreatePotionFluid(incomingFluid)) {
-                nextContents = currentState.contents() != null
-                        ? currentState.contents()
-                        : CreatePotionHelper.copyContents(incomingContents);
+                nextTag = currentState.potionTag() != null
+                        ? currentState.potionTag()
+                        : CreatePotionHelper.copyPotionTag(incomingTag, null);
                 if (nextName == null) {
-                    nextName = CreatePotionHelper.getPotionDisplayName(null, nextContents);
+                    nextName = CreatePotionHelper.getPotionDisplayName(null, nextTag);
                 }
             }
 
@@ -308,7 +296,7 @@ public final class CreateFabricCompat {
             currentState = new State(
                     currentState.level() + levelsToAdd,
                     nextFluid,
-                    nextContents,
+                    nextTag,
                     nextName,
                     nextBufferVariant,
                     remainingBuffer
@@ -316,13 +304,13 @@ public final class CreateFabricCompat {
             return toAccept;
         }
 
-        private int getFillableLevelsInTransaction(Fluid incomingFluid, @Nullable PotionContents incomingContents) {
+        private int getFillableLevelsInTransaction(Fluid incomingFluid, @Nullable CompoundTag incomingTag) {
             if (currentState.level() >= 3) return 0;
             if (currentState.level() == 0) {
                 if (incomingFluid == Fluids.WATER) return 3;
                 if (CreatePotionHelper.isCreatePotionFluid(incomingFluid)
-                        && incomingContents != null
-                        && !CreatePotionHelper.extractEffects(incomingContents).isEmpty()) {
+                        && incomingTag != null
+                        && !CreatePotionHelper.extractEffects(incomingTag).isEmpty()) {
                     return 3;
                 }
                 return 0;
@@ -332,7 +320,7 @@ public final class CreateFabricCompat {
             }
             if (CreatePotionHelper.isCreatePotionFluid(currentState.fluid())
                     && CreatePotionHelper.isCreatePotionFluid(incomingFluid)
-                    && CreatePotionHelper.effectsMatch(currentState.contents(), incomingContents)) {
+                    && CreatePotionHelper.effectsMatch(currentState.potionTag(), incomingTag)) {
                 return 3 - currentState.level();
             }
             return 0;
@@ -345,7 +333,11 @@ public final class CreateFabricCompat {
                 return 0;
             }
             FluidVariant currentResource = getResource();
-            if (currentResource.isBlank() || !currentResource.equals(resource)) {
+            if (currentResource.isBlank() || resource.getFluid() != currentResource.getFluid()) {
+                return 0;
+            }
+            if (CreatePotionHelper.isCreatePotionFluid(currentResource.getFluid())
+                    && !CreatePotionHelper.effectsMatch(currentResource.getNbt(), resource.getNbt())) {
                 return 0;
             }
             int levelsToDrain = (int) Math.min(currentState.level(), maxAmount / DROPLETS_PER_LEVEL);
@@ -360,7 +352,7 @@ public final class CreateFabricCompat {
                     : new State(
                             nextLevel,
                             currentState.fluid(),
-                            currentState.contents(),
+                            currentState.potionTag(),
                             currentState.displayName(),
                             currentState.bufferVariant(),
                             currentState.bufferedDroplets()
@@ -381,8 +373,8 @@ public final class CreateFabricCompat {
             if (currentState.fluid() == Fluids.WATER) {
                 return FluidVariant.of(Fluids.WATER);
             }
-            if (CreatePotionHelper.isCreatePotionFluid(currentState.fluid()) && currentState.contents() != null) {
-                return createPotionVariant(currentState.contents(), currentState.displayName());
+            if (CreatePotionHelper.isCreatePotionFluid(currentState.fluid()) && currentState.potionTag() != null) {
+                return createPotionVariant(currentState.potionTag(), currentState.displayName());
             }
             return FluidVariant.blank();
         }

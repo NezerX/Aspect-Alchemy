@@ -1,16 +1,17 @@
 package nezerx.aspectalchemy.compat.create;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,7 +30,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class CreatePotionHelper {
-    public static final ResourceLocation CREATE_POTION_ID = ResourceLocation.fromNamespaceAndPath("create", "potion");
+    public static final ResourceLocation CREATE_POTION_ID = new ResourceLocation("create", "potion");
     public static final int MB_PER_LEVEL = 250;
     public static final int CAULDRON_CAPACITY_MB = 750;
 
@@ -43,57 +44,97 @@ public final class CreatePotionHelper {
         return CREATE_POTION_ID.equals(BuiltInRegistries.FLUID.getKey(fluid));
     }
 
-    public static List<MobEffectInstance> extractEffects(@Nullable PotionContents contents) {
-        if (contents == null) return List.of();
+    public static List<MobEffectInstance> extractEffects(@Nullable CompoundTag tag) {
+        if (tag == null) return List.of();
         List<MobEffectInstance> result = new ArrayList<>();
-        for (MobEffectInstance effect : contents.getAllEffects()) {
+        for (MobEffectInstance effect : PotionUtils.getAllEffects(tag)) {
             result.add(new MobEffectInstance(effect));
         }
         return List.copyOf(result);
     }
 
-    public static PotionContents copyContents(@Nullable PotionContents contents) {
-        if (contents == null) return PotionContents.EMPTY;
-        List<MobEffectInstance> effects = extractEffects(contents);
-        if (effects.isEmpty() && contents.customColor().isEmpty() && contents.potion().isEmpty()) {
-            return PotionContents.EMPTY;
+    public static CompoundTag copyPotionTag(@Nullable CompoundTag source, @Nullable Component displayName) {
+        CompoundTag out = new CompoundTag();
+        List<MobEffectInstance> effects = extractEffects(source);
+        if (!effects.isEmpty()) {
+            ItemStack temp = new ItemStack(Items.POTION);
+            PotionUtils.setCustomEffects(temp, effects);
+            if (temp.hasTag()) {
+                out.merge(temp.getTag());
+            }
+            out.putString(PotionUtils.TAG_POTION, "minecraft:mundane");
+            int color = (source != null && source.contains(PotionUtils.TAG_CUSTOM_POTION_COLOR, Tag.TAG_ANY_NUMERIC))
+                    ? source.getInt(PotionUtils.TAG_CUSTOM_POTION_COLOR)
+                    : PotionUtils.getColor(effects);
+            out.putInt(PotionUtils.TAG_CUSTOM_POTION_COLOR, color);
+        } else if (source != null) {
+            if (source.contains(PotionUtils.TAG_POTION, Tag.TAG_STRING)) {
+                out.putString(PotionUtils.TAG_POTION, source.getString(PotionUtils.TAG_POTION));
+            }
+            if (source.contains(PotionUtils.TAG_CUSTOM_POTION_COLOR, Tag.TAG_ANY_NUMERIC)) {
+                out.putInt(PotionUtils.TAG_CUSTOM_POTION_COLOR, source.getInt(PotionUtils.TAG_CUSTOM_POTION_COLOR));
+            }
         }
-        return new PotionContents(
-                effects.isEmpty() ? contents.potion() : Optional.of(Potions.MUNDANE),
-                Optional.of(contents.getColor()),
-                effects
-        );
+
+        Component resolvedName = displayName != null ? displayName.copy() : readCustomDisplayName(source);
+        if (resolvedName != null) {
+            writeCustomDisplayName(out, resolvedName);
+        }
+        return out;
     }
 
-    public static PotionContents createPotionContents(CauldronState cauldron) {
+    public static @Nullable CompoundTag createPotionTag(CauldronState cauldron) {
         AlchemyEngine.BrewResult brew = cauldron.getBrewResult();
         if (brew.isEmpty()) {
-            return PotionContents.EMPTY;
+            return null;
         }
         List<MobEffectInstance> copied = new ArrayList<>();
         for (MobEffectInstance eff : brew.getBottleEffects()) {
             copied.add(new MobEffectInstance(eff));
         }
-        return new PotionContents(
-                Optional.of(Potions.MUNDANE),
-                Optional.of(brew.waterColor()),
-                List.copyOf(copied)
-        );
+        ItemStack temp = new ItemStack(Items.POTION);
+        PotionUtils.setCustomEffects(temp, copied);
+        CompoundTag tag = temp.getOrCreateTag();
+        tag.putString(PotionUtils.TAG_POTION, "minecraft:mundane");
+        tag.putInt(PotionUtils.TAG_CUSTOM_POTION_COLOR, brew.waterColor());
+        writeCustomDisplayName(tag, brew.buildBrewName(false));
+        return tag;
     }
 
-    public static @Nullable Component getPotionDisplayName(@Nullable ItemStack stack, @Nullable PotionContents contents) {
-        if (stack != null) {
-            Component customName = stack.get(DataComponents.CUSTOM_NAME);
-            if (customName != null) {
-                return customName.copy();
-            }
-            Component itemName = stack.get(DataComponents.ITEM_NAME);
-            if (itemName != null) {
-                return itemName.copy();
-            }
+    public static void writeCustomDisplayName(CompoundTag tag, Component name) {
+        CompoundTag display = tag.contains(ItemStack.TAG_DISPLAY, Tag.TAG_COMPOUND)
+                ? tag.getCompound(ItemStack.TAG_DISPLAY)
+                : new CompoundTag();
+        display.putString(ItemStack.TAG_DISPLAY_NAME, Component.Serializer.toJson(name));
+        tag.put(ItemStack.TAG_DISPLAY, display);
+    }
+
+    public static @Nullable Component readCustomDisplayName(@Nullable CompoundTag tag) {
+        if (tag == null || !tag.contains(ItemStack.TAG_DISPLAY, Tag.TAG_COMPOUND)) {
+            return null;
         }
-        if (contents != null) {
-            AlchemyEngine.BrewResult brew = AlchemyEngine.fromPotionContents(contents);
+        CompoundTag display = tag.getCompound(ItemStack.TAG_DISPLAY);
+        if (!display.contains(ItemStack.TAG_DISPLAY_NAME, Tag.TAG_STRING)) {
+            return null;
+        }
+        try {
+            return Component.Serializer.fromJson(display.getString(ItemStack.TAG_DISPLAY_NAME));
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    public static @Nullable Component getPotionDisplayName(@Nullable ItemStack stack, @Nullable CompoundTag tag) {
+        if (stack != null && stack.hasCustomHoverName()) {
+            return stack.getHoverName().copy();
+        }
+        Component fromTag = readCustomDisplayName(tag);
+        if (fromTag != null) {
+            return fromTag;
+        }
+        CompoundTag resolvedTag = tag != null ? tag : (stack != null ? stack.getTag() : null);
+        if (resolvedTag != null) {
+            AlchemyEngine.BrewResult brew = AlchemyEngine.fromPotionTag(resolvedTag);
             if (!brew.isEmpty()) {
                 return brew.buildBrewName(false);
             }
@@ -106,10 +147,8 @@ public final class CreatePotionHelper {
         return brew.isEmpty() ? null : brew.buildBrewName(false);
     }
 
-    public static boolean effectsMatch(@Nullable PotionContents a, @Nullable PotionContents b) {
-        List<MobEffectInstance> listA = extractEffects(a);
-        List<MobEffectInstance> listB = extractEffects(b);
-        return effectsMatch(listA, listB);
+    public static boolean effectsMatch(@Nullable CompoundTag a, @Nullable CompoundTag b) {
+        return effectsMatch(extractEffects(a), extractEffects(b));
     }
 
     public static boolean effectsMatch(List<MobEffectInstance> a, List<MobEffectInstance> b) {
@@ -152,22 +191,37 @@ public final class CreatePotionHelper {
         return filled != null ? filled.getMaxSips() : 0;
     }
 
-    public static ItemStack applyFillToBottle(ItemStack container, @Nullable PotionContents incomingContents) {
-        if (incomingContents == null || extractEffects(incomingContents).isEmpty()) {
+    private static void applyPotionTagToBottle(ItemStack bottle, List<MobEffectInstance> effects, CompoundTag sourceTag) {
+        PotionUtils.setCustomEffects(bottle, effects);
+        CompoundTag outTag = bottle.getOrCreateTag();
+        outTag.putString(PotionUtils.TAG_POTION, "minecraft:mundane");
+        int color = sourceTag.contains(PotionUtils.TAG_CUSTOM_POTION_COLOR, Tag.TAG_ANY_NUMERIC)
+                ? sourceTag.getInt(PotionUtils.TAG_CUSTOM_POTION_COLOR)
+                : PotionUtils.getColor(effects);
+        outTag.putInt(PotionStackAdapter.TAG_CUSTOM_POTION_COLOR, color);
+        AlchemyEngine.BrewResult brew = AlchemyEngine.fromPotionTag(outTag);
+        if (!brew.isEmpty()) {
+            bottle.setHoverName(brew.buildBrewName(false));
+        } else {
+            Component customName = readCustomDisplayName(sourceTag);
+            if (customName != null) {
+                bottle.setHoverName(customName);
+            }
+        }
+    }
+
+    public static ItemStack applyFillToBottle(ItemStack container, @Nullable CompoundTag incomingTag) {
+        List<MobEffectInstance> incomingEffects = extractEffects(incomingTag);
+        if (incomingTag == null || incomingEffects.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        PotionContents safeContents = copyContents(incomingContents);
         Item item = container.getItem();
 
         MultiUsePotionItem targetPotion = getFilledPotionFor(item);
         if (targetPotion != null) {
             ItemStack result = new ItemStack(targetPotion);
             targetPotion.setSipsLeft(result, 1);
-            result.set(DataComponents.POTION_CONTENTS, safeContents);
-            AlchemyEngine.BrewResult brew = AlchemyEngine.fromPotionContents(safeContents);
-            if (!brew.isEmpty()) {
-                result.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(false));
-            }
+            applyPotionTagToBottle(result, incomingEffects, incomingTag);
             return result;
         }
 
@@ -175,19 +229,14 @@ public final class CreatePotionHelper {
             if (PotionStackAdapter.isEmptyPotion(container)) {
                 ItemStack result = container.copyWithCount(1);
                 multi.setSipsLeft(result, 1);
-                result.set(DataComponents.POTION_CONTENTS, safeContents);
-                AlchemyEngine.BrewResult brew = AlchemyEngine.fromPotionContents(safeContents);
-                if (!brew.isEmpty()) {
-                    result.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(false));
-                }
+                applyPotionTagToBottle(result, incomingEffects, incomingTag);
                 return result;
             }
             int sips = multi.getSipsLeft(container);
             if (sips >= multi.getMaxSips()) {
                 return ItemStack.EMPTY;
             }
-            PotionContents existing = container.get(DataComponents.POTION_CONTENTS);
-            if (!effectsMatch(existing, safeContents)) {
+            if (!effectsMatch(container.getTag(), incomingTag)) {
                 return ItemStack.EMPTY;
             }
             ItemStack result = container.copyWithCount(1);
@@ -227,7 +276,7 @@ public final class CreatePotionHelper {
     public record CauldronSnapshot(
             int level,
             CauldronFluidKind kind,
-            @Nullable PotionContents potionContents,
+            @Nullable CompoundTag potionTag,
             @Nullable Component displayName
     ) {}
 
@@ -251,7 +300,7 @@ public final class CreatePotionHelper {
             return new CauldronSnapshot(
                     fillLevel,
                     CauldronFluidKind.POTION,
-                    createPotionContents(cauldron),
+                    createPotionTag(cauldron),
                     getCauldronDisplayName(cauldron)
             );
         }
@@ -284,14 +333,14 @@ public final class CreatePotionHelper {
             ServerLevel level,
             BlockPos pos,
             Fluid fluid,
-            @Nullable PotionContents incomingContents
+            @Nullable CompoundTag incomingTag
     ) {
         BlockState state = level.getBlockState(pos);
         if (state.is(Blocks.CAULDRON)) {
             if (fluid == Fluids.WATER) return 3;
             if (isCreatePotionFluid(fluid)
-                    && incomingContents != null
-                    && !extractEffects(incomingContents).isEmpty()) {
+                    && incomingTag != null
+                    && !extractEffects(incomingTag).isEmpty()) {
                 return 3;
             }
             return 0;
@@ -312,7 +361,7 @@ public final class CreatePotionHelper {
             return 3 - fillLevel;
         }
         if (isCreatePotionFluid(fluid)) {
-            return getFillablePotionCauldronLevels(level, pos, incomingContents);
+            return getFillablePotionCauldronLevels(level, pos, incomingTag);
         }
         return 0;
     }
@@ -320,9 +369,9 @@ public final class CreatePotionHelper {
     public static int getFillablePotionCauldronLevels(
             ServerLevel level,
             BlockPos pos,
-            @Nullable PotionContents incomingContents
+            @Nullable CompoundTag incomingTag
     ) {
-        if (incomingContents == null || extractEffects(incomingContents).isEmpty()) {
+        if (incomingTag == null || extractEffects(incomingTag).isEmpty()) {
             return 0;
         }
         BlockState state = level.getBlockState(pos);
@@ -338,7 +387,7 @@ public final class CreatePotionHelper {
         }
         CauldronState cauldron = CauldronWorldSavedData.get(level).getValid(level, pos);
         if (cauldron != null && !cauldron.hasLoadedDye() && !cauldron.getActiveEffects().isEmpty()) {
-            return effectsMatch(createPotionContents(cauldron), incomingContents) ? (3 - fillLevel) : 0;
+            return effectsMatch(createPotionTag(cauldron), incomingTag) ? (3 - fillLevel) : 0;
         }
         return 0;
     }
@@ -347,12 +396,12 @@ public final class CreatePotionHelper {
             ServerLevel level,
             BlockPos pos,
             Fluid fluid,
-            @Nullable PotionContents incomingContents,
+            @Nullable CompoundTag incomingTag,
             int levelsToAdd
     ) {
         if (levelsToAdd <= 0) return;
-        if (isCreatePotionFluid(fluid) && incomingContents != null) {
-            fillPotionCauldronLevels(level, pos, incomingContents, levelsToAdd);
+        if (isCreatePotionFluid(fluid) && incomingTag != null) {
+            fillPotionCauldronLevels(level, pos, incomingTag, levelsToAdd);
             return;
         }
         BlockState state = level.getBlockState(pos);
@@ -371,7 +420,7 @@ public final class CreatePotionHelper {
     public static void fillPotionCauldronLevels(
             ServerLevel level,
             BlockPos pos,
-            PotionContents incomingContents,
+            CompoundTag incomingTag,
             int levelsToAdd
     ) {
         if (levelsToAdd <= 0) return;
@@ -383,7 +432,7 @@ public final class CreatePotionHelper {
         CauldronWorldSavedData data = CauldronWorldSavedData.get(level);
         CauldronState cauldron = data.getOrCreate(level, pos);
         if (!cauldron.hasPumpedPotion() && cauldron.getActiveEffects().isEmpty()) {
-            cauldron.setPumpedPotion(incomingContents);
+            cauldron.setPumpedPotion(incomingTag);
         }
         data.markUpdated(level, pos);
     }

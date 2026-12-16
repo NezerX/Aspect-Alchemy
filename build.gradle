@@ -58,6 +58,12 @@ subprojects {
         it.options.release = 17
     }
 
+    tasks.withType(JavaExec).configureEach {
+        it.javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
     // Configure Maven publishing.
     publishing {
         publications {

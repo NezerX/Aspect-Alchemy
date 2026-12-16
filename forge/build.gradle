@@ -10,6 +10,7 @@ architectury {
 loom {
     forge {
         mixinConfig "aspectalchemy.mixins.json"
+        mixinConfig "aspectalchemy.forge.mixins.json"
     }
 }
 
@@ -40,7 +41,7 @@ dependencies {
     shadowBundle project(path: ':common', configuration: 'transformProductionForge')
 
     modImplementation "vazkii.patchouli:Patchouli:${rootProject.patchouli_version}-FORGE"
-    modImplementation "maven.modrinth:jade:${rootProject.jade_forge_version}"
+    modCompileOnly "maven.modrinth:jade:${rootProject.jade_forge_version}"
 }
 
 processResources {

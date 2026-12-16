@@ -37,7 +37,7 @@ dependencies {
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
     modImplementation "vazkii.patchouli:Patchouli:${rootProject.patchouli_version}-FABRIC"
-    modImplementation "maven.modrinth:jade:${rootProject.jade_fabric_version}"
+    modCompileOnly "maven.modrinth:jade:${rootProject.jade_fabric_version}"
 }
 
 processResources {

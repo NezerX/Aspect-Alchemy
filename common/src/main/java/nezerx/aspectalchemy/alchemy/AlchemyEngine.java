@@ -2,16 +2,19 @@ package nezerx.aspectalchemy.alchemy;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.util.RomanNumerals;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -69,18 +72,20 @@ public final class AlchemyEngine {
         return buildBrewResult(active, null);
     }
 
-    public static BrewResult fromPotionContents(PotionContents contents) {
-        if (contents == null) {
+    public static BrewResult fromPotionTag(@Nullable CompoundTag tag) {
+        if (tag == null) {
             return BrewResult.EMPTY;
         }
         List<MobEffectInstance> active = new ArrayList<>();
-        for (MobEffectInstance effect : contents.getAllEffects()) {
+        for (MobEffectInstance effect : PotionUtils.getAllEffects(tag)) {
             active.add(new MobEffectInstance(effect));
         }
         if (active.isEmpty()) {
             return BrewResult.EMPTY;
         }
-        Integer customColor = contents.customColor().orElse(null);
+        Integer customColor = tag.contains(PotionUtils.TAG_CUSTOM_POTION_COLOR, Tag.TAG_ANY_NUMERIC)
+                ? tag.getInt(PotionUtils.TAG_CUSTOM_POTION_COLOR)
+                : null;
         return buildBrewResult(active, customColor);
     }
 
