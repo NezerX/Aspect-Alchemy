@@ -79,7 +79,7 @@ replay_*.log
 # Fabric/Architectury specific
 run/
 fabric/run/
-neoforge/run/
+forge/run/
 common/run/
 
 # Build artifacts
@@ -98,8 +98,7 @@ common/run/
 **/run/**/patchouli_data.json
 **/run/**/patchouli_books/
 **/run/**/jade/
-**/config/
-!**/src/**/config/
+**/run/**/config/
 **/crash-reports/
 **/logs/
 **/downloads/
