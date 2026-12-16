@@ -3,6 +3,7 @@ package nezerx.aspectalchemy.data;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.architectury.platform.Platform;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -144,6 +145,11 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener<JsonE
             Identifier itemId = Identifier.tryParse(rawItem);
             if (itemId == null) {
                 AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Invalid item ID '{}' in {}", rawItem, fileId);
+                return;
+            }
+            String ns = itemId.getNamespace();
+            if (!"minecraft".equals(ns) && !AspectAlchemyMod.MOD_ID.equals(ns) && !Platform.isModLoaded(ns)) {
+                AspectAlchemyMod.LOGGER.debug("[AspectAlchemy] Skipping item '{}' in {} (mod '{}' not loaded)", itemId, fileId, ns);
                 return;
             }
             Item item = BuiltInRegistries.ITEM.getValue(itemId);

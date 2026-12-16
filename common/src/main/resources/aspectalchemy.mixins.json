@@ -11,7 +11,8 @@
     "AbstractCauldronBlockMixin",
     "BlockBehaviourMixin",
     "LayeredCauldronBlockMixin",
-    "PotionFluidHandlerMixin"
+    "PotionFluidHandlerMixin",
+    "WaterCauldronInteractionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
