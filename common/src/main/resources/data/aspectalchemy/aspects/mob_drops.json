@@ -1,0 +1,132 @@
+{
+  "entries": [
+    {
+      "item": "minecraft:rabbit_foot",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:jump_boost",
+        "minecraft:mining_fatigue",
+        "minecraft:luck"
+      ]
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:slow_falling",
+        "minecraft:slow_falling",
+        "minecraft:levitation"
+      ]
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:strength",
+        "minecraft:strength",
+        "minecraft:fire_resistance",
+        "minecraft:glowing"
+      ]
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "effects": [
+        "minecraft:haste",
+        "minecraft:strength",
+        "minecraft:hunger",
+        "minecraft:glowing",
+        "minecraft:instant_damage"
+      ]
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "effects": [
+        "minecraft:regeneration",
+        "minecraft:regeneration",
+        "minecraft:fire_resistance",
+        "minecraft:health_boost",
+        "minecraft:levitation",
+        "minecraft:bad_omen"
+      ]
+    },
+    {
+      "item": "minecraft:turtle_helmet",
+      "effects": [
+        "minecraft:resistance",
+        "minecraft:resistance",
+        "minecraft:water_breathing",
+        "minecraft:slowness",
+        "minecraft:mining_fatigue"
+      ]
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:fire_resistance",
+        "minecraft:hunger",
+        "minecraft:instant_damage",
+        "minecraft:unluck",
+        "minecraft:slow_falling"
+      ]
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:poison",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:pufferfish",
+      "effects": [
+        "minecraft:water_breathing",
+        "minecraft:nausea",
+        "minecraft:poison",
+        "minecraft:instant_damage",
+        "minecraft:instant_damage"
+      ]
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:levitation",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:bone",
+      "effects": [
+        "minecraft:weakness",
+        "minecraft:resistance"
+      ]
+    },
+    {
+      "item": "minecraft:string",
+      "effects": [
+        "minecraft:slowness",
+        "minecraft:weakness",
+        "minecraft:invisibility"
+      ]
+    },
+    {
+      "item": "minecraft:feather",
+      "effects": [
+        "minecraft:slow_falling",
+        "minecraft:speed",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:honeycomb",
+      "effects": [
+        "minecraft:instant_health",
+        "minecraft:slowness",
+        "minecraft:absorption",
+        "minecraft:absorption"
+      ]
+    }
+  ]
+}

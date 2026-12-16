@@ -1,0 +1,11 @@
+{
+  "components": [
+    {
+      "type": "patchouli:custom",
+      "class": "nezerx.aspectalchemy.client.patchouli.AspectCatalogComponent",
+      "page_index": "#page_index#",
+      "x": 0,
+      "y": 0
+    }
+  ]
+}

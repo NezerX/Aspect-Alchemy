@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "nezerx.aspectalchemy.mixin",
+  "plugin": "nezerx.aspectalchemy.mixin.AspectAlchemyMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "BlockClientMixin"
+  ],
+  "mixins": [
+    "AbstractCauldronBlockMixin",
+    "BlockBehaviourMixin",
+    "LayeredCauldronBlockMixin",
+    "PotionFluidHandlerMixin",
+    "WaterCauldronInteractionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

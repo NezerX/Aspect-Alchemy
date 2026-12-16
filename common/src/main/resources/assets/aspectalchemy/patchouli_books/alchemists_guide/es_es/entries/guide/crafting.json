@@ -1,0 +1,33 @@
+{
+  "name": "Equipo Alquímico",
+  "category": "aspectalchemy:guide",
+  "icon": "aspectalchemy:glass_bottle_medium",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Antes de que uno pueda dar comienzo a la Gran Obra, deben prepararse los recipientes adecuados. Un caldero de hierro común sirve para elaborar pociones, mientras que el cristal necesario para almacenar esencias debe ser reforzado con metales preciosos."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "minecraft:cauldron",
+      "title": "El Caldero de Alquimia",
+      "text": "El fundamento de tu laboratorio. Llena un caldero común con agua y colócalo sobre una fuente de calor como una hoguera, fuego, bloque de magma o lava para iniciar la transmutación de aspectos."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aspectalchemy:glass_bottle_small",
+      "text": "El vidrio ordinario es demasiado frágil para las esencias puras. Al reforzar una botella con cobre, creas un recipiente capaz de contener brebajes alquímicos básicos."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aspectalchemy:glass_bottle_medium",
+      "text": "Dorar el vidrio con oro proporciona una resonancia superior, permitiendo que la botella contenga mezclas más complejas sin fragmentarse por la energía interna."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aspectalchemy:glass_bottle_large",
+      "title": "Frasco Alquímico Grande",
+      "text": "El pináculo del almacenamiento. Fragmentos de amatista y diamante estabilizan los mayores volúmenes de magia líquida, creando un campo de contención casi perfecto para los elixires más volátiles."
+    }
+  ]
+}

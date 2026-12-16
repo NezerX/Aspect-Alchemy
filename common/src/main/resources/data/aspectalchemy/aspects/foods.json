@@ -1,0 +1,68 @@
+{
+  "entries": [
+    {
+      "item": "minecraft:sugar",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:absorption",
+        "minecraft:saturation"
+      ]
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "effects": [
+        "minecraft:regeneration",
+        "minecraft:absorption",
+        "minecraft:absorption",
+        "minecraft:luck"
+      ]
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "effects": [
+        "minecraft:night_vision",
+        "minecraft:saturation",
+        "minecraft:slowness"
+      ]
+    },
+    {
+      "item": "minecraft:egg",
+      "effects": [
+        "minecraft:levitation",
+        "minecraft:weakness",
+        "minecraft:instant_health"
+      ]
+    },
+    {
+      "item": "minecraft:milk_bucket",
+      "effects": [
+        "minecraft:saturation",
+        "minecraft:regeneration",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "effects": [
+        "minecraft:instant_health",
+        "minecraft:regeneration",
+        "minecraft:slowness"
+      ]
+    },
+    {
+      "item": "minecraft:rotten_flesh",
+      "effects": [
+        "minecraft:hunger",
+        "minecraft:strength",
+        "minecraft:poison"
+      ]
+    },
+    {
+      "item": "minecraft:tropical_fish",
+      "effects": [
+        "minecraft:dolphins_grace",
+        "minecraft:instant_health"
+      ]
+    }
+  ]
+}

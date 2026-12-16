@@ -1,0 +1,26 @@
+{
+  "name": "O Caldeirão: Introdução",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:cauldron",
+  "pages": [
+    {
+      "type": "aspectalchemy:cauldron_scheme"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "A Grande Obra",
+      "text": "O Caldeirão de Aspectos é o coração da oficina de um alquimista. Para despertar seu poder latente, deve-se manter uma fonte de calor constante sob sua barriga de ferro. Quando o líquido começar a agitar e borbulhar, a transmutação poderá começar.$(br2)I. Introduza cuidadosamente até $(6)3 ingredientes únicos$(0) nas profundezas ferventes.$(br)II. As essências ocultas só se manifestarão se $(6)pelo menos 2 ingredientes$(0) compartilharem uma ressonância comum.$(br)III. Entre nos vapores, engarrafe a mistura ou infunda armadura de couro."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Potência e Banho",
+      "text": "A força do efeito escala conforme a ressonância:$(br2)• $(6)Nível I$(0): 2 aspectos iguais.$(br)• $(6)Nível II$(0): 3 aspectos iguais (limite de ingredientes comuns).$(br)• $(6)Nível III$(0): Requer um ingrediente raro duplo (Fragmento de Eco, Rosa do Wither, Flor-tocha ou Planta Jarro).$(br2)• $(6)Jogadores$(0): O banho estende efeitos em $(6)+15s/s$(0) (até 3 min), consumindo água aos poucos.$(br)• $(6)Mobs$(0): Recebem efeitos $(6)sem consumir água$(0).$(br)• $(6)Instantâneos$(0): Pulsos drenam 1 nível de água ao afetar jogadores."
+    },
+    {
+      "type": "aspectalchemy:cauldron_arrows"
+    },
+    {
+      "type": "aspectalchemy:cauldron_colouring"
+    }
+  ]
+}

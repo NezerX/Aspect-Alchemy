@@ -1,0 +1,36 @@
+{
+  "replace": false,
+  "entries": [
+    {
+      "item": "supplementaries:ash",
+      "effects": [
+        "minecraft:slowness",
+        "minecraft:blindness",
+        "minecraft:fire_resistance"
+      ]
+    },
+    {
+      "item": "supplementaries:soap",
+      "effects": [
+        "minecraft:water_breathing",
+        "minecraft:speed",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "supplementaries:flax",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:jump_boost",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "supplementaries:flax_seeds",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:hunger"
+      ]
+    }
+  ]
+}
