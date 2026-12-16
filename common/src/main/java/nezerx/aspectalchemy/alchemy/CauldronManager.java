@@ -2,11 +2,13 @@ package nezerx.aspectalchemy.alchemy;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
@@ -64,6 +66,8 @@ public final class CauldronManager {
 
     private static final ResourceLocation CREATE_BLAZE_BURNER = ResourceLocation.fromNamespaceAndPath("create", "blaze_burner");
     private static final ResourceLocation CREATE_LIT_BLAZE_BURNER = ResourceLocation.fromNamespaceAndPath("create", "lit_blaze_burner");
+    private static final ResourceLocation SUPPLEMENTARIES_SOAP = ResourceLocation.fromNamespaceAndPath("supplementaries", "soap");
+    private static final ResourceLocation SUPPLEMENTARIES_SOAP_WASH_SOUND = ResourceLocation.fromNamespaceAndPath("supplementaries", "item.soap.wash");
 
     public static boolean hasHeatSourceBelow(Level level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());
@@ -193,6 +197,13 @@ public final class CauldronManager {
             return ItemInteractionResult.sidedSuccess(true);
         }
 
+        if (SUPPLEMENTARIES_SOAP.equals(BuiltInRegistries.ITEM.getKey(item))) {
+            if (visual != null && (visual.hasLoadedDye() || visual.hasBrewedEffects() || visual.ingredientCount() > 0)) {
+                return ItemInteractionResult.sidedSuccess(true);
+            }
+            return null;
+        }
+
         return null;
     }
 
@@ -226,6 +237,24 @@ public final class CauldronManager {
             if (cauldron != null && currentLevel < 3 && !cauldron.isBrewCompleted() && !cauldron.hasPumpedPotion() && !cauldron.hasLoadedDye()) {
                 cauldron.coolHeat(1);
                 data.markUpdated(level, pos);
+            }
+            return null;
+        }
+
+        if (SUPPLEMENTARIES_SOAP.equals(BuiltInRegistries.ITEM.getKey(item))) {
+            if (cauldron != null && (cauldron.hasLoadedDye()
+                    || cauldron.isBrewCompleted()
+                    || cauldron.hasPumpedPotion()
+                    || cauldron.getIngredientCount() > 0)) {
+                cauldron.clearAll();
+                data.remove(level, pos);
+                stack.consume(1, player);
+                SoundEvent washSound = BuiltInRegistries.SOUND_EVENT.getOptional(SUPPLEMENTARIES_SOAP_WASH_SOUND)
+                        .orElse(SoundEvents.GENERIC_SPLASH);
+                level.playSound(null, pos, washSound, SoundSource.BLOCKS, 1.0f, 1.0f);
+                double surfaceY = pos.getY() + (6.0 + currentLevel * 3.0) / 16.0;
+                level.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, surfaceY, pos.getZ() + 0.5, 10, 0.25, 0.08, 0.25, 0.03);
+                return ItemInteractionResult.sidedSuccess(false);
             }
             return null;
         }

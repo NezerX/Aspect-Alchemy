@@ -312,13 +312,33 @@ public final class CreatePotionHelper {
             return 3 - fillLevel;
         }
         if (isCreatePotionFluid(fluid)) {
-            if (incomingContents == null || extractEffects(incomingContents).isEmpty()) {
-                return 0;
-            }
-            if (cauldron != null && !cauldron.hasLoadedDye() && !cauldron.getActiveEffects().isEmpty()) {
-                return effectsMatch(createPotionContents(cauldron), incomingContents) ? (3 - fillLevel) : 0;
-            }
+            return getFillablePotionCauldronLevels(level, pos, incomingContents);
+        }
+        return 0;
+    }
+
+    public static int getFillablePotionCauldronLevels(
+            ServerLevel level,
+            BlockPos pos,
+            @Nullable PotionContents incomingContents
+    ) {
+        if (incomingContents == null || extractEffects(incomingContents).isEmpty()) {
             return 0;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (state.is(Blocks.CAULDRON)) {
+            return 3;
+        }
+        if (!state.is(Blocks.WATER_CAULDRON)) {
+            return 0;
+        }
+        int fillLevel = state.getValue(LayeredCauldronBlock.LEVEL);
+        if (fillLevel >= 3) {
+            return 0;
+        }
+        CauldronState cauldron = CauldronWorldSavedData.get(level).getValid(level, pos);
+        if (cauldron != null && !cauldron.hasLoadedDye() && !cauldron.getActiveEffects().isEmpty()) {
+            return effectsMatch(createPotionContents(cauldron), incomingContents) ? (3 - fillLevel) : 0;
         }
         return 0;
     }
@@ -331,24 +351,40 @@ public final class CreatePotionHelper {
             int levelsToAdd
     ) {
         if (levelsToAdd <= 0) return;
+        if (isCreatePotionFluid(fluid) && incomingContents != null) {
+            fillPotionCauldronLevels(level, pos, incomingContents, levelsToAdd);
+            return;
+        }
         BlockState state = level.getBlockState(pos);
         int current = state.is(Blocks.WATER_CAULDRON) ? state.getValue(LayeredCauldronBlock.LEVEL) : 0;
         int next = Math.min(3, current + levelsToAdd);
         level.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, next));
 
         CauldronWorldSavedData data = CauldronWorldSavedData.get(level);
-        if (isCreatePotionFluid(fluid) && incomingContents != null) {
-            CauldronState cauldron = data.getOrCreate(level, pos);
-            if (!cauldron.hasPumpedPotion() && cauldron.getActiveEffects().isEmpty()) {
-                cauldron.setPumpedPotion(incomingContents);
-            }
+        CauldronState cauldron = data.get(pos);
+        if (cauldron != null) {
+            cauldron.coolHeat(levelsToAdd);
             data.markUpdated(level, pos);
-        } else {
-            CauldronState cauldron = data.get(pos);
-            if (cauldron != null) {
-                cauldron.coolHeat(levelsToAdd);
-                data.markUpdated(level, pos);
-            }
         }
+    }
+
+    public static void fillPotionCauldronLevels(
+            ServerLevel level,
+            BlockPos pos,
+            PotionContents incomingContents,
+            int levelsToAdd
+    ) {
+        if (levelsToAdd <= 0) return;
+        BlockState state = level.getBlockState(pos);
+        int current = state.is(Blocks.WATER_CAULDRON) ? state.getValue(LayeredCauldronBlock.LEVEL) : 0;
+        int next = Math.min(3, current + levelsToAdd);
+        level.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, next));
+
+        CauldronWorldSavedData data = CauldronWorldSavedData.get(level);
+        CauldronState cauldron = data.getOrCreate(level, pos);
+        if (!cauldron.hasPumpedPotion() && cauldron.getActiveEffects().isEmpty()) {
+            cauldron.setPumpedPotion(incomingContents);
+        }
+        data.markUpdated(level, pos);
     }
 }

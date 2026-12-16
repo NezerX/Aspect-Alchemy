@@ -2,6 +2,7 @@ package nezerx.aspectalchemy.client;
 
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTooltipEvent;
+import dev.architectury.platform.Platform;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.item.ItemPropertiesRegistry;
@@ -36,7 +37,9 @@ public final class AspectAlchemyClient {
 
     public static void init() {
         RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.ASPECT_CAULDRON.get());
-        RenderTypeRegistry.register(RenderType.translucent(), Blocks.WATER_CAULDRON);
+        if (!Platform.isModLoaded("amendments")) {
+            RenderTypeRegistry.register(RenderType.translucent(), Blocks.WATER_CAULDRON);
+        }
 
         ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
             var mc = Minecraft.getInstance();
