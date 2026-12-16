@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.client.ClientCauldronCache;
@@ -43,6 +44,14 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
         // Compact boiling/heating status indicator
         if ((visual != null && visual.boiling()) || heatedBelow) {
             tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+        }
+        if (heatedBelow
+                && visual != null
+                && visual.ingredientCount() > 0
+                && !visual.hasBrewedEffects()
+                && !visual.hasLoadedDye()
+                && accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL) < 3) {
+            tooltip.add(Component.translatable("jade.aspectalchemy.needs_full_cauldron").withStyle(ChatFormatting.YELLOW));
         }
 
         if (visual == null) {

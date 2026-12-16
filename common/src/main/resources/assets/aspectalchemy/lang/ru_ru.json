@@ -57,6 +57,7 @@
   "jade.aspectalchemy.dye": "Краситель:",
   "jade.aspectalchemy.effects": "Эффекты:",
   "jade.aspectalchemy.boiling": "Кипит",
+  "jade.aspectalchemy.needs_full_cauldron": "Для завершения варки нужен полный котёл (3/3)",
   "block.aspectalchemy.cauldron.armor_too_weak": "Для пропитки брони нужны не мгновенные эффекты II уровня или выше",
   "tooltip.aspectalchemy.infused_effects": "Пропитанные эффекты:",
   "commands.aspectalchemy.discovery.grant_all": "Открыты все аспекты для %s игрок(а/ов)",

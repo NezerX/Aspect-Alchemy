@@ -57,6 +57,7 @@
   "jade.aspectalchemy.dye": "Corante:",
   "jade.aspectalchemy.effects": "Efeitos:",
   "jade.aspectalchemy.boiling": "Fervendo",
+  "jade.aspectalchemy.needs_full_cauldron": "Precisa de caldeirão cheio (3/3 de água) para finalizar",
   "block.aspectalchemy.cauldron.armor_too_weak": "São necessários efeitos não instantâneos de nível II+ para infundir armadura",
   "tooltip.aspectalchemy.infused_effects": "Efeitos infundidos:",
   "commands.aspectalchemy.discovery.grant_all": "Todos os aspectos desbloqueados para %s jogador(es)",
