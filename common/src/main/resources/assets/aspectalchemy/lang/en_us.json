@@ -29,6 +29,7 @@
   "jade.aspectalchemy.dye": "Dye:",
   "jade.aspectalchemy.effects": "Effects:",
   "jade.aspectalchemy.boiling": "Boiling",
+  "jade.aspectalchemy.needs_full_cauldron": "Needs full cauldron (3/3 water) to finish",
 
   "item.aspectalchemy.alchemists_guide": "Alchemists Guide",
 

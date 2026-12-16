@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
@@ -37,6 +38,14 @@ public enum AspectCauldronDataProvider implements IServerDataProvider<BlockAcces
 
         if (cauldron.isBoiling() || heatedBelow) {
             data.putBoolean("CauldronBoiling", true);
+        }
+        if (heatedBelow
+                && cauldron.getIngredientCount() > 0
+                && !cauldron.isBrewCompleted()
+                && !cauldron.hasPumpedPotion()
+                && !cauldron.hasLoadedDye()
+                && accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL) < 3) {
+            data.putBoolean("NeedsFullCauldron", true);
         }
 
         ListTag list = new ListTag();

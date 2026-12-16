@@ -29,6 +29,7 @@
   "jade.aspectalchemy.dye": "Tinte:",
   "jade.aspectalchemy.effects": "Efectos:",
   "jade.aspectalchemy.boiling": "Hirviendo",
+  "jade.aspectalchemy.needs_full_cauldron": "Necesita el caldero lleno (3/3 de agua) para terminar",
 
   "item.aspectalchemy.alchemists_guide": "Guía del Alquimista",
 

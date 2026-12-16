@@ -35,6 +35,9 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
         if (data.getBooleanOr("CauldronBoiling", false)) {
             tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
         }
+        if (data.getBooleanOr("NeedsFullCauldron", false)) {
+            tooltip.add(Component.translatable("jade.aspectalchemy.needs_full_cauldron").withStyle(ChatFormatting.YELLOW));
+        }
 
         // Loaded ingredients as a compact horizontal icon row
         if (data.contains("CauldronContents")) {

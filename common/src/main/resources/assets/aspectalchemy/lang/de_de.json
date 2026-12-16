@@ -29,6 +29,7 @@
   "jade.aspectalchemy.dye": "Farbstoff:",
   "jade.aspectalchemy.effects": "Effekte:",
   "jade.aspectalchemy.boiling": "Kocht",
+  "jade.aspectalchemy.needs_full_cauldron": "Benötigt vollen Kessel (3/3 Wasser) zum Abschließen",
 
   "item.aspectalchemy.alchemists_guide": "Alchemisten-Handbuch",
 

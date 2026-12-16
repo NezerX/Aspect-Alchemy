@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import nezerx.aspectalchemy.AspectAlchemyMod;
@@ -47,6 +48,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -62,15 +64,47 @@ public final class CauldronManager {
 
     private CauldronManager() {}
 
+    private static final Identifier CREATE_BLAZE_BURNER = Identifier.fromNamespaceAndPath("create", "blaze_burner");
+    private static final Identifier CREATE_LIT_BLAZE_BURNER = Identifier.fromNamespaceAndPath("create", "lit_blaze_burner");
+
     public static boolean hasHeatSourceBelow(Level level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());
         if (below.is(Blocks.CAMPFIRE) || below.is(Blocks.SOUL_CAMPFIRE)) {
             return below.getOptionalValue(CampfireBlock.LIT).orElse(false);
         }
-        return below.is(Blocks.FIRE)
+        if (below.is(Blocks.FIRE)
                 || below.is(Blocks.SOUL_FIRE)
                 || below.is(Blocks.LAVA)
-                || below.is(Blocks.MAGMA_BLOCK);
+                || below.is(Blocks.MAGMA_BLOCK)) {
+            return true;
+        }
+        return isActiveBlazeBurner(below);
+    }
+
+    private static boolean isActiveBlazeBurner(BlockState state) {
+        Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (CREATE_LIT_BLAZE_BURNER.equals(id)) {
+            return true;
+        }
+        if (!CREATE_BLAZE_BURNER.equals(id)) {
+            return false;
+        }
+        for (Property<?> property : state.getProperties()) {
+            if ("blaze".equals(property.getName())) {
+                String serialized = getPropertyValueName(state, property).toUpperCase(Locale.ROOT);
+                String str = state.getValue(property).toString().toUpperCase(Locale.ROOT);
+                return isHeatedBlazeState(serialized) || isHeatedBlazeState(str);
+            }
+        }
+        return false;
+    }
+
+    private static <T extends Comparable<T>> String getPropertyValueName(BlockState state, Property<T> property) {
+        return property.getName(state.getValue(property));
+    }
+
+    private static boolean isHeatedBlazeState(String value) {
+        return "KINDLED".equals(value) || "FADING".equals(value) || "SEETHING".equals(value);
     }
 
     public static boolean isEntityInsideContent(BlockState state, BlockPos pos, Entity entity) {
@@ -97,7 +131,7 @@ public final class CauldronManager {
         if (!(level instanceof ServerLevel serverLevel)) {
             return null;
         }
-        return handleServerUse(stack, serverLevel, pos, player, hand);
+        return handleServerUse(stack, state, serverLevel, pos, player, hand);
     }
 
     private static @Nullable InteractionResult handleClientUse(ItemStack stack, Level level, BlockPos pos) {
@@ -123,10 +157,11 @@ public final class CauldronManager {
         }
 
         if (AspectAlchemyData.hasAspects(item)) {
+            boolean heated = hasHeatSourceBelow(level, pos);
             if (visual == null) {
-                return hasHeatSourceBelow(level, pos) ? InteractionResult.SUCCESS : null;
+                return heated ? InteractionResult.SUCCESS : null;
             }
-            if (visual.hasLoadedDye() || !visual.boiling() || visual.ingredientCount() >= AlchemyConstants.MAX_INGREDIENTS) {
+            if (visual.hasLoadedDye() || !heated || visual.ingredientCount() >= AlchemyConstants.MAX_INGREDIENTS) {
                 return InteractionResult.CONSUME;
             }
             return InteractionResult.SUCCESS;
@@ -165,6 +200,7 @@ public final class CauldronManager {
 
     private static @Nullable InteractionResult handleServerUse(
             ItemStack stack,
+            BlockState state,
             ServerLevel level,
             BlockPos pos,
             Player player,
@@ -173,6 +209,28 @@ public final class CauldronManager {
         CauldronWorldSavedData data = CauldronWorldSavedData.get(level);
         CauldronState cauldron = data.getValid(level, pos);
         Item item = stack.getItem();
+        int currentLevel = state.getValue(LayeredCauldronBlock.LEVEL);
+
+        // 0. Cold water cooling when adding water via bucket or water bottle
+        if (stack.is(Items.WATER_BUCKET)) {
+            if (cauldron != null) {
+                if (cauldron.isBrewCompleted() || cauldron.hasPumpedPotion() || cauldron.hasLoadedDye()) {
+                    return InteractionResult.CONSUME;
+                }
+                if (currentLevel < 3) {
+                    cauldron.coolHeat(3 - currentLevel);
+                    data.markUpdated(level, pos);
+                }
+            }
+            return null;
+        }
+        if (stack.is(Items.POTION) && PotionStackAdapter.isWaterBottle(stack)) {
+            if (cauldron != null && currentLevel < 3 && !cauldron.isBrewCompleted() && !cauldron.hasPumpedPotion() && !cauldron.hasLoadedDye()) {
+                cauldron.coolHeat(1);
+                data.markUpdated(level, pos);
+            }
+            return null;
+        }
 
         // 1. Multi-use bottles
         if (item instanceof MultiUsePotionItem multiItem) {
@@ -222,19 +280,18 @@ public final class CauldronManager {
 
         // 3. Ingredients with aspects
         if (AspectAlchemyData.hasAspects(item)) {
-            if (cauldron == null) {
-                if (!hasHeatSourceBelow(level, pos)) {
+            if (!hasHeatSourceBelow(level, pos)) {
+                if (cauldron == null) {
                     return null;
                 }
+                player.sendOverlayMessage(MSG_NOT_BOILING);
+                return InteractionResult.CONSUME;
+            }
+            if (cauldron == null) {
                 cauldron = data.getOrCreate(level, pos);
-                cauldron.markBoiling();
             }
             if (cauldron.hasLoadedDye()) {
                 player.sendOverlayMessage(MSG_HAS_DYE);
-                return InteractionResult.CONSUME;
-            }
-            if (!cauldron.isBoiling()) {
-                player.sendOverlayMessage(MSG_NOT_BOILING);
                 return InteractionResult.CONSUME;
             }
             if (!cauldron.canAddIngredient()) {
@@ -290,9 +347,6 @@ public final class CauldronManager {
             CauldronState active = cauldron;
             if (active == null) {
                 active = data.getOrCreate(level, pos);
-                if (hasHeatSourceBelow(level, pos)) {
-                    active.markBoiling();
-                }
             }
             if (active.loadDye(stack)) {
                 data.markUpdated(level, pos);
@@ -393,8 +447,7 @@ public final class CauldronManager {
                 if (!itemStack.isEmpty()
                         && AspectAlchemyData.hasAspects(itemStack.getItem())
                         && hasHeatSourceBelow(serverLevel, pos)) {
-                    CauldronState created = data.getOrCreate(serverLevel, pos);
-                    created.markBoiling();
+                    data.getOrCreate(serverLevel, pos);
                     data.markUpdated(serverLevel, pos);
                     itemEntity.setDeltaMovement(itemEntity.getDeltaMovement().multiply(0.5, 0.8, 0.5));
                 }
@@ -411,7 +464,7 @@ public final class CauldronManager {
         AlchemyConfig config = AlchemyConfig.get();
         List<MobEffectInstance> activeEffects = cauldron != null ? cauldron.getActiveEffects() : List.of();
         if (activeEffects.isEmpty()) {
-            boolean isHeated = cauldron != null ? cauldron.isBoiling() : hasHeatSourceBelow(serverLevel, pos);
+            boolean isHeated = hasHeatSourceBelow(serverLevel, pos);
             if (isHeated && config.boilDamage > 0.0F && living.tickCount % config.instantEffectCooldown == 0) {
                 living.hurtServer(serverLevel, serverLevel.damageSources().hotFloor(), config.boilDamage);
             }
@@ -481,22 +534,26 @@ public final class CauldronManager {
             CauldronState cauldron = entry.getValue();
 
             boolean hasHeat = hasHeatSourceBelow(level, pos);
-            CauldronState.HeatUpdate heatUpdate = cauldron.tickHeat(hasHeat);
+            BlockState blockState = level.getBlockState(pos);
+            int cauldronLevel = blockState.is(Blocks.WATER_CAULDRON)
+                    ? blockState.getValue(LayeredCauldronBlock.LEVEL)
+                    : 0;
+            CauldronState.HeatUpdate heatUpdate = cauldron.tickHeat(hasHeat, cauldronLevel);
             if (!hasHeat
                     && cauldron.getIngredientCount() == 0
                     && !cauldron.hasLoadedDye()
-                    && !cauldron.isBoiling()) {
+                    && !cauldron.hasPumpedPotion()
+                    && cauldron.getHeatTicks() == 0) {
                 data.remove(level, pos);
                 continue;
             }
-            if (heatUpdate.dirty()) {
+            if (heatUpdate.boilingChanged()) {
+                data.markUpdated(level, pos);
+            } else if (heatUpdate.dirty()) {
                 data.setDirty();
             }
-            if (heatUpdate.boilingChanged()) {
-                data.syncIfVisualChanged(level, pos);
-            }
 
-            processCauldronItems(level, pos, data, cauldron);
+            processCauldronItems(level, pos, data, cauldron, hasHeat);
         }
     }
 
@@ -504,9 +561,10 @@ public final class CauldronManager {
             ServerLevel level,
             BlockPos pos,
             CauldronWorldSavedData data,
-            CauldronState cauldron
+            CauldronState cauldron,
+            boolean hasHeat
     ) {
-        boolean canProcessItems = (cauldron.isBoiling() && cauldron.canAddIngredient() && !cauldron.hasLoadedDye())
+        boolean canProcessItems = (hasHeat && cauldron.canAddIngredient() && !cauldron.hasLoadedDye())
                 || (AlchemyConfig.isCauldronDyeingEnabled() && cauldron.getIngredientCount() == 0)
                 || cauldron.hasLoadedDye()
                 || cauldron.canTipArrows()
@@ -525,7 +583,7 @@ public final class CauldronManager {
 
             // Ingredients
             if (AspectAlchemyData.hasAspects(stack.getItem())) {
-                if (!cauldron.isBoiling() || !cauldron.canAddIngredient() || cauldron.hasLoadedDye()) continue;
+                if (!hasHeat || !cauldron.canAddIngredient() || cauldron.hasLoadedDye()) continue;
                 if (cauldron.addIngredient(stack)) {
                     data.markUpdated(level, pos);
                     stack.shrink(1);
