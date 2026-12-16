@@ -308,12 +308,14 @@ public class CauldronState {
             }
         }
         heatTicks = tag.getInt("HeatTicks");
+        pendingLevelDecrease = tag.getBoolean("PendingLevelDecrease");
         if (tag.contains("BrewCompleted")) {
             brewCompleted = tag.getBoolean("BrewCompleted");
         } else {
-            brewCompleted = getIngredientCount() > 0 && heatTicks >= AlchemyConstants.boilTicks();
+            brewCompleted = tippedArrowsUsed > 0
+                    || pendingLevelDecrease
+                    || (getIngredientCount() > 0 && (heatTicks >= AlchemyConstants.boilTicks() || heatTicks >= 200));
         }
-        pendingLevelDecrease = tag.getBoolean("PendingLevelDecrease");
         pumpedPotion = null;
         if (tag.contains("PumpedPotion")) {
             PotionContents.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("PumpedPotion"))

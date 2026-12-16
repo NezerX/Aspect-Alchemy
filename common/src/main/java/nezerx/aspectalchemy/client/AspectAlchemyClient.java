@@ -40,7 +40,9 @@ public final class AspectAlchemyClient {
 
     public static void init() {
         RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.ASPECT_CAULDRON.get());
-        RenderTypeRegistry.register(RenderType.translucent(), Blocks.WATER_CAULDRON);
+        if (!Platform.isModLoaded("amendments")) {
+            RenderTypeRegistry.register(RenderType.translucent(), Blocks.WATER_CAULDRON);
+        }
 
         if (Platform.isFabric()) {
             ColorHandlerRegistry.registerBlockColors(AspectAlchemyClient::getWaterCauldronColor, Blocks.WATER_CAULDRON);
