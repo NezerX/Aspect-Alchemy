@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "aspectalchemy:glass_bottle_small",
+    "aspectalchemy:glass_bottle_medium",
+    "aspectalchemy:glass_bottle_large",
+    "aspectalchemy:potion_small",
+    "aspectalchemy:potion_medium",
+    "aspectalchemy:potion_large"
+  ]
+}

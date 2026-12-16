@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
@@ -42,6 +43,9 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
         // Compact boiling/heating status indicator
         if (data.getBoolean("CauldronBoiling")) {
             tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+        }
+        if (data.getBoolean("NeedsFullCauldron")) {
+            tooltip.add(Component.translatable("jade.aspectalchemy.needs_full_cauldron").withStyle(ChatFormatting.YELLOW));
         }
 
         // Loaded ingredients as a compact horizontal icon row
@@ -140,6 +144,14 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
 
         if (cauldron.isBoiling() || heatedBelow) {
             data.putBoolean("CauldronBoiling", true);
+        }
+        if (heatedBelow
+                && cauldron.getIngredientCount() > 0
+                && !cauldron.isBrewCompleted()
+                && !cauldron.hasPumpedPotion()
+                && !cauldron.hasLoadedDye()
+                && accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL) < 3) {
+            data.putBoolean("NeedsFullCauldron", true);
         }
 
         ListTag list = new ListTag();

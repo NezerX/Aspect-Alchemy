@@ -3,25 +3,31 @@ package nezerx.aspectalchemy.alchemy;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class CauldronState {
     public record HeatUpdate(boolean boilingChanged, boolean dirty) {}
 
     private final List<ItemStack> inventory;
     private final List<DyeColor> loadedDyes = new ArrayList<>();
+    private @Nullable PotionContents pumpedPotion = null;
     private int tippedArrowsUsed = 0;
     private int heatTicks = 0;
+    private boolean brewCompleted = false;
     private boolean pendingLevelDecrease = false;
 
     private @Nullable AlchemyEngine.BrewResult cachedBrew = null;
@@ -35,20 +41,56 @@ public class CauldronState {
         }
     }
 
-    public HeatUpdate tickHeat(boolean hasHeatBelow) {
+    public HeatUpdate tickHeat(boolean hasHeatBelow, int cauldronLevel) {
         int boilTicks = AlchemyConstants.boilTicks();
         if (hasHeatBelow) {
-            if (heatTicks < boilTicks) {
-                heatTicks = Math.min(boilTicks, heatTicks + AlchemyConstants.HEAT_CHECK_INTERVAL);
-                return new HeatUpdate(heatTicks == boilTicks, true);
+            if (hasLoadedDye() || hasPumpedPotion() || getIngredientCount() == 0) {
+                if (heatTicks != 0) {
+                    heatTicks = 0;
+                    return new HeatUpdate(false, true);
+                }
+                return new HeatUpdate(false, false);
             }
-        } else {
-            if (heatTicks > 0) {
-                heatTicks = 0;
+            if (brewCompleted) {
+                return new HeatUpdate(false, false);
+            }
+            int targetCap = cauldronLevel >= 3 ? boilTicks : Math.max(0, boilTicks - 1);
+            if (heatTicks < targetCap) {
+                heatTicks = Math.min(targetCap, heatTicks + AlchemyConstants.HEAT_CHECK_INTERVAL);
+                if (cauldronLevel >= 3 && heatTicks >= boilTicks) {
+                    brewCompleted = true;
+                    invalidateCache();
+                    return new HeatUpdate(true, true);
+                }
+                return new HeatUpdate(false, true);
+            }
+            if (cauldronLevel >= 3 && heatTicks >= boilTicks && !brewCompleted) {
+                brewCompleted = true;
+                invalidateCache();
                 return new HeatUpdate(true, true);
             }
+            return new HeatUpdate(false, false);
+        } else {
+            if (!brewCompleted && heatTicks > 0) {
+                heatTicks = 0;
+                return new HeatUpdate(false, true);
+            }
+            return new HeatUpdate(false, false);
         }
-        return new HeatUpdate(false, false);
+    }
+
+    public int getHeatTicks() {
+        return heatTicks;
+    }
+
+    public boolean isBrewCompleted() {
+        return brewCompleted;
+    }
+
+    public void coolHeat(int levelsAdded) {
+        if (levelsAdded > 0 && heatTicks > 0 && !brewCompleted) {
+            heatTicks = Math.max(0, heatTicks - 60 * levelsAdded);
+        }
     }
 
     public boolean isBoiling() {
@@ -60,7 +102,7 @@ public class CauldronState {
     }
 
     public boolean canAddIngredient() {
-        return getIngredientCount() < AlchemyConstants.MAX_INGREDIENTS;
+        return !hasPumpedPotion() && getIngredientCount() < AlchemyConstants.MAX_INGREDIENTS;
     }
 
     public int getIngredientCount() {
@@ -79,6 +121,10 @@ public class CauldronState {
         for (int i = 0; i < inventory.size(); i++) {
             if (inventory.get(i).isEmpty()) {
                 inventory.set(i, stack.copyWithCount(1));
+                if (brewCompleted) {
+                    brewCompleted = false;
+                    heatTicks = 0;
+                }
                 invalidateCache();
                 return true;
             }
@@ -90,11 +136,13 @@ public class CauldronState {
         for (int i = 0; i < inventory.size(); i++) {
             inventory.set(i, ItemStack.EMPTY);
         }
+        brewCompleted = false;
+        heatTicks = 0;
         invalidateCache();
     }
 
     public boolean loadDye(ItemStack stack) {
-        if (getIngredientCount() > 0 || !(stack.getItem() instanceof DyeItem dyeItem)) return false;
+        if (getIngredientCount() > 0 || hasPumpedPotion() || !(stack.getItem() instanceof DyeItem dyeItem)) return false;
         loadedDyes.add(dyeItem.getDyeColor());
         invalidateCache();
         return true;
@@ -126,11 +174,43 @@ public class CauldronState {
         }
     }
 
+    public boolean hasPumpedPotion() {
+        return pumpedPotion != null;
+    }
+
+    public @Nullable PotionContents getPumpedPotion() {
+        return pumpedPotion;
+    }
+
+    public void setPumpedPotion(@Nullable PotionContents contents) {
+        if (contents == null) {
+            this.pumpedPotion = null;
+        } else {
+            List<MobEffectInstance> copied = new ArrayList<>();
+            for (MobEffectInstance eff : contents.getAllEffects()) {
+                copied.add(new MobEffectInstance(eff));
+            }
+            if (copied.isEmpty()) {
+                this.pumpedPotion = null;
+            } else {
+                this.pumpedPotion = new PotionContents(
+                        Optional.of(Potions.MUNDANE),
+                        Optional.of(contents.getColor()),
+                        List.copyOf(copied)
+                );
+            }
+        }
+        invalidateCache();
+    }
+
     public void clearAll() {
         for (int i = 0; i < inventory.size(); i++) {
             inventory.set(i, ItemStack.EMPTY);
         }
         loadedDyes.clear();
+        pumpedPotion = null;
+        brewCompleted = false;
+        heatTicks = 0;
         invalidateCache();
     }
 
@@ -147,7 +227,13 @@ public class CauldronState {
     public AlchemyEngine.BrewResult getBrewResult() {
         int currentGen = AspectAlchemyData.getGeneration();
         if (cachedBrew == null || cachedGeneration != currentGen) {
-            cachedBrew = AlchemyEngine.brew(inventory);
+            if (pumpedPotion != null) {
+                cachedBrew = AlchemyEngine.fromPotionContents(pumpedPotion);
+            } else if (brewCompleted) {
+                cachedBrew = AlchemyEngine.brew(inventory);
+            } else {
+                cachedBrew = AlchemyEngine.BrewResult.EMPTY;
+            }
             cachedWaterColor = null;
             cachedGeneration = currentGen;
         }
@@ -223,13 +309,25 @@ public class CauldronState {
             }
         }
         heatTicks = tag.getInt("HeatTicks");
+        if (tag.contains("BrewCompleted")) {
+            brewCompleted = tag.getBoolean("BrewCompleted");
+        } else {
+            brewCompleted = getIngredientCount() > 0 && heatTicks >= AlchemyConstants.boilTicks();
+        }
         pendingLevelDecrease = tag.getBoolean("PendingLevelDecrease");
+        pumpedPotion = null;
+        if (tag.contains("PumpedPotion")) {
+            PotionContents.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("PumpedPotion"))
+                    .result()
+                    .ifPresent(this::setPumpedPotion);
+        }
         invalidateCache();
     }
 
     public void saveToTag(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("TippedArrowsUsed", tippedArrowsUsed);
         tag.putInt("HeatTicks", heatTicks);
+        tag.putBoolean("BrewCompleted", brewCompleted);
         tag.putBoolean("PendingLevelDecrease", pendingLevelDecrease);
         ListTag list = new ListTag();
         for (int i = 0; i < inventory.size(); i++) {
@@ -248,6 +346,11 @@ public class CauldronState {
                 dyeList.add(StringTag.valueOf(color.getName()));
             }
             tag.put("LoadedDyes", dyeList);
+        }
+        if (pumpedPotion != null) {
+            PotionContents.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), pumpedPotion)
+                    .result()
+                    .ifPresent(encoded -> tag.put("PumpedPotion", encoded));
         }
     }
 }

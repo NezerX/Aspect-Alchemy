@@ -37,3 +37,6 @@ side = "BOTH"
 
 [[mixins]]
 config = "aspectalchemy.mixins.json"
+
+[[mixins]]
+config = "aspectalchemy.neoforge.mixins.json"

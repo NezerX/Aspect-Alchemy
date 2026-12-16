@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.util.RomanNumerals;
@@ -66,6 +67,25 @@ public final class AlchemyEngine {
             return BrewResult.EMPTY;
         }
 
+        return buildBrewResult(active, null);
+    }
+
+    public static BrewResult fromPotionContents(PotionContents contents) {
+        if (contents == null) {
+            return BrewResult.EMPTY;
+        }
+        List<MobEffectInstance> active = new ArrayList<>();
+        for (MobEffectInstance effect : contents.getAllEffects()) {
+            active.add(new MobEffectInstance(effect));
+        }
+        if (active.isEmpty()) {
+            return BrewResult.EMPTY;
+        }
+        Integer customColor = contents.customColor().orElse(null);
+        return buildBrewResult(active, customColor);
+    }
+
+    private static BrewResult buildBrewResult(List<MobEffectInstance> active, Integer customColor) {
         active.sort(
                 Comparator.comparingInt(MobEffectInstance::getAmplifier).reversed()
                         .thenComparingInt(e -> -AspectAlchemyData.getNamingWeight(e.getEffect()))
@@ -86,7 +106,7 @@ public final class AlchemyEngine {
                         e.getEffect().value() == MobEffects.REGENERATION
         );
 
-        int waterColor = blendEffectColors(active);
+        int waterColor = customColor != null ? customColor : blendEffectColors(active);
 
         return new BrewResult(
                 List.copyOf(active),
