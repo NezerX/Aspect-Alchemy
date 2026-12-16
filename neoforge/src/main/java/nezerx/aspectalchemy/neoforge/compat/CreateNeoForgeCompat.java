@@ -1,29 +1,43 @@
 package nezerx.aspectalchemy.neoforge.compat;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.EmptyResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import nezerx.aspectalchemy.compat.create.CreatePotionHelper;
 import nezerx.aspectalchemy.init.ModItems;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.WeakHashMap;
 
 public final class CreateNeoForgeCompat {
+    private static final Map<ServerLevel, Map<BlockPos, BufferedFluid>> CAULDRON_BUFFERS = new WeakHashMap<>();
+
+    private record BufferedFluid(FluidResource resource, int amount) {}
+
     private CreateNeoForgeCompat() {}
 
     public static FluidStack createPotionFluidStack(
@@ -45,10 +59,39 @@ public final class CreateNeoForgeCompat {
         return stack;
     }
 
+    public static FluidResource createPotionFluidResource(
+            @Nullable PotionContents contents,
+            @Nullable Component displayName
+    ) {
+        Optional<Fluid> createPotion = CreatePotionHelper.getCreatePotionFluid();
+        if (createPotion.isEmpty()) {
+            return FluidResource.EMPTY;
+        }
+        PotionContents safe = CreatePotionHelper.copyContents(contents);
+        DataComponentPatch.Builder patch = DataComponentPatch.builder()
+                .set(DataComponents.POTION_CONTENTS, safe);
+        if (displayName != null) {
+            Component copy = displayName.copy();
+            patch.set(DataComponents.CUSTOM_NAME, copy);
+            patch.set(DataComponents.ITEM_NAME, copy);
+        }
+        return FluidResource.of(createPotion.get(), patch.build());
+    }
+
+    public static int tryFillCauldronFromPipe(
+            ServerLevel level,
+            BlockPos pos,
+            FluidResource resource,
+            int amount,
+            TransactionContext transaction
+    ) {
+        return new CauldronFluidHandler(level, pos).insert(0, resource, amount, transaction);
+    }
+
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerItem(
-                Capabilities.FluidHandler.ITEM,
-                (stack, ctx) -> new MultiUseBottleFluidHandler(stack),
+                Capabilities.Fluid.ITEM,
+                (stack, access) -> new MultiUseBottleFluidHandler(stack, access),
                 ModItems.GLASS_BOTTLE_SMALL.get(),
                 ModItems.GLASS_BOTTLE_MEDIUM.get(),
                 ModItems.GLASS_BOTTLE_LARGE.get(),
@@ -58,214 +101,354 @@ public final class CreateNeoForgeCompat {
         );
 
         event.registerBlock(
-                Capabilities.FluidHandler.BLOCK,
-                (level, pos, state, blockEntity, side) -> new CauldronFluidHandler(level, pos),
+                Capabilities.Fluid.BLOCK,
+                (level, pos, state, blockEntity, side) ->
+                        level instanceof ServerLevel serverLevel
+                                ? new CauldronFluidHandler(serverLevel, pos)
+                                : EmptyResourceHandler.instance(),
                 Blocks.CAULDRON,
                 Blocks.WATER_CAULDRON
         );
     }
 
-    private static final class MultiUseBottleFluidHandler implements IFluidHandlerItem {
-        private ItemStack container;
+    private static final class MultiUseBottleFluidHandler implements ResourceHandler<FluidResource> {
+        private final ItemStack initialStack;
+        private final ItemAccess access;
 
-        private MultiUseBottleFluidHandler(ItemStack container) {
-            this.container = container;
+        private MultiUseBottleFluidHandler(ItemStack initialStack, ItemAccess access) {
+            this.initialStack = initialStack;
+            this.access = access;
+        }
+
+        private ItemStack currentStack() {
+            ItemResource resource = access.getResource();
+            return resource.isEmpty() ? initialStack : resource.toStack();
         }
 
         @Override
-        public ItemStack getContainer() {
-            return container;
-        }
-
-        @Override
-        public int getTanks() {
+        public int size() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            if (tank != 0) return FluidStack.EMPTY;
-            if (container.getItem() instanceof MultiUsePotionItem multi && !PotionStackAdapter.isEmptyPotion(container)) {
-                int sips = multi.getSipsLeft(container);
-                if (sips > 0) {
-                    PotionContents contents = container.get(DataComponents.POTION_CONTENTS);
-                    Component displayName = CreatePotionHelper.getPotionDisplayName(container, contents);
-                    return createPotionFluidStack(sips * CreatePotionHelper.MB_PER_LEVEL, contents, displayName);
+        public FluidResource getResource(int index) {
+            Objects.checkIndex(index, 1);
+            ItemStack stack = currentStack();
+            if (stack.getItem() instanceof MultiUsePotionItem multi && !PotionStackAdapter.isEmptyPotion(stack)) {
+                if (multi.getSipsLeft(stack) > 0) {
+                    PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+                    Component displayName = CreatePotionHelper.getPotionDisplayName(stack, contents);
+                    return createPotionFluidResource(contents, displayName);
                 }
             }
-            return FluidStack.EMPTY;
+            return FluidResource.EMPTY;
         }
 
         @Override
-        public int getTankCapacity(int tank) {
-            return tank == 0
-                    ? CreatePotionHelper.getMaxSipsForItem(container.getItem()) * CreatePotionHelper.MB_PER_LEVEL
-                    : 0;
+        public long getAmountAsLong(int index) {
+            Objects.checkIndex(index, 1);
+            ItemStack stack = currentStack();
+            if (stack.getItem() instanceof MultiUsePotionItem multi && !PotionStackAdapter.isEmptyPotion(stack)) {
+                return (long) multi.getSipsLeft(stack) * CreatePotionHelper.MB_PER_LEVEL;
+            }
+            return 0L;
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
-            return tank == 0 && CreatePotionHelper.isCreatePotionFluid(stack.getFluid());
+        public long getCapacityAsLong(int index, FluidResource resource) {
+            Objects.checkIndex(index, 1);
+            if (!resource.isEmpty() && !isValid(index, resource)) {
+                return 0L;
+            }
+            return (long) CreatePotionHelper.getMaxSipsForItem(currentStack().getItem()) * CreatePotionHelper.MB_PER_LEVEL;
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty()
-                    || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL
-                    || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+        public boolean isValid(int index, FluidResource resource) {
+            Objects.checkIndex(index, 1);
+            return !resource.isEmpty() && CreatePotionHelper.isCreatePotionFluid(resource.getFluid());
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            Objects.checkIndex(index, 1);
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if (amount < CreatePotionHelper.MB_PER_LEVEL || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
                 return 0;
             }
-            PotionContents incoming = resource.get(DataComponents.POTION_CONTENTS);
-            ItemStack updated = CreatePotionHelper.applyFillToBottle(container, incoming);
+            PotionContents incoming = resource.getComponents().get(DataComponents.POTION_CONTENTS);
+            ItemStack updated = CreatePotionHelper.applyFillToBottle(currentStack(), incoming);
             if (updated.isEmpty()) {
                 return 0;
             }
-            if (action.execute()) {
-                this.container = updated;
+            if (access.exchange(ItemResource.of(updated), 1, transaction) == 1) {
+                return CreatePotionHelper.MB_PER_LEVEL;
             }
-            return CreatePotionHelper.MB_PER_LEVEL;
+            return 0;
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty()
-                    || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL
-                    || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
-                return FluidStack.EMPTY;
+        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            Objects.checkIndex(index, 1);
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if (amount < CreatePotionHelper.MB_PER_LEVEL || !resource.equals(getResource(0))) {
+                return 0;
             }
-            FluidStack inTank = getFluidInTank(0);
-            if (inTank.isEmpty() || !FluidStack.isSameFluidSameComponents(inTank, resource)) {
-                return FluidStack.EMPTY;
-            }
-            return drain(CreatePotionHelper.MB_PER_LEVEL, action);
-        }
-
-        @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            if (maxDrain < CreatePotionHelper.MB_PER_LEVEL) {
-                return FluidStack.EMPTY;
-            }
-            FluidStack inTank = getFluidInTank(0);
-            if (inTank.isEmpty()) {
-                return FluidStack.EMPTY;
-            }
-            ItemStack updated = CreatePotionHelper.applyDrainFromBottle(container);
+            ItemStack updated = CreatePotionHelper.applyDrainFromBottle(currentStack());
             if (updated.isEmpty()) {
-                return FluidStack.EMPTY;
+                return 0;
             }
-            if (action.execute()) {
-                this.container = updated;
+            if (access.exchange(ItemResource.of(updated), 1, transaction) == 1) {
+                return CreatePotionHelper.MB_PER_LEVEL;
             }
-            return inTank.copyWithAmount(CreatePotionHelper.MB_PER_LEVEL);
+            return 0;
         }
     }
 
-    private static final class CauldronFluidHandler implements IFluidHandler {
-        private final Level level;
-        private final BlockPos pos;
+    private static final class CauldronFluidHandler extends SnapshotJournal<CauldronFluidHandler.State>
+            implements ResourceHandler<FluidResource> {
 
-        private CauldronFluidHandler(Level level, BlockPos pos) {
+        private record State(
+                int level,
+                Fluid fluid,
+                @Nullable PotionContents contents,
+                @Nullable Component displayName,
+                @Nullable FluidResource bufferResource,
+                int bufferedMb
+        ) {}
+
+        private final ServerLevel level;
+        private final BlockPos pos;
+        private final State initialState;
+        private State currentState;
+
+        private CauldronFluidHandler(ServerLevel level, BlockPos pos) {
             this.level = level;
             this.pos = pos.immutable();
+            this.initialState = readWorldState();
+            this.currentState = this.initialState;
+        }
+
+        private State readWorldState() {
+            Map<BlockPos, BufferedFluid> levelBuffers = CAULDRON_BUFFERS.get(level);
+            BufferedFluid buf = levelBuffers != null ? levelBuffers.get(pos) : null;
+            FluidResource bufResource = buf != null && buf.amount() > 0 ? buf.resource() : null;
+            int bufAmount = bufResource != null ? buf.amount() : 0;
+
+            CreatePotionHelper.CauldronSnapshot snap = CreatePotionHelper.inspectCauldron(level, pos);
+            if (snap.level() <= 0) {
+                return new State(0, Fluids.EMPTY, null, null, bufResource, bufAmount);
+            }
+            if (snap.kind() == CreatePotionHelper.CauldronFluidKind.WATER) {
+                return new State(snap.level(), Fluids.WATER, null, null, bufResource, bufAmount);
+            }
+            if (snap.kind() == CreatePotionHelper.CauldronFluidKind.POTION && snap.potionContents() != null) {
+                Optional<Fluid> createPotion = CreatePotionHelper.getCreatePotionFluid();
+                if (createPotion.isPresent()) {
+                    return new State(snap.level(), createPotion.get(), snap.potionContents(), snap.displayName(), bufResource, bufAmount);
+                }
+            }
+            return new State(snap.level(), Fluids.EMPTY, null, null, null, 0);
         }
 
         @Override
-        public int getTanks() {
+        protected State createSnapshot() {
+            return currentState;
+        }
+
+        @Override
+        protected void revertToSnapshot(State snapshot) {
+            this.currentState = snapshot;
+        }
+
+        @Override
+        protected void onRootCommit(State originalState) {
+            int delta = currentState.level() - initialState.level();
+            if (delta < 0) {
+                CreatePotionHelper.drainCauldronLevels(level, pos, -delta);
+            } else if (delta > 0) {
+                CreatePotionHelper.fillCauldronLevels(level, pos, currentState.fluid(), currentState.contents(), delta);
+            }
+
+            if (currentState.bufferedMb() > 0
+                    && currentState.bufferResource() != null
+                    && currentState.level() < 3) {
+                CAULDRON_BUFFERS
+                        .computeIfAbsent(level, ignored -> new HashMap<>())
+                        .put(pos, new BufferedFluid(currentState.bufferResource(), currentState.bufferedMb()));
+            } else {
+                Map<BlockPos, BufferedFluid> levelBuffers = CAULDRON_BUFFERS.get(level);
+                if (levelBuffers != null) {
+                    levelBuffers.remove(pos);
+                    if (levelBuffers.isEmpty()) {
+                        CAULDRON_BUFFERS.remove(level);
+                    }
+                }
+            }
+        }
+
+        @Override
+        public int size() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            if (tank != 0 || !(level instanceof ServerLevel serverLevel)) {
-                return FluidStack.EMPTY;
+        public FluidResource getResource(int index) {
+            Objects.checkIndex(index, 1);
+            if (currentState.level() <= 0 || currentState.fluid() == Fluids.EMPTY) {
+                return FluidResource.EMPTY;
             }
-            CreatePotionHelper.CauldronSnapshot snap = CreatePotionHelper.inspectCauldron(serverLevel, pos);
-            if (snap.level() <= 0) {
-                return FluidStack.EMPTY;
+            if (currentState.fluid() == Fluids.WATER) {
+                return FluidResource.of(Fluids.WATER);
             }
-            if (snap.kind() == CreatePotionHelper.CauldronFluidKind.WATER) {
-                return new FluidStack(Fluids.WATER, snap.level() * CreatePotionHelper.MB_PER_LEVEL);
+            if (CreatePotionHelper.isCreatePotionFluid(currentState.fluid()) && currentState.contents() != null) {
+                return createPotionFluidResource(currentState.contents(), currentState.displayName());
             }
-            if (snap.kind() == CreatePotionHelper.CauldronFluidKind.POTION && snap.potionContents() != null) {
-                return createPotionFluidStack(
-                        snap.level() * CreatePotionHelper.MB_PER_LEVEL,
-                        snap.potionContents(),
-                        snap.displayName()
-                );
-            }
-            return FluidStack.EMPTY;
+            return FluidResource.EMPTY;
         }
 
         @Override
-        public int getTankCapacity(int tank) {
-            return tank == 0 ? CreatePotionHelper.CAULDRON_CAPACITY_MB : 0;
+        public long getAmountAsLong(int index) {
+            Objects.checkIndex(index, 1);
+            return getResource(0).isEmpty() ? 0L : (long) currentState.level() * CreatePotionHelper.MB_PER_LEVEL;
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
-            return tank == 0
-                    && (stack.getFluid() == Fluids.WATER || CreatePotionHelper.isCreatePotionFluid(stack.getFluid()));
+        public long getCapacityAsLong(int index, FluidResource resource) {
+            Objects.checkIndex(index, 1);
+            if (!resource.isEmpty() && !isValid(index, resource)) {
+                return 0L;
+            }
+            return CreatePotionHelper.CAULDRON_CAPACITY_MB;
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            if (!(level instanceof ServerLevel serverLevel)
-                    || resource.isEmpty()
-                    || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL) {
+        public boolean isValid(int index, FluidResource resource) {
+            Objects.checkIndex(index, 1);
+            return !resource.isEmpty()
+                    && (resource.getFluid() == Fluids.WATER || CreatePotionHelper.isCreatePotionFluid(resource.getFluid()));
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            Objects.checkIndex(index, 1);
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if (amount <= 0 || currentState.level() >= 3) {
                 return 0;
             }
-            PotionContents incoming = resource.get(DataComponents.POTION_CONTENTS);
-            int maxLevels = CreatePotionHelper.getFillableCauldronLevels(
-                    serverLevel, pos, resource.getFluid(), incoming
-            );
+
+            Fluid incomingFluid = resource.getFluid();
+            PotionContents incomingContents = resource.getComponents().get(DataComponents.POTION_CONTENTS);
+
+            int maxLevels = currentState.level() == initialState.level()
+                    ? CreatePotionHelper.getFillableCauldronLevels(level, pos, incomingFluid, incomingContents)
+                    : getFillableLevelsInTransaction(incomingFluid, incomingContents);
+
             if (maxLevels <= 0) {
                 return 0;
             }
-            int levelsToAdd = Math.min(maxLevels, resource.getAmount() / CreatePotionHelper.MB_PER_LEVEL);
-            if (levelsToAdd <= 0) {
+
+            if (currentState.bufferedMb() > 0 && currentState.bufferResource() != null) {
+                if (currentState.bufferResource().getFluid() != incomingFluid) {
+                    return 0;
+                }
+                if (CreatePotionHelper.isCreatePotionFluid(incomingFluid)) {
+                    PotionContents bufContents = currentState.bufferResource().getComponents().get(DataComponents.POTION_CONTENTS);
+                    if (!CreatePotionHelper.effectsMatch(bufContents, incomingContents)) {
+                        return 0;
+                    }
+                }
+            }
+
+            int room = maxLevels * CreatePotionHelper.MB_PER_LEVEL - currentState.bufferedMb();
+            int toAccept = Math.min(amount, Math.max(0, room));
+            if (toAccept <= 0) {
                 return 0;
             }
-            if (action.execute()) {
-                CreatePotionHelper.fillCauldronLevels(
-                        serverLevel, pos, resource.getFluid(), incoming, levelsToAdd
-                );
+
+            updateSnapshots(transaction);
+            int totalBuffered = currentState.bufferedMb() + toAccept;
+            int levelsToAdd = Math.min(maxLevels, totalBuffered / CreatePotionHelper.MB_PER_LEVEL);
+            int remainingBuffer = totalBuffered - (levelsToAdd * CreatePotionHelper.MB_PER_LEVEL);
+
+            Fluid nextFluid = levelsToAdd > 0 ? incomingFluid : currentState.fluid();
+            PotionContents nextContents = currentState.contents();
+            Component nextName = currentState.displayName();
+            if (levelsToAdd > 0 && CreatePotionHelper.isCreatePotionFluid(incomingFluid)) {
+                nextContents = currentState.contents() != null
+                        ? currentState.contents()
+                        : CreatePotionHelper.copyContents(incomingContents);
+                if (nextName == null) {
+                    nextName = CreatePotionHelper.getPotionDisplayName(null, nextContents);
+                }
             }
-            return levelsToAdd * CreatePotionHelper.MB_PER_LEVEL;
+
+            FluidResource nextBufferResource = remainingBuffer > 0
+                    ? (currentState.bufferResource() != null ? currentState.bufferResource() : resource)
+                    : null;
+
+            currentState = new State(
+                    currentState.level() + levelsToAdd,
+                    nextFluid,
+                    nextContents,
+                    nextName,
+                    nextBufferResource,
+                    remainingBuffer
+            );
+            return toAccept;
+        }
+
+        private int getFillableLevelsInTransaction(Fluid incomingFluid, @Nullable PotionContents incomingContents) {
+            if (currentState.level() >= 3) return 0;
+            if (currentState.level() == 0) {
+                if (incomingFluid == Fluids.WATER) return 3;
+                if (CreatePotionHelper.isCreatePotionFluid(incomingFluid)
+                        && incomingContents != null
+                        && !CreatePotionHelper.extractEffects(incomingContents).isEmpty()) {
+                    return 3;
+                }
+                return 0;
+            }
+            if (currentState.fluid() == Fluids.WATER && incomingFluid == Fluids.WATER) {
+                return 3 - currentState.level();
+            }
+            if (CreatePotionHelper.isCreatePotionFluid(currentState.fluid())
+                    && CreatePotionHelper.isCreatePotionFluid(incomingFluid)
+                    && CreatePotionHelper.effectsMatch(currentState.contents(), incomingContents)) {
+                return 3 - currentState.level();
+            }
+            return 0;
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (!(level instanceof ServerLevel)
-                    || resource.isEmpty()
-                    || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL) {
-                return FluidStack.EMPTY;
+        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            Objects.checkIndex(index, 1);
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if (amount < CreatePotionHelper.MB_PER_LEVEL || currentState.level() <= 0) {
+                return 0;
             }
-            FluidStack inTank = getFluidInTank(0);
-            if (inTank.isEmpty() || !FluidStack.isSameFluidSameComponents(inTank, resource)) {
-                return FluidStack.EMPTY;
+            FluidResource currentResource = getResource(0);
+            if (currentResource.isEmpty() || !currentResource.equals(resource)) {
+                return 0;
             }
-            return drain(resource.getAmount(), action);
-        }
-
-        @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            if (!(level instanceof ServerLevel serverLevel)
-                    || maxDrain < CreatePotionHelper.MB_PER_LEVEL) {
-                return FluidStack.EMPTY;
-            }
-            FluidStack inTank = getFluidInTank(0);
-            if (inTank.isEmpty()) {
-                return FluidStack.EMPTY;
-            }
-            int availableLevels = inTank.getAmount() / CreatePotionHelper.MB_PER_LEVEL;
-            int levelsToDrain = Math.min(availableLevels, maxDrain / CreatePotionHelper.MB_PER_LEVEL);
+            int levelsToDrain = Math.min(currentState.level(), amount / CreatePotionHelper.MB_PER_LEVEL);
             if (levelsToDrain <= 0) {
-                return FluidStack.EMPTY;
+                return 0;
             }
-            if (action.execute()) {
-                CreatePotionHelper.drainCauldronLevels(serverLevel, pos, levelsToDrain);
-            }
-            return inTank.copyWithAmount(levelsToDrain * CreatePotionHelper.MB_PER_LEVEL);
+
+            updateSnapshots(transaction);
+            int nextLevel = currentState.level() - levelsToDrain;
+            currentState = nextLevel == 0
+                    ? new State(0, Fluids.EMPTY, null, null, null, 0)
+                    : new State(
+                            nextLevel,
+                            currentState.fluid(),
+                            currentState.contents(),
+                            currentState.displayName(),
+                            currentState.bufferResource(),
+                            currentState.bufferedMb()
+                    );
+            return levelsToDrain * CreatePotionHelper.MB_PER_LEVEL;
         }
     }
 }

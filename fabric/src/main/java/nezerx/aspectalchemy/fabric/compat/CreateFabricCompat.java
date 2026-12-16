@@ -61,8 +61,7 @@ public final class CreateFabricCompat {
     }
 
     private static @Nullable PotionContents getPotionContents(FluidVariant variant) {
-        Optional<? extends PotionContents> opt = variant.getComponents().get(DataComponents.POTION_CONTENTS);
-        return opt != null ? opt.orElse(null) : null;
+        return variant.getComponents().get(DataComponents.POTION_CONTENTS);
     }
 
     private static FluidVariant createPotionVariant(

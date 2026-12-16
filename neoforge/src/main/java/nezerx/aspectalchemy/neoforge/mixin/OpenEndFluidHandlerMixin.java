@@ -1,16 +1,13 @@
 package nezerx.aspectalchemy.neoforge.mixin;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import nezerx.aspectalchemy.compat.create.CreatePotionHelper;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import nezerx.aspectalchemy.neoforge.compat.CreateNeoForgeCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -49,27 +46,35 @@ public abstract class OpenEndFluidHandlerMixin {
     }
 
     @Unique
-    private boolean aspectalchemy$inFill = false;
+    private boolean aspectalchemy$inInsert = false;
 
-    @Inject(method = "fill", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "insert(ILnet/neoforged/neoforge/transfer/fluid/FluidResource;ILnet/neoforged/neoforge/transfer/transaction/TransactionContext;)I",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0
+    )
     private void aspectalchemy$fillCauldronDirectly(
-            FluidStack resource,
-            IFluidHandler.FluidAction action,
+            int index,
+            FluidResource resource,
+            int amount,
+            TransactionContext transaction,
             CallbackInfoReturnable<Integer> cir
     ) {
-        if (aspectalchemy$inFill) return;
-        aspectalchemy$inFill = true;
+        if (aspectalchemy$inInsert) return;
+        aspectalchemy$inInsert = true;
         try {
-            aspectalchemy$handleCauldronFill(resource, action, cir);
+            aspectalchemy$handleCauldronFill(resource, amount, transaction, cir);
         } finally {
-            aspectalchemy$inFill = false;
+            aspectalchemy$inInsert = false;
         }
     }
 
     @Unique
     private void aspectalchemy$handleCauldronFill(
-            FluidStack resource,
-            IFluidHandler.FluidAction action,
+            FluidResource resource,
+            int amount,
+            TransactionContext transaction,
             CallbackInfoReturnable<Integer> cir
     ) {
         aspectalchemy$initReflection(this);
@@ -87,7 +92,8 @@ public abstract class OpenEndFluidHandlerMixin {
 
         if (!(level instanceof ServerLevel serverLevel)
                 || !level.isLoaded(outputPos)
-                || resource.isEmpty()) {
+                || resource.isEmpty()
+                || amount <= 0) {
             return;
         }
         BlockState state = level.getBlockState(outputPos);
@@ -95,58 +101,9 @@ public abstract class OpenEndFluidHandlerMixin {
             return;
         }
 
-        PotionContents incoming = resource.get(DataComponents.POTION_CONTENTS);
-        int maxLevels = CreatePotionHelper.getFillableCauldronLevels(
-                serverLevel, outputPos, resource.getFluid(), incoming
+        int accepted = CreateNeoForgeCompat.tryFillCauldronFromPipe(
+                serverLevel, outputPos, resource, amount, transaction
         );
-        if (maxLevels <= 0) {
-            cir.setReturnValue(0);
-            return;
-        }
-
-        FluidTank tank = (FluidTank) (Object) this;
-        FluidStack buffered = tank.getFluid();
-        if (!buffered.isEmpty() && !FluidStack.isSameFluidSameComponents(buffered, resource)) {
-            cir.setReturnValue(0);
-            return;
-        }
-
-        int targetBufferMax = Math.min(tank.getCapacity(), maxLevels * CreatePotionHelper.MB_PER_LEVEL);
-        int room = Math.max(0, targetBufferMax - buffered.getAmount());
-        int toAccept = Math.min(resource.getAmount(), room);
-        if (toAccept <= 0) {
-            cir.setReturnValue(0);
-            return;
-        }
-
-        if (action.simulate()) {
-            cir.setReturnValue(toAccept);
-            return;
-        }
-
-        if (buffered.isEmpty()) {
-            buffered = resource.copyWithAmount(toAccept);
-            tank.setFluid(buffered);
-        } else {
-            buffered.grow(toAccept);
-        }
-
-        if (buffered.getAmount() >= CreatePotionHelper.MB_PER_LEVEL) {
-            int currentMaxLevels = CreatePotionHelper.getFillableCauldronLevels(
-                    serverLevel, outputPos, resource.getFluid(), incoming
-            );
-            int levelsToAdd = Math.min(currentMaxLevels, buffered.getAmount() / CreatePotionHelper.MB_PER_LEVEL);
-            if (levelsToAdd > 0) {
-                buffered.shrink(levelsToAdd * CreatePotionHelper.MB_PER_LEVEL);
-                if (buffered.isEmpty()) {
-                    tank.setFluid(FluidStack.EMPTY);
-                }
-                CreatePotionHelper.fillCauldronLevels(
-                        serverLevel, outputPos, resource.getFluid(), incoming, levelsToAdd
-                );
-            }
-        }
-
-        cir.setReturnValue(toAccept);
+        cir.setReturnValue(accepted);
     }
 }
