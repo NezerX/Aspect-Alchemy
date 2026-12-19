@@ -1,12 +1,15 @@
 package nezerx.aspectalchemy.data;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
@@ -15,9 +18,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class CauldronWorldSavedData extends SavedData {
     private static final String DATA_NAME = "aspectalchemy_cauldrons";
@@ -41,9 +46,19 @@ public class CauldronWorldSavedData extends SavedData {
         return cauldrons.get(pos);
     }
 
+    public static boolean isCauldronBlock(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(Blocks.WATER_CAULDRON)) {
+            return true;
+        }
+        return state.is(Blocks.MOVING_PISTON)
+                && level.getBlockEntity(pos) instanceof PistonMovingBlockEntity moving
+                && moving.getMovedState().is(Blocks.WATER_CAULDRON);
+    }
+
     public @Nullable CauldronState getValid(ServerLevel level, BlockPos pos) {
         CauldronState state = cauldrons.get(pos);
-        if (state != null && level.isLoaded(pos) && !level.getBlockState(pos).is(Blocks.WATER_CAULDRON)) {
+        if (state != null && level.isLoaded(pos) && !isCauldronBlock(level, pos)) {
             remove(level, pos);
             return null;
         }
@@ -77,6 +92,40 @@ public class CauldronWorldSavedData extends SavedData {
         }
     }
 
+    public void moveStates(ServerLevel level, Map<BlockPos, CauldronState> snapshots, Direction moveDir) {
+        if (snapshots.isEmpty()) return;
+
+        Map<BlockPos, CauldronState> moved = new HashMap<>(snapshots.size());
+        Set<BlockPos> newPositions = new HashSet<>(snapshots.size());
+        for (Map.Entry<BlockPos, CauldronState> entry : snapshots.entrySet()) {
+            BlockPos newPos = entry.getKey().relative(moveDir).immutable();
+            moved.put(newPos, entry.getValue());
+            newPositions.add(newPos);
+        }
+
+        List<BlockPos> removals = new ArrayList<>();
+        for (BlockPos oldPos : snapshots.keySet()) {
+            if (!newPositions.contains(oldPos)) {
+                cauldrons.remove(oldPos);
+                lastSyncedVisuals.remove(oldPos);
+                removals.add(oldPos.immutable());
+            }
+        }
+
+        Map<BlockPos, CauldronVisualState> updates = new HashMap<>(moved.size());
+        for (Map.Entry<BlockPos, CauldronState> entry : moved.entrySet()) {
+            BlockPos newPos = entry.getKey();
+            CauldronState state = entry.getValue();
+            cauldrons.put(newPos, state);
+            CauldronVisualState visual = CauldronVisualState.from(state);
+            lastSyncedVisuals.put(newPos, visual);
+            updates.put(newPos, visual);
+        }
+
+        setDirty();
+        AspectAlchemyNetworking.broadcastCauldronDelta(level, updates, removals);
+    }
+
     public void markUpdated(ServerLevel level, BlockPos pos) {
         CauldronState state = cauldrons.get(pos);
         if (state == null) {
@@ -106,7 +155,7 @@ public class CauldronWorldSavedData extends SavedData {
         List<BlockPos> stale = null;
         for (Map.Entry<BlockPos, CauldronState> entry : cauldrons.entrySet()) {
             BlockPos pos = entry.getKey();
-            if (level.isLoaded(pos) && !level.getBlockState(pos).is(Blocks.WATER_CAULDRON)) {
+            if (level.isLoaded(pos) && !isCauldronBlock(level, pos)) {
                 if (stale == null) stale = new ArrayList<>();
                 stale.add(pos);
                 continue;
@@ -145,7 +194,7 @@ public class CauldronWorldSavedData extends SavedData {
             BlockPos pos = entry.getKey();
             if (!level.isLoaded(pos)) continue;
 
-            if (!level.getBlockState(pos).is(Blocks.WATER_CAULDRON)) {
+            if (!isCauldronBlock(level, pos)) {
                 it.remove();
                 lastSyncedVisuals.remove(pos);
                 if (removedPositions == null) removedPositions = new ArrayList<>();

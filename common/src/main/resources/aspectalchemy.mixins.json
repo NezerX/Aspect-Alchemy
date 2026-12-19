@@ -5,12 +5,18 @@
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "client": [
-    "BlockClientMixin"
+    "BlockClientMixin",
+    "BrewingStandScreenMixin"
   ],
   "mixins": [
     "AbstractCauldronBlockMixin",
     "BlockBehaviourMixin",
+    "BrewingStandBlockEntityMixin",
+    "BrewingStandMenuMixin",
+    "BrewingStandMenuPotionSlotMixin",
     "LayeredCauldronBlockMixin",
+    "LivingEntityMixin",
+    "PistonBaseBlockMixin",
     "PotionFluidHandlerMixin",
     "WaterCauldronInteractionMixin"
   ],

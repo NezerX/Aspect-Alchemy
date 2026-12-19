@@ -1,6 +1,6 @@
 {
-  "block.aspectalchemy.aspect_empty_cauldron": "Aspect Cauldron",
-  "block.aspectalchemy.aspect_cauldron": "Aspect Cauldron",
+  "block.aspectalchemy.aspect_empty_cauldron": "Water Cauldron",
+  "block.aspectalchemy.aspect_cauldron": "Water Cauldron",
   "item.aspectalchemy.potion.prefix.beneficial": "Potion of",
   "item.aspectalchemy.potion.prefix.harmful": "Bane of",
   "item.aspectalchemy.arrow.prefix.beneficial": "Arrow of",
@@ -17,7 +17,10 @@
   "block.aspectalchemy.cauldron.bottle_full": "The bottle is already full",
   "block.aspectalchemy.cauldron.dye_loaded": "The cauldron already contains dye",
   "block.aspectalchemy.cauldron.armor_too_weak": "Brew requires Level II+ non-instant effects to infuse armor",
+  "block.aspectalchemy.cauldron.needs_full_for_infusion": "Infusing armor requires a full cauldron (3/3)",
   "tooltip.aspectalchemy.infused_effects": "Infused effects:",
+  "toast.aspectalchemy.aspect_discovered": "Aspect Discovered!",
+  "container.aspectalchemy.neutralizer": "Potion Neutralizer",
 
   "item.aspectalchemy.glass_bottle_small": "Small glass bottle",
   "item.aspectalchemy.glass_bottle_medium": "Medium glass bottle",

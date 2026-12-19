@@ -110,6 +110,20 @@ public final class AspectAlchemyNetworking {
         sendToPlayers(players, CauldronSyncPayload.ID, payload::encode);
     }
 
+    public static void broadcastCauldronDelta(
+            ServerLevel level,
+            Map<BlockPos, CauldronVisualState> updates,
+            List<BlockPos> removals
+    ) {
+        if (updates.isEmpty() && removals.isEmpty()) return;
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) return;
+        CauldronSyncPayload payload = new CauldronSyncPayload(
+                level.dimension().location(), false, Map.copyOf(updates), List.copyOf(removals)
+        );
+        sendToPlayers(players, CauldronSyncPayload.ID, payload::encode);
+    }
+
     public static void sendFullDiscoverySync(ServerPlayer player) {
         DiscoverySavedData data = DiscoverySavedData.get(player.server);
         List<DiscoverySavedData.DiscoveryKey> entries = new ArrayList<>(data.getDiscoveries(player.getUUID()));

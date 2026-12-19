@@ -1,0 +1,23 @@
+{
+  "name": "Neutralización de Efectos",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:brewing_stand",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Soporte para Pociones",
+      "text": "El $(6)Soporte para pociones$(0) común (alimentado con Polvo de blaze) está dedicado exclusivamente a neutralizar efectos no deseados a $(6)doble velocidad$(0) (10 segundos por ciclo):$(br2)• $(6)Ranura izquierda$(0): Poción receptora.$(br)• $(6)Ranura derecha$(0): Neutralizador.$(br)• $(6)Ranuras central y superior$(0): Sin uso.$(br2)Los efectos se restan $(6)nivel por nivel$(0) (ej.: Fuerza III + Debilidad I → Fuerza II), sin añadir efectos nuevos, y las botellas multiuso consumen $(6)1 sorbo$(0) por ciclo."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Reacciones Inestables",
+      "text": "Si el neutralizador es $(6)más fuerte de lo necesario$(0) o contiene $(6)impurezas sin pareja$(0), la reacción se vuelve $(6)inestable$(0):$(br2)• Los niveles sobrantes y las impurezas añaden inestabilidad.$(br)• Hasta $(6)3 cambios aleatorios$(0) afectan a los efectos restantes, subiendo o bajando 1 nivel (se eliminan al llegar a 0).$(br)• Los ciclos inestables emiten humo, partículas de bruja y un sonido más grave."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Pares Opuestos",
+      "text": "$(l)Pares estándar:$()$(br)• Velocidad ↔ Lentitud$(br)• Fuerza ↔ Debilidad$(br)• Curación instantánea ↔ Daño instantáneo$(br)• Visión nocturna ↔ Ceguera$(br)• Prisa ↔ Fatiga minera$(br)• Suerte ↔ Mala suerte$(br)• Levitación ↔ Caída lenta$(br2)$(l)Pares suaves:$()$(br)• Descomposición ↔ Regeneración$(br)• Veneno ↔ Regeneración"
+    }
+  ]
+}

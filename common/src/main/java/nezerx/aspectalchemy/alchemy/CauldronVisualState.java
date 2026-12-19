@@ -19,9 +19,21 @@ public record CauldronVisualState(
         int ingredientCount,
         List<ResourceLocation> ingredients,
         @Nullable ResourceLocation loadedDyeId,
-        List<EffectSummary> effects
+        List<EffectSummary> effects,
+        int previousWaterColor,
+        int targetWaterColor,
+        float brewProgress
 ) {
     public record EffectSummary(ResourceLocation effectId, int amplifier) {}
+
+    public int resolveWaterColor(int fallbackWaterColor) {
+        if (hasLoadedDye || hasBrewedEffects || (previousWaterColor < 0 && targetWaterColor < 0)) {
+            return waterColor;
+        }
+        int start = previousWaterColor >= 0 ? previousWaterColor : fallbackWaterColor;
+        int end = targetWaterColor >= 0 ? targetWaterColor : fallbackWaterColor;
+        return CauldronState.lerpColor(start, end, brewProgress);
+    }
 
     public static CauldronVisualState decode(FriendlyByteBuf buf) {
         int waterColor = buf.readInt();
@@ -47,6 +59,10 @@ public record CauldronVisualState(
             effects.add(new EffectSummary(effectId, amplifier));
         }
 
+        int previousWaterColor = buf.readInt();
+        int targetWaterColor = buf.readInt();
+        float brewProgress = buf.readFloat();
+
         return new CauldronVisualState(
                 waterColor,
                 hasCustomColor,
@@ -56,7 +72,10 @@ public record CauldronVisualState(
                 ingredientCount,
                 List.copyOf(ingredients),
                 loadedDyeId,
-                List.copyOf(effects)
+                List.copyOf(effects),
+                previousWaterColor,
+                targetWaterColor,
+                brewProgress
         );
     }
 
@@ -83,13 +102,26 @@ public record CauldronVisualState(
             buf.writeResourceLocation(eff.effectId());
             buf.writeVarInt(eff.amplifier());
         }
+
+        buf.writeInt(previousWaterColor);
+        buf.writeInt(targetWaterColor);
+        buf.writeFloat(brewProgress);
     }
 
     public static CauldronVisualState from(CauldronState state) {
         boolean hasLoadedDye = state.hasLoadedDye();
         List<MobEffectInstance> activeEffects = state.getActiveEffects();
         boolean hasBrewedEffects = !activeEffects.isEmpty();
-        boolean hasCustomColor = hasLoadedDye || hasBrewedEffects;
+        boolean hasCustomColor = state.hasCustomWaterColor();
+        int previousWaterColor = -1;
+        int targetWaterColor = -1;
+        float brewProgress = 0.0f;
+        if (state.hasTransitionColor()) {
+            Integer prev = state.getPreviousWaterColor();
+            previousWaterColor = prev != null ? prev : -1;
+            targetWaterColor = state.getTargetWaterColor();
+            brewProgress = state.getBrewProgress();
+        }
 
         List<ResourceLocation> ingredients = new ArrayList<>();
         for (ItemStack stack : state.getInventory()) {
@@ -123,7 +155,10 @@ public record CauldronVisualState(
                 state.getIngredientCount(),
                 List.copyOf(ingredients),
                 loadedDyeId,
-                List.copyOf(effects)
+                List.copyOf(effects),
+                previousWaterColor,
+                targetWaterColor,
+                brewProgress
         );
     }
 }

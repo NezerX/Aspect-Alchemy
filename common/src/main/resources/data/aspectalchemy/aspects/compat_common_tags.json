@@ -1,0 +1,186 @@
+{
+  "replace": false,
+  "entries": [
+    {
+      "item": "minecraft:potent_sulfur",
+      "replace": false,
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:instant_damage",
+        "minecraft:hunger",
+        "minecraft:nausea",
+        "minecraft:levitation"
+      ]
+    },
+    {
+      "tag": "forge:dusts/sulfur",
+      "replace": false,
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:instant_damage",
+        "minecraft:hunger",
+        "minecraft:nausea",
+        "minecraft:levitation"
+      ]
+    },
+    {
+      "tag": "forge:sulfurs",
+      "replace": false,
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:instant_damage",
+        "minecraft:hunger",
+        "minecraft:nausea",
+        "minecraft:levitation"
+      ]
+    },
+    {
+      "tag": "c:sulfurs",
+      "replace": false,
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:instant_damage",
+        "minecraft:hunger",
+        "minecraft:nausea",
+        "minecraft:levitation"
+      ]
+    },
+    {
+      "tag": "c:dusts/sulfur",
+      "replace": false,
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:instant_damage",
+        "minecraft:hunger",
+        "minecraft:nausea",
+        "minecraft:levitation"
+      ]
+    },
+    {
+      "item": "minecraft:cinnabar",
+      "replace": false,
+      "effects": [
+        "minecraft:haste",
+        "minecraft:strength",
+        "minecraft:health_boost",
+        "minecraft:poison"
+      ]
+    },
+    {
+      "tag": "forge:gems/cinnabar",
+      "replace": false,
+      "effects": [
+        "minecraft:haste",
+        "minecraft:strength",
+        "minecraft:health_boost",
+        "minecraft:poison"
+      ]
+    },
+    {
+      "tag": "forge:dusts/cinnabar",
+      "replace": false,
+      "effects": [
+        "minecraft:haste",
+        "minecraft:strength",
+        "minecraft:health_boost",
+        "minecraft:poison"
+      ]
+    },
+    {
+      "tag": "c:gems/cinnabar",
+      "replace": false,
+      "effects": [
+        "minecraft:haste",
+        "minecraft:strength",
+        "minecraft:health_boost",
+        "minecraft:poison"
+      ]
+    },
+    {
+      "tag": "c:dusts/cinnabar",
+      "replace": false,
+      "effects": [
+        "minecraft:haste",
+        "minecraft:strength",
+        "minecraft:health_boost",
+        "minecraft:poison"
+      ]
+    },
+    {
+      "item": "minecraft:ice_crystal",
+      "replace": false,
+      "effects": [
+        "minecraft:night_vision",
+        "minecraft:haste",
+        "minecraft:glowing",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:brittle_ice",
+      "replace": false,
+      "effects": [
+        "minecraft:slow_falling",
+        "minecraft:invisibility",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:golden_dandelion",
+      "replace": false,
+      "effects": [
+        "minecraft:freezing",
+        "minecraft:breath_of_the_nautilus",
+        "minecraft:slow_falling",
+        "minecraft:luck"
+      ]
+    },
+    {
+      "item": "minecraft:cactus_flower",
+      "replace": false,
+      "effects": [
+        "minecraft:instant_health",
+        "minecraft:fire_resistance",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:firefly_bush",
+      "replace": false,
+      "effects": [
+        "minecraft:glowing",
+        "minecraft:night_vision",
+        "minecraft:speed",
+        "minecraft:invisibility"
+      ]
+    },
+    {
+      "item": "minecraft:open_eyeblossom",
+      "replace": false,
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:night_vision",
+        "minecraft:poison",
+        "minecraft:glowing"
+      ]
+    },
+    {
+      "item": "minecraft:closed_eyeblossom",
+      "replace": false,
+      "effects": [
+        "minecraft:nausea",
+        "minecraft:invisibility",
+        "minecraft:slowness"
+      ]
+    },
+    {
+      "item": "minecraft:resin_clump",
+      "replace": false,
+      "effects": [
+        "minecraft:resistance",
+        "minecraft:slowness",
+        "minecraft:absorption"
+      ]
+    }
+  ]
+}
