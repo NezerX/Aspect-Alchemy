@@ -1,7 +1,11 @@
 package nezerx.aspectalchemy.item;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -11,8 +15,10 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
+import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.init.ModDataComponents;
+import nezerx.aspectalchemy.init.ModItems;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -23,6 +29,11 @@ import java.util.Optional;
  * so item serialization can be swapped cleanly across Minecraft versions.
  */
 public final class PotionStackAdapter {
+    public static final TagKey<Item> INFUSIBLE_ANIMAL_ARMOR_TAG = TagKey.create(
+            Registries.ITEM,
+            Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "infusible_animal_armor")
+    );
+
     private PotionStackAdapter() {}
 
     public static ItemStack createPotionStack(Item targetPotionItem, AlchemyEngine.BrewResult brew) {
@@ -111,6 +122,51 @@ public final class PotionStackAdapter {
         return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getAllEffects();
     }
 
+    public static boolean isEmptyMultiUseBottle(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        Item item = stack.getItem();
+        return item == ModItems.GLASS_BOTTLE_SMALL.get()
+                || item == ModItems.GLASS_BOTTLE_MEDIUM.get()
+                || item == ModItems.GLASS_BOTTLE_LARGE.get();
+    }
+
+    public static boolean isFilledNeutralizationPotion(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (stack.getItem() instanceof MultiUsePotionItem multiUse) {
+            if (multiUse.getSipsLeft(stack) <= 0) {
+                return false;
+            }
+            return getAllEffects(stack).iterator().hasNext();
+        }
+        return stack.is(Items.POTION) && getAllEffects(stack).iterator().hasNext();
+    }
+
+    public static boolean isBrewingStandPotionItem(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        return stack.getItem() instanceof MultiUsePotionItem || isEmptyMultiUseBottle(stack);
+    }
+
+    public static void applyNeutralizationResult(ItemStack stack, List<MobEffectInstance> remainingEffects) {
+        if (remainingEffects.isEmpty()) {
+            if (stack.getItem() instanceof MultiUsePotionItem) {
+                stack.set(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+            } else {
+                stack.set(
+                        DataComponents.POTION_CONTENTS,
+                        new PotionContents(Optional.of(Potions.WATER), Optional.empty(), List.of(), Optional.empty())
+                );
+            }
+            stack.remove(DataComponents.CUSTOM_NAME);
+        } else {
+            AlchemyEngine.BrewResult brew = AlchemyEngine.buildBrewResult(remainingEffects, null);
+            stack.set(
+                    DataComponents.POTION_CONTENTS,
+                    new PotionContents(Optional.empty(), Optional.of(brew.waterColor()), remainingEffects, Optional.empty())
+            );
+            stack.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(false));
+        }
+    }
+
     public static @Nullable Integer getDyedArmorColor(ItemStack stack) {
         DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
         return dyed != null ? (dyed.rgb() & 0x00FFFFFF) : null;
@@ -127,6 +183,20 @@ public final class PotionStackAdapter {
                 || stack.is(Items.LEATHER_CHESTPLATE)
                 || stack.is(Items.LEATHER_LEGGINGS)
                 || stack.is(Items.LEATHER_BOOTS);
+    }
+
+    public static boolean isInfusibleArmor(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (isLeatherArmor(stack) || stack.is(Items.LEATHER_HORSE_ARMOR) || stack.is(Items.WOLF_ARMOR)) {
+            return true;
+        }
+        if (stack.is(INFUSIBLE_ANIMAL_ARMOR_TAG)) {
+            return true;
+        }
+        return stack.has(DataComponents.EQUIPPABLE)
+                && (stack.is(ItemTags.CAULDRON_CAN_REMOVE_DYE) || stack.has(DataComponents.DYED_COLOR));
     }
 
     public static List<MobEffectInstance> getInfusedEffects(ItemStack stack) {

@@ -1,6 +1,6 @@
 {
-  "block.aspectalchemy.aspect_empty_cauldron": "Алхимический котёл",
-  "block.aspectalchemy.aspect_cauldron": "Алхимический котёл",
+  "block.aspectalchemy.aspect_empty_cauldron": "Котёл с водой",
+  "block.aspectalchemy.aspect_cauldron": "Котёл с водой",
   "item.aspectalchemy.potion.prefix.beneficial": "Зелье",
   "item.aspectalchemy.potion.prefix.harmful": "Яд",
   "item.aspectalchemy.arrow.prefix.beneficial": "Стрела",
@@ -17,7 +17,10 @@
   "block.aspectalchemy.cauldron.bottle_full": "Бутылочка уже полна",
   "block.aspectalchemy.cauldron.dye_loaded": "В котёл уже добавлен краситель",
   "block.aspectalchemy.cauldron.armor_too_weak": "Для пропитки брони нужны не мгновенные эффекты II уровня или выше",
+  "block.aspectalchemy.cauldron.needs_full_for_infusion": "Для пропитки брони нужен полный котёл (3/3)",
   "tooltip.aspectalchemy.infused_effects": "Пропитанные эффекты:",
+  "toast.aspectalchemy.aspect_discovered": "Открыт новый аспект!",
+  "container.aspectalchemy.neutralizer": "Очистка зелий",
 
   "item.aspectalchemy.glass_bottle_small": "Малая бутылочка",
   "item.aspectalchemy.glass_bottle_medium": "Средняя бутылочка",

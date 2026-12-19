@@ -39,13 +39,15 @@ public final class AspectAlchemyClient {
             @Override
             public int colorInWorld(BlockState state, BlockAndTintGetter world, BlockPos pos) {
                 var mc = Minecraft.getInstance();
+                int baseColor = defaultWaterTint.colorInWorld(state, world, pos);
                 if (mc.level != null && pos != null) {
                     CauldronVisualState visual = ClientCauldronCache.get(mc.level.dimension().identifier(), pos);
                     if (visual != null && visual.hasCustomColor()) {
-                        return 0xFF000000 | (visual.waterColor() & 0x00FFFFFF);
+                        int fallback = (baseColor & 0x00FFFFFF) != 0 ? (baseColor & 0x00FFFFFF) : AlchemyConstants.DEFAULT_WATER_COLOR;
+                        return 0xFF000000 | (visual.resolveWaterColor(fallback) & 0x00FFFFFF);
                     }
                 }
-                return defaultWaterTint.colorInWorld(state, world, pos);
+                return baseColor;
             }
         }, Blocks.WATER_CAULDRON);
 
@@ -77,28 +79,32 @@ public final class AspectAlchemyClient {
             }
         });
 
+        ClientDiscoveryCache.setNewDiscoveryListener(AspectDiscoveryToast::showAll);
+
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
             ClientDiscoveryCache.clear();
             ClientCauldronCache.clear();
         });
 
         ClientTooltipEvent.ITEM.register((stack, lines, tooltipContext, tooltipFlag) -> {
-            List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(stack);
-            if (!infused.isEmpty()) {
-                lines.add(Component.empty());
-                lines.add(Component.translatable("tooltip.aspectalchemy.infused_effects")
-                        .withStyle(ChatFormatting.LIGHT_PURPLE));
-                for (MobEffectInstance eff : infused) {
-                    var mobEffect = eff.getEffect().value();
-                    ChatFormatting color = mobEffect.isBeneficial() ? ChatFormatting.AQUA : ChatFormatting.RED;
-                    MutableComponent line = Component.literal("  • ")
-                            .withStyle(ChatFormatting.GRAY)
-                            .append(mobEffect.getDisplayName().copy().withStyle(color));
-                    if (eff.getAmplifier() > 0) {
-                        line.append(Component.literal(" " + RomanNumerals.format(eff.getAmplifier() + 1))
-                                .withStyle(ChatFormatting.GRAY));
+            if (PotionStackAdapter.isInfusibleArmor(stack)) {
+                List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(stack);
+                if (!infused.isEmpty()) {
+                    lines.add(Component.empty());
+                    lines.add(Component.translatable("tooltip.aspectalchemy.infused_effects")
+                            .withStyle(ChatFormatting.LIGHT_PURPLE));
+                    for (MobEffectInstance eff : infused) {
+                        var mobEffect = eff.getEffect().value();
+                        ChatFormatting color = mobEffect.isBeneficial() ? ChatFormatting.AQUA : ChatFormatting.RED;
+                        MutableComponent line = Component.literal("  • ")
+                                .withStyle(ChatFormatting.GRAY)
+                                .append(mobEffect.getDisplayName().copy().withStyle(color));
+                        if (eff.getAmplifier() > 0) {
+                            line.append(Component.literal(" " + RomanNumerals.format(eff.getAmplifier() + 1))
+                                    .withStyle(ChatFormatting.GRAY));
+                        }
+                        lines.add(line);
                     }
-                    lines.add(line);
                 }
             }
 

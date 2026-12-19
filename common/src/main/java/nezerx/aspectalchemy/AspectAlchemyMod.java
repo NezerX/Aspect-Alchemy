@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -105,22 +106,29 @@ public class AspectAlchemyMod {
             if (player.tickCount % 40 != 0) return;
 
             for (EquipmentSlot slot : ARMOR_SLOTS) {
-                ItemStack armorStack = player.getItemBySlot(slot);
-                if (armorStack.isEmpty()) continue;
-                List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(armorStack);
-                if (infused.isEmpty()) continue;
-                for (MobEffectInstance effect : infused) {
-                    player.addEffect(new MobEffectInstance(
-                            effect.getEffect(),
-                            100,
-                            effect.getAmplifier(),
-                            true,
-                            false,
-                            true
-                    ));
-                }
+                applyInfusedArmorEffects(player, player.getItemBySlot(slot));
             }
         });
+    }
+
+    public static void applyInfusedArmorEffects(LivingEntity entity, ItemStack armorStack) {
+        if (armorStack.isEmpty() || !PotionStackAdapter.isInfusibleArmor(armorStack)) {
+            return;
+        }
+        List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(armorStack);
+        if (infused.isEmpty()) {
+            return;
+        }
+        for (MobEffectInstance effect : infused) {
+            entity.addEffect(new MobEffectInstance(
+                    effect.getEffect(),
+                    100,
+                    effect.getAmplifier(),
+                    true,
+                    false,
+                    true
+            ));
+        }
     }
 
     public static void initDyeableItems() {

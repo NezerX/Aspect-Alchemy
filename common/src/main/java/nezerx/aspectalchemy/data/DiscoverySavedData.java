@@ -135,6 +135,24 @@ public class DiscoverySavedData extends SavedData {
         return newlyUnlocked;
     }
 
+    public Optional<DiscoveryKey> unlockNextUnknownFromTop(ServerPlayer player, Item item) {
+        List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(item);
+        if (aspects.isEmpty()) return Optional.empty();
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+        Set<DiscoveryKey> set = playerDiscoveries.computeIfAbsent(player.getUUID(), id -> new LinkedHashSet<>());
+
+        for (AspectAlchemyData.AspectEntry aspect : aspects) {
+            Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspect.effect().value());
+            if (effectId == null) continue;
+            DiscoveryKey key = new DiscoveryKey(itemId, effectId);
+            if (set.add(key)) {
+                setDirty();
+                return Optional.of(key);
+            }
+        }
+        return Optional.empty();
+    }
+
     public void grantAll(ServerPlayer player) {
         Set<DiscoveryKey> set = playerDiscoveries.computeIfAbsent(player.getUUID(), id -> new LinkedHashSet<>());
         boolean changed = false;

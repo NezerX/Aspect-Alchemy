@@ -2,9 +2,12 @@ package nezerx.aspectalchemy.alchemy;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -13,16 +16,199 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.util.RomanNumerals;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class AlchemyEngine {
+    public record NeutralizeResult(
+            List<MobEffectInstance> remainingEffects,
+            List<Identifier> removedEffectIds,
+            List<Identifier> downgradedEffectIds,
+            int instability,
+            boolean unstable,
+            boolean changed
+    ) {}
+
+    private static final int MAX_INSTABILITY_ROLLS = 3;
+    private static final Map<Identifier, Set<Identifier>> OPPOSING_EFFECTS = buildOpposingEffects();
+
     private AlchemyEngine() {}
+
+    private static Map<Identifier, Set<Identifier>> buildOpposingEffects() {
+        Map<Identifier, Set<Identifier>> map = new HashMap<>();
+        // Standard pairs
+        addOpposingPair(map, "speed", "slowness");
+        addOpposingPair(map, "strength", "weakness");
+        addOpposingPair(map, "instant_health", "instant_damage");
+        addOpposingPair(map, "night_vision", "blindness");
+        addOpposingPair(map, "haste", "mining_fatigue");
+        addOpposingPair(map, "luck", "unluck");
+        addOpposingPair(map, "levitation", "slow_falling");
+        // Intentional soft pairs
+        addOpposingPair(map, "wither", "regeneration");
+        addOpposingPair(map, "poison", "regeneration");
+
+        Map<Identifier, Set<Identifier>> immutable = new HashMap<>(map.size());
+        for (Map.Entry<Identifier, Set<Identifier>> entry : map.entrySet()) {
+            immutable.put(entry.getKey(), Set.copyOf(entry.getValue()));
+        }
+        return Map.copyOf(immutable);
+    }
+
+    private static void addOpposingPair(Map<Identifier, Set<Identifier>> map, String a, String b) {
+        Identifier idA = Identifier.withDefaultNamespace(a);
+        Identifier idB = Identifier.withDefaultNamespace(b);
+        map.computeIfAbsent(idA, k -> new HashSet<>()).add(idB);
+        map.computeIfAbsent(idB, k -> new HashSet<>()).add(idA);
+    }
+
+    public static NeutralizeResult neutralizeEffects(
+            List<MobEffectInstance> recipientEffects,
+            List<MobEffectInstance> neutralizerEffects
+    ) {
+        return neutralizeEffects(recipientEffects, neutralizerEffects, null);
+    }
+
+    public static NeutralizeResult neutralizeEffects(
+            List<MobEffectInstance> recipientEffects,
+            List<MobEffectInstance> neutralizerEffects,
+            @Nullable RandomSource random
+    ) {
+        if (recipientEffects.isEmpty() || neutralizerEffects.isEmpty()) {
+            return new NeutralizeResult(List.copyOf(recipientEffects), List.of(), List.of(), 0, false, false);
+        }
+
+        Set<Identifier> recipientIds = new HashSet<>(recipientEffects.size());
+        for (MobEffectInstance recipientEffect : recipientEffects) {
+            Identifier id = BuiltInRegistries.MOB_EFFECT.getKey(recipientEffect.getEffect().value());
+            if (id != null) {
+                recipientIds.add(id);
+            }
+        }
+
+        Map<Identifier, Integer> neutralizeLevels = new HashMap<>();
+        int impurityCount = 0;
+        for (MobEffectInstance neutralizerEffect : neutralizerEffects) {
+            Identifier neutralizerId = BuiltInRegistries.MOB_EFFECT.getKey(neutralizerEffect.getEffect().value());
+            if (neutralizerId == null) continue;
+            Set<Identifier> opposing = OPPOSING_EFFECTS.get(neutralizerId);
+            boolean matchedAny = false;
+            if (opposing != null) {
+                int level = neutralizerEffect.getAmplifier() + 1;
+                for (Identifier targetId : opposing) {
+                    if (recipientIds.contains(targetId)) {
+                        neutralizeLevels.merge(targetId, level, Integer::sum);
+                        matchedAny = true;
+                    }
+                }
+            }
+            if (!matchedAny) {
+                impurityCount++;
+            }
+        }
+
+        if (neutralizeLevels.isEmpty()) {
+            return new NeutralizeResult(List.copyOf(recipientEffects), List.of(), List.of(), 0, false, false);
+        }
+
+        List<MobEffectInstance> remaining = new ArrayList<>(recipientEffects.size());
+        List<Identifier> removed = new ArrayList<>();
+        List<Identifier> downgraded = new ArrayList<>();
+        int excessLevels = 0;
+
+        for (MobEffectInstance recipientEffect : recipientEffects) {
+            Identifier recipientId = BuiltInRegistries.MOB_EFFECT.getKey(recipientEffect.getEffect().value());
+            Integer subtract = recipientId != null ? neutralizeLevels.get(recipientId) : null;
+            if (subtract == null || subtract <= 0) {
+                remaining.add(recipientEffect);
+                continue;
+            }
+            int currentLevel = recipientEffect.getAmplifier() + 1;
+            int newLevel = currentLevel - subtract;
+            if (newLevel > 0) {
+                remaining.add(new MobEffectInstance(
+                        recipientEffect.getEffect(),
+                        recipientEffect.getDuration(),
+                        newLevel - 1,
+                        recipientEffect.isAmbient(),
+                        recipientEffect.isVisible(),
+                        recipientEffect.showIcon()
+                ));
+                downgraded.add(recipientId);
+            } else {
+                removed.add(recipientId);
+                if (subtract > currentLevel) {
+                    excessLevels += (subtract - currentLevel);
+                }
+            }
+        }
+
+        boolean changed = !removed.isEmpty() || !downgraded.isEmpty();
+        int instability = changed ? (excessLevels + impurityCount) : 0;
+        boolean unstable = false;
+
+        if (instability > 0 && random != null && !remaining.isEmpty()) {
+            int maxUpgradeLevel = AlchemyConfig.get().maxRareAmplifier + 1;
+            int rolls = Math.min(instability, MAX_INSTABILITY_ROLLS);
+            for (int i = 0; i < rolls && !remaining.isEmpty(); i++) {
+                int idx = random.nextInt(remaining.size());
+                MobEffectInstance chosen = remaining.get(idx);
+                Identifier chosenId = BuiltInRegistries.MOB_EFFECT.getKey(chosen.getEffect().value());
+                int currentLevel = chosen.getAmplifier() + 1;
+                int cap = Math.max(currentLevel, maxUpgradeLevel);
+                boolean upgrade = random.nextBoolean() && currentLevel < cap;
+
+                if (upgrade) {
+                    remaining.set(idx, new MobEffectInstance(
+                            chosen.getEffect(),
+                            chosen.getDuration(),
+                            currentLevel,
+                            chosen.isAmbient(),
+                            chosen.isVisible(),
+                            chosen.showIcon()
+                    ));
+                } else {
+                    int nextLevel = currentLevel - 1;
+                    if (nextLevel > 0) {
+                        remaining.set(idx, new MobEffectInstance(
+                                chosen.getEffect(),
+                                chosen.getDuration(),
+                                nextLevel - 1,
+                                chosen.isAmbient(),
+                                chosen.isVisible(),
+                                chosen.showIcon()
+                        ));
+                        if (chosenId != null) {
+                            downgraded.add(chosenId);
+                        }
+                    } else {
+                        remaining.remove(idx);
+                        if (chosenId != null) {
+                            removed.add(chosenId);
+                        }
+                    }
+                }
+                unstable = true;
+            }
+        }
+
+        return new NeutralizeResult(
+                List.copyOf(remaining),
+                List.copyOf(removed),
+                List.copyOf(downgraded),
+                instability,
+                unstable,
+                changed
+        );
+    }
 
     public static BrewResult brew(List<ItemStack> ingredients) {
         AlchemyConfig config = AlchemyConfig.get();
@@ -85,15 +271,19 @@ public final class AlchemyEngine {
         return buildBrewResult(active, customColor);
     }
 
-    private static BrewResult buildBrewResult(List<MobEffectInstance> active, Integer customColor) {
-        active.sort(
+    public static BrewResult buildBrewResult(List<MobEffectInstance> active, Integer customColor) {
+        if (active.isEmpty()) {
+            return BrewResult.EMPTY;
+        }
+        List<MobEffectInstance> sorted = new ArrayList<>(active);
+        sorted.sort(
                 Comparator.comparingInt(MobEffectInstance::getAmplifier).reversed()
                         .thenComparingInt(e -> -AspectAlchemyData.getNamingWeight(e.getEffect()))
         );
 
-        int maxAmplifier = active.get(0).getAmplifier();
+        int maxAmplifier = sorted.get(0).getAmplifier();
         List<MobEffectInstance> primary = new ArrayList<>();
-        for (MobEffectInstance eff : active) {
+        for (MobEffectInstance eff : sorted) {
             if (eff.getAmplifier() == maxAmplifier) {
                 primary.add(eff);
             } else {
@@ -106,10 +296,10 @@ public final class AlchemyEngine {
                         e.getEffect().equals(MobEffects.REGENERATION)
         );
 
-        int waterColor = customColor != null ? customColor : blendEffectColors(active);
+        int waterColor = customColor != null ? customColor : blendEffectColors(sorted);
 
         return new BrewResult(
-                List.copyOf(active),
+                List.copyOf(sorted),
                 List.copyOf(primary),
                 waterColor,
                 healingDominant

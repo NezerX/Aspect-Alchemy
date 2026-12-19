@@ -32,7 +32,8 @@ public class CauldronState {
             Codec.INT.optionalFieldOf("HeatTicks", 0).forGetter(s -> s.heatTicks),
             Codec.BOOL.optionalFieldOf("BrewCompleted").forGetter(s -> Optional.of(s.brewCompleted)),
             Codec.BOOL.optionalFieldOf("PendingLevelDecrease", false).forGetter(s -> s.pendingLevelDecrease),
-            PotionContents.CODEC.optionalFieldOf("PumpedPotion").forGetter(s -> Optional.ofNullable(s.pumpedPotion))
+            PotionContents.CODEC.optionalFieldOf("PumpedPotion").forGetter(s -> Optional.ofNullable(s.pumpedPotion)),
+            Codec.INT.optionalFieldOf("PreviousWaterColor").forGetter(s -> Optional.ofNullable(s.previousWaterColor))
     ).apply(instance, CauldronState::fromCodec));
 
     private static CauldronState fromCodec(
@@ -42,7 +43,8 @@ public class CauldronState {
             int heatTicks,
             Optional<Boolean> brewCompletedOpt,
             boolean pendingLevelDecrease,
-            Optional<PotionContents> pumpedPotionOpt
+            Optional<PotionContents> pumpedPotionOpt,
+            Optional<Integer> previousWaterColorOpt
     ) {
         CauldronState state = new CauldronState();
         int count = Math.min(items.size(), state.inventory.size());
@@ -59,6 +61,7 @@ public class CauldronState {
                         || (state.getIngredientCount() > 0 && (heatTicks >= AlchemyConstants.boilTicks() || heatTicks >= 200))
         );
         pumpedPotionOpt.ifPresent(state::setPumpedPotion);
+        state.previousWaterColor = previousWaterColorOpt.orElse(null);
         return state;
     }
 
@@ -70,7 +73,8 @@ public class CauldronState {
                 heatTicks,
                 Optional.of(brewCompleted),
                 pendingLevelDecrease,
-                Optional.ofNullable(pumpedPotion)
+                Optional.ofNullable(pumpedPotion),
+                Optional.ofNullable(previousWaterColor)
         );
     }
 
@@ -81,10 +85,13 @@ public class CauldronState {
     private int heatTicks = 0;
     private boolean brewCompleted = false;
     private boolean pendingLevelDecrease = false;
+    private @Nullable Integer previousWaterColor = null;
 
     private @Nullable AlchemyEngine.BrewResult cachedBrew = null;
+    private @Nullable AlchemyEngine.BrewResult cachedTargetBrew = null;
     private @Nullable Integer cachedWaterColor = null;
     private int cachedGeneration = -1;
+    private int cachedTargetGeneration = -1;
 
     public CauldronState() {
         this.inventory = new ArrayList<>(AlchemyConstants.MAX_INGREDIENTS);
@@ -97,8 +104,10 @@ public class CauldronState {
         int boilTicks = AlchemyConstants.boilTicks();
         if (hasHeatBelow) {
             if (hasLoadedDye() || hasPumpedPotion() || getIngredientCount() == 0) {
-                if (heatTicks != 0) {
+                if (heatTicks != 0 || previousWaterColor != null) {
                     heatTicks = 0;
+                    previousWaterColor = null;
+                    invalidateCache();
                     return new HeatUpdate(false, true);
                 }
                 return new HeatUpdate(false, false);
@@ -111,6 +120,7 @@ public class CauldronState {
                 heatTicks = Math.min(targetCap, heatTicks + AlchemyConstants.HEAT_CHECK_INTERVAL);
                 if (cauldronLevel >= 3 && heatTicks >= boilTicks) {
                     brewCompleted = true;
+                    previousWaterColor = null;
                     invalidateCache();
                     return new HeatUpdate(true, true);
                 }
@@ -118,6 +128,7 @@ public class CauldronState {
             }
             if (cauldronLevel >= 3 && heatTicks >= boilTicks && !brewCompleted) {
                 brewCompleted = true;
+                previousWaterColor = null;
                 invalidateCache();
                 return new HeatUpdate(true, true);
             }
@@ -170,12 +181,18 @@ public class CauldronState {
         for (ItemStack existing : inventory) {
             if (!existing.isEmpty() && existing.is(stack.getItem())) return false;
         }
+        boolean hadCustomColor = !hasLoadedDye() && !hasPumpedPotion() && hasCustomWaterColor();
+        int startColor = hadCustomColor ? getWaterColor() : -1;
         for (int i = 0; i < inventory.size(); i++) {
             if (inventory.get(i).isEmpty()) {
                 inventory.set(i, stack.copyWithCount(1));
                 if (brewCompleted) {
                     brewCompleted = false;
                     heatTicks = 0;
+                    previousWaterColor = hadCustomColor ? startColor : null;
+                } else if (hadCustomColor) {
+                    heatTicks = 0;
+                    previousWaterColor = startColor;
                 }
                 invalidateCache();
                 return true;
@@ -190,6 +207,7 @@ public class CauldronState {
         }
         brewCompleted = false;
         heatTicks = 0;
+        previousWaterColor = null;
         invalidateCache();
     }
 
@@ -198,6 +216,7 @@ public class CauldronState {
         DyeColor color = stack.get(DataComponents.DYE);
         if (color == null) return false;
         loadedDyes.add(color);
+        previousWaterColor = null;
         invalidateCache();
         return true;
     }
@@ -257,6 +276,7 @@ public class CauldronState {
                 );
             }
         }
+        previousWaterColor = null;
         invalidateCache();
     }
 
@@ -268,6 +288,7 @@ public class CauldronState {
         pumpedPotion = null;
         brewCompleted = false;
         heatTicks = 0;
+        previousWaterColor = null;
         invalidateCache();
     }
 
@@ -277,8 +298,10 @@ public class CauldronState {
 
     public void invalidateCache() {
         cachedBrew = null;
+        cachedTargetBrew = null;
         cachedWaterColor = null;
         cachedGeneration = -1;
+        cachedTargetGeneration = -1;
     }
 
     public AlchemyEngine.BrewResult getBrewResult() {
@@ -297,11 +320,81 @@ public class CauldronState {
         return cachedBrew;
     }
 
+    public AlchemyEngine.BrewResult getTargetBrewResult() {
+        int currentGen = AspectAlchemyData.getGeneration();
+        if (cachedTargetBrew == null || cachedTargetGeneration != currentGen) {
+            if (pumpedPotion != null) {
+                cachedTargetBrew = AlchemyEngine.fromPotionContents(pumpedPotion);
+            } else {
+                cachedTargetBrew = AlchemyEngine.brew(inventory);
+            }
+            cachedTargetGeneration = currentGen;
+        }
+        return cachedTargetBrew;
+    }
+
+    public @Nullable Integer getPreviousWaterColor() {
+        return previousWaterColor;
+    }
+
+    public float getBrewProgress() {
+        if (brewCompleted) {
+            return 1.0f;
+        }
+        int boilTicks = Math.max(1, AlchemyConstants.boilTicks());
+        return Math.clamp((float) heatTicks / boilTicks, 0.0f, 1.0f);
+    }
+
+    public boolean hasTransitionColor() {
+        return loadedDyes.isEmpty()
+                && pumpedPotion == null
+                && !brewCompleted
+                && (previousWaterColor != null || !getTargetBrewResult().isEmpty());
+    }
+
+    public boolean hasCustomWaterColor() {
+        if (!loadedDyes.isEmpty() || !getActiveEffects().isEmpty() || previousWaterColor != null) {
+            return true;
+        }
+        return !brewCompleted && heatTicks > 0 && !getTargetBrewResult().isEmpty();
+    }
+
+    public int getTargetWaterColor() {
+        if (!loadedDyes.isEmpty()) {
+            return DyeMixer.blendColors(loadedDyes);
+        }
+        if (pumpedPotion != null || brewCompleted) {
+            return getBrewResult().waterColor();
+        }
+        AlchemyEngine.BrewResult target = getTargetBrewResult();
+        return target.isEmpty() ? -1 : target.waterColor();
+    }
+
+    public static int lerpColor(int from, int to, float progress) {
+        float t = Math.clamp(progress, 0.0f, 1.0f);
+        int r1 = (from >> 16) & 0xFF;
+        int g1 = (from >> 8) & 0xFF;
+        int b1 = from & 0xFF;
+        int r2 = (to >> 16) & 0xFF;
+        int g2 = (to >> 8) & 0xFF;
+        int b2 = to & 0xFF;
+        int r = Math.round(r1 + (r2 - r1) * t);
+        int g = Math.round(g1 + (g2 - g1) * t);
+        int b = Math.round(b1 + (b2 - b1) * t);
+        return (r << 16) | (g << 8) | b;
+    }
+
     public List<MobEffectInstance> getActiveEffects() {
         return getBrewResult().activeEffects();
     }
 
     public int getWaterColor() {
+        if (hasTransitionColor()) {
+            int start = previousWaterColor != null ? previousWaterColor : AlchemyConstants.DEFAULT_WATER_COLOR;
+            AlchemyEngine.BrewResult target = getTargetBrewResult();
+            int end = target.isEmpty() ? AlchemyConstants.DEFAULT_WATER_COLOR : target.waterColor();
+            return lerpColor(start, end, getBrewProgress());
+        }
         int currentGen = AspectAlchemyData.getGeneration();
         if (cachedWaterColor == null || (loadedDyes.isEmpty() && cachedGeneration != currentGen)) {
             cachedWaterColor = !loadedDyes.isEmpty()
@@ -361,6 +454,7 @@ public class CauldronState {
         );
         pumpedPotion = null;
         input.read("PumpedPotion", PotionContents.CODEC).ifPresent(this::setPumpedPotion);
+        previousWaterColor = input.read("PreviousWaterColor", Codec.INT).orElse(null);
         invalidateCache();
     }
 
@@ -369,6 +463,9 @@ public class CauldronState {
         output.putInt("HeatTicks", heatTicks);
         output.putBoolean("BrewCompleted", brewCompleted);
         output.putBoolean("PendingLevelDecrease", pendingLevelDecrease);
+        if (previousWaterColor != null) {
+            output.putInt("PreviousWaterColor", previousWaterColor);
+        }
         output.store("Items", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(inventory));
         if (!loadedDyes.isEmpty()) {
             output.store("LoadedDyes", DyeColor.CODEC.listOf(), List.copyOf(loadedDyes));

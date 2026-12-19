@@ -1,0 +1,23 @@
+{
+  "name": "Effektneutralisation",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:brewing_stand",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Der Braustand",
+      "text": "Der Vanilla-$(6)Braustand$(0) (betrieben mit Lohenstaub) dient ausschließlich zur Neutralisation unerwünschter Trankeffekte bei $(6)2x Geschwindigkeit$(0) (10 Sekunden pro Zyklus):$(br2)• $(6)Linker Slot$(0): Zieltrank.$(br)• $(6)Rechter Slot$(0): Neutralisator.$(br)• $(6)Mittlerer & oberer Slot$(0): Ungenutzt.$(br2)Effekte werden $(6)stufenweise subtrahiert$(0) (z. B. Stärke III + Schwäche I → Stärke II), ohne neue Effekte hinzuzufügen. Aus Mehrwegflaschen wird pro Zyklus $(6)1 Schluck$(0) verbraucht."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Instabile Reaktionen",
+      "text": "Ist der Neutralisator $(6)stärker als nötig$(0) oder enthält $(6)unpassende Verunreinigungen$(0), wird die Reaktion $(6)instabil$(0):$(br2)• Überschüssige Stufen und Verunreinigungen erhöhen die Instabilität.$(br)• Bis zu $(6)3 zufällige Verschiebungen$(0) verändern verbleibende Effekte jeweils um ±1 Stufe (Entfernung bei 0).$(br)• Instabile Zyklen erzeugen Rauch, Hexenpartikel und einen tieferen Klang."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gegenpaare",
+      "text": "$(l)Standardpaare:$()$(br)• Schnelligkeit ↔ Langsamkeit$(br)• Stärke ↔ Schwäche$(br)• Sofortheilung ↔ Sofortschaden$(br)• Nachtsicht ↔ Blindheit$(br)• Eile ↔ Abbaulähmung$(br)• Glück ↔ Pech$(br)• Schwebe ↔ Sanfter Fall$(br2)$(l)Weiche Paare:$()$(br)• Auszehrung ↔ Regeneration$(br)• Vergiftung ↔ Regeneration"
+    }
+  ]
+}

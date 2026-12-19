@@ -121,6 +121,20 @@ public final class AspectAlchemyNetworking {
         );
     }
 
+    public static void broadcastCauldronDelta(
+            ServerLevel level,
+            Map<BlockPos, CauldronVisualState> updates,
+            List<BlockPos> removals
+    ) {
+        if (updates.isEmpty() && removals.isEmpty()) return;
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) return;
+        NetworkManager.sendToPlayers(
+                players,
+                new CauldronSyncPayload(level.dimension().identifier(), false, Map.copyOf(updates), List.copyOf(removals))
+        );
+    }
+
     public static void sendFullDiscoverySync(ServerPlayer player) {
         DiscoverySavedData data = DiscoverySavedData.get(player.level().getServer());
         List<DiscoverySavedData.DiscoveryKey> entries = new ArrayList<>(data.getDiscoveries(player.getUUID()));

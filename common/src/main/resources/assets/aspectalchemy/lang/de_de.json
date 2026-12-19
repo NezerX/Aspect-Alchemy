@@ -1,6 +1,6 @@
 {
-  "block.aspectalchemy.aspect_empty_cauldron": "Aspektkessel",
-  "block.aspectalchemy.aspect_cauldron": "Aspektkessel",
+  "block.aspectalchemy.aspect_empty_cauldron": "Wasserkessel",
+  "block.aspectalchemy.aspect_cauldron": "Wasserkessel",
   "item.aspectalchemy.potion.prefix.beneficial": "Trank der",
   "item.aspectalchemy.potion.prefix.harmful": "Fluch der",
   "item.aspectalchemy.arrow.prefix.beneficial": "Pfeil der",
@@ -17,7 +17,10 @@
   "block.aspectalchemy.cauldron.bottle_full": "Die Flasche ist bereits voll",
   "block.aspectalchemy.cauldron.dye_loaded": "Der Kessel enthält bereits Farbstoff",
   "block.aspectalchemy.cauldron.armor_too_weak": "Für Rüstungsinfusion sind nicht-sofortige Effekte der Stufe II+ nötig",
+  "block.aspectalchemy.cauldron.needs_full_for_infusion": "Für Rüstungsinfusion wird ein voller Kessel (3/3) benötigt",
   "tooltip.aspectalchemy.infused_effects": "Infusions-Effekte:",
+  "toast.aspectalchemy.aspect_discovered": "Aspekt entdeckt!",
+  "container.aspectalchemy.neutralizer": "Trank-Neutralisator",
 
   "item.aspectalchemy.glass_bottle_small": "Kleine Glasflasche",
   "item.aspectalchemy.glass_bottle_medium": "Mittlere Glasflasche",

@@ -2,6 +2,8 @@ package nezerx.aspectalchemy.client.patchouli;
 
 import com.google.gson.JsonElement;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -100,9 +102,18 @@ public class AspectCatalogComponent implements ICustomComponent {
             graphics.item(entry.stack(), cellX, cellY);
 
             if (hovered) {
+                ClientDiscoveryCache.markSeen(entry.itemId());
                 context.setHoverTooltipComponents(buildItemTooltip(entry));
+            } else if (ClientDiscoveryCache.isUnseen(entry.itemId())) {
+                drawUnseenBadge(graphics, cellX, cellY);
             }
         }
+    }
+
+    private static void drawUnseenBadge(GuiGraphicsExtractor graphics, int cellX, int cellY) {
+        Font font = Minecraft.getInstance().font;
+        graphics.nextStratum();
+        graphics.text(font, "!", cellX + 12, cellY - 1, 0xFFFFD54A, true);
     }
 
     private static void drawSlotHighlight(GuiGraphicsExtractor graphics, int x, int y) {

@@ -26,6 +26,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -63,6 +64,7 @@ public final class CauldronManager {
     private static final Component MSG_POTION_MISMATCH = Component.translatable("block.aspectalchemy.cauldron.potion_mismatch");
     private static final Component MSG_BOTTLE_FULL = Component.translatable("block.aspectalchemy.cauldron.bottle_full");
     private static final Component MSG_ARMOR_TOO_WEAK = Component.translatable("block.aspectalchemy.cauldron.armor_too_weak");
+    private static final Component MSG_NEEDS_FULL_FOR_INFUSION = Component.translatable("block.aspectalchemy.cauldron.needs_full_for_infusion");
 
     private CauldronManager() {}
 
@@ -130,7 +132,7 @@ public final class CauldronManager {
         if (!state.is(Blocks.WATER_CAULDRON)) return null;
 
         if (level.isClientSide()) {
-            return handleClientUse(stack, level, pos);
+            return handleClientUse(stack, state, level, pos);
         }
         if (!(level instanceof ServerLevel serverLevel)) {
             return null;
@@ -138,7 +140,7 @@ public final class CauldronManager {
         return handleServerUse(stack, state, serverLevel, pos, player, hand);
     }
 
-    private static @Nullable InteractionResult handleClientUse(ItemStack stack, Level level, BlockPos pos) {
+    private static @Nullable InteractionResult handleClientUse(ItemStack stack, BlockState state, Level level, BlockPos pos) {
         CauldronVisualState visual = ClientCauldronCache.get(level.dimension().identifier(), pos);
         Item item = stack.getItem();
 
@@ -187,11 +189,13 @@ public final class CauldronManager {
         }
 
         if (AlchemyConfig.get().enableArmorInfusion
-                && PotionStackAdapter.isLeatherArmor(stack)
+                && PotionStackAdapter.isInfusibleArmor(stack)
                 && visual != null
                 && !visual.hasLoadedDye()
                 && visual.hasBrewedEffects()) {
-            return InteractionResult.SUCCESS;
+            return state.getValue(LayeredCauldronBlock.LEVEL) == 3
+                    ? InteractionResult.SUCCESS
+                    : InteractionResult.CONSUME;
         }
 
         if (visual != null && visual.hasLoadedDye()
@@ -329,7 +333,12 @@ public final class CauldronManager {
             }
             if (cauldron.addIngredient(stack)) {
                 data.markUpdated(level, pos);
-                stack.consume(1, player);
+                if (stack.is(Items.MILK_BUCKET)) {
+                    ItemStack result = ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET));
+                    player.setItemInHand(hand, result);
+                } else {
+                    stack.consume(1, player);
+                }
                 level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5f, 1.0f);
             }
             return InteractionResult.SUCCESS_SERVER;
@@ -385,12 +394,17 @@ public final class CauldronManager {
             return InteractionResult.SUCCESS_SERVER;
         }
 
-        // 6. Leather armor potion infusion (-1 amplifier)
+        // 6. Leather & animal armor potion infusion (-1 amplifier, requires full cauldron and consumes all 3 levels)
         if (AlchemyConfig.get().enableArmorInfusion
-                && PotionStackAdapter.isLeatherArmor(stack)
+                && PotionStackAdapter.isInfusibleArmor(stack)
                 && cauldron != null
                 && !cauldron.hasLoadedDye()
                 && !cauldron.getActiveEffects().isEmpty()) {
+            if (currentLevel < 3) {
+                player.sendOverlayMessage(MSG_NEEDS_FULL_FOR_INFUSION);
+                level.playSound(null, pos, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 0.5f, 1.0f);
+                return InteractionResult.CONSUME;
+            }
             List<MobEffectInstance> infused = AlchemyEngine.computeArmorInfusionEffects(cauldron.getActiveEffects());
             if (infused.isEmpty()) {
                 player.sendOverlayMessage(MSG_ARMOR_TOO_WEAK);
@@ -402,7 +416,7 @@ public final class CauldronManager {
                 unlockBrewDiscoveries(player, cauldron, cauldron.getActiveEffects());
                 stack.consume(1, player);
                 giveItem(player, hand, infusedArmor);
-                lowerCauldronLevel(level, pos, data);
+                emptyCauldron(level, pos, data);
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.8f, 1.0f);
                 return InteractionResult.SUCCESS_SERVER;
             }
@@ -562,11 +576,13 @@ public final class CauldronManager {
             BlockPos pos = entry.getKey();
             CauldronState cauldron = entry.getValue();
 
-            boolean hasHeat = hasHeatSourceBelow(level, pos);
             BlockState blockState = level.getBlockState(pos);
-            int cauldronLevel = blockState.is(Blocks.WATER_CAULDRON)
-                    ? blockState.getValue(LayeredCauldronBlock.LEVEL)
-                    : 0;
+            if (!blockState.is(Blocks.WATER_CAULDRON)) {
+                // Cauldron is currently moving via piston (Blocks.MOVING_PISTON); preserve state until it lands.
+                continue;
+            }
+            boolean hasHeat = hasHeatSourceBelow(level, pos);
+            int cauldronLevel = blockState.getValue(LayeredCauldronBlock.LEVEL);
             CauldronState.HeatUpdate heatUpdate = cauldron.tickHeat(hasHeat, cauldronLevel);
             if (!hasHeat
                     && cauldron.getIngredientCount() == 0
@@ -580,6 +596,7 @@ public final class CauldronManager {
                 data.markUpdated(level, pos);
             } else if (heatUpdate.dirty()) {
                 data.setDirty();
+                data.syncIfVisualChanged(level, pos);
             }
 
             processCauldronItems(level, pos, data, cauldron, hasHeat);
@@ -615,9 +632,21 @@ public final class CauldronManager {
                 if (!hasHeat || !cauldron.canAddIngredient() || cauldron.hasLoadedDye()) continue;
                 if (cauldron.addIngredient(stack)) {
                     data.markUpdated(level, pos);
+                    boolean isMilkBucket = stack.is(Items.MILK_BUCKET);
                     stack.shrink(1);
                     if (stack.isEmpty()) itemEntity.discard();
                     else itemEntity.setItem(stack);
+                    if (isMilkBucket) {
+                        ItemEntity bucket = new ItemEntity(
+                                level,
+                                pos.getX() + 0.5,
+                                pos.getY() + 1.0,
+                                pos.getZ() + 0.5,
+                                new ItemStack(Items.BUCKET)
+                        );
+                        bucket.setDeltaMovement(0, 0.15, 0);
+                        level.addFreshEntity(bucket);
+                    }
                     level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5f, 1.0f);
                 }
                 continue;
@@ -640,11 +669,16 @@ public final class CauldronManager {
                 continue;
             }
 
-            // Leather armor infusion
+            // Leather & animal armor infusion (requires full cauldron and consumes all 3 levels)
             if (AlchemyConfig.get().enableArmorInfusion
                     && !cauldron.hasLoadedDye()
                     && !cauldron.getActiveEffects().isEmpty()
-                    && PotionStackAdapter.isLeatherArmor(stack)) {
+                    && PotionStackAdapter.isInfusibleArmor(stack)) {
+                BlockState currentBlockState = level.getBlockState(pos);
+                if (!currentBlockState.is(Blocks.WATER_CAULDRON)
+                        || currentBlockState.getValue(LayeredCauldronBlock.LEVEL) < 3) {
+                    continue;
+                }
                 List<MobEffectInstance> infused = AlchemyEngine.computeArmorInfusionEffects(cauldron.getActiveEffects());
                 int cauldronColor = cauldron.getWaterColor();
                 if (!infused.isEmpty() && !PotionStackAdapter.hasMatchingInfusion(stack, infused, cauldronColor)) {
@@ -653,9 +687,9 @@ public final class CauldronManager {
                     if (stack.isEmpty()) itemEntity.discard();
                     else itemEntity.setItem(stack);
                     spawnOutputItem(level, itemEntity, result);
-                    boolean stillWater = lowerCauldronLevel(level, pos, data);
+                    emptyCauldron(level, pos, data);
                     level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.8f, 1.0f);
-                    if (!stillWater) break;
+                    break;
                 }
                 continue;
             }
@@ -725,6 +759,11 @@ public final class CauldronManager {
         level.addFreshEntity(output);
     }
 
+    public static void emptyCauldron(ServerLevel level, BlockPos pos, CauldronWorldSavedData data) {
+        level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
+        data.remove(level, pos);
+    }
+
     public static boolean lowerCauldronLevel(ServerLevel level, BlockPos pos, CauldronWorldSavedData data) {
         BlockState currentState = level.getBlockState(pos);
         if (!currentState.is(Blocks.WATER_CAULDRON)) {
@@ -776,14 +815,33 @@ public final class CauldronManager {
             List<AspectAlchemyData.AspectEntry> entries = AspectAlchemyData.getGroupedAspects(item);
             if (entries.isEmpty()) continue;
 
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+            Identifier lastEffectId = BuiltInRegistries.MOB_EFFECT.getKey(
+                    entries.get(entries.size() - 1).effect().value()
+            );
+            boolean lastAlreadyUnlocked = lastEffectId != null
+                    && discoveryData.isDiscovered(serverPlayer.getUUID(), itemId, lastEffectId);
+
             List<Holder<MobEffect>> matchingEffects = new ArrayList<>();
+            boolean matchedAlreadyUnlocked = false;
             for (AspectAlchemyData.AspectEntry entry : entries) {
                 if (manifested.contains(entry.effect().value())) {
                     matchingEffects.add(entry.effect());
+                    Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(entry.effect().value());
+                    if (effectId != null && discoveryData.isDiscovered(serverPlayer.getUUID(), itemId, effectId)) {
+                        matchedAlreadyUnlocked = true;
+                    }
                 }
             }
-            if (!matchingEffects.isEmpty()) {
-                allNewlyUnlocked.addAll(discoveryData.unlockAndCollect(serverPlayer, item, matchingEffects));
+
+            List<DiscoverySavedData.DiscoveryKey> directNew = matchingEffects.isEmpty()
+                    ? List.of()
+                    : discoveryData.unlockAndCollect(serverPlayer, item, matchingEffects);
+            allNewlyUnlocked.addAll(directNew);
+
+            if (directNew.isEmpty() && (lastAlreadyUnlocked || matchedAlreadyUnlocked)) {
+                discoveryData.unlockNextUnknownFromTop(serverPlayer, item)
+                        .ifPresent(allNewlyUnlocked::add);
             }
         }
 

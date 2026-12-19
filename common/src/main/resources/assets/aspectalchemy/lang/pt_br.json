@@ -1,6 +1,6 @@
 {
-  "block.aspectalchemy.aspect_empty_cauldron": "Caldeirão de Aspectos",
-  "block.aspectalchemy.aspect_cauldron": "Caldeirão de Aspectos",
+  "block.aspectalchemy.aspect_empty_cauldron": "Caldeirão com água",
+  "block.aspectalchemy.aspect_cauldron": "Caldeirão com água",
   "item.aspectalchemy.potion.prefix.beneficial": "Poção de",
   "item.aspectalchemy.potion.prefix.harmful": "Maldição de",
   "item.aspectalchemy.arrow.prefix.beneficial": "Flecha de",
@@ -17,7 +17,10 @@
   "block.aspectalchemy.cauldron.bottle_full": "O frasco já está cheio",
   "block.aspectalchemy.cauldron.dye_loaded": "O caldeirão já contém corante",
   "block.aspectalchemy.cauldron.armor_too_weak": "São necessários efeitos não instantâneos de nível II+ para infundir armadura",
+  "block.aspectalchemy.cauldron.needs_full_for_infusion": "É necessário um caldeirão cheio (3/3) para infundir armadura",
   "tooltip.aspectalchemy.infused_effects": "Efeitos infundidos:",
+  "toast.aspectalchemy.aspect_discovered": "Aspecto descoberto!",
+  "container.aspectalchemy.neutralizer": "Neutralizador de poções",
 
   "item.aspectalchemy.glass_bottle_small": "Frasco pequeno",
   "item.aspectalchemy.glass_bottle_medium": "Frasco médio",
