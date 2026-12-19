@@ -1,7 +1,8 @@
 {
-  "name": "O Caldeirão: Introdução",
+  "name": "Fundamentos do Caldeirão",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:cauldron",
+  "sortnum": 0,
   "pages": [
     {
       "type": "aspectalchemy:cauldron_scheme"
@@ -9,15 +10,12 @@
     {
       "type": "patchouli:text",
       "title": "A Grande Obra",
-      "text": "O Caldeirão de Aspectos é o coração da oficina de um alquimista. Para despertar seu poder latente, deve-se manter uma fonte de calor constante sob sua barriga de ferro. Quando o líquido começar a agitar e borbulhar, a transmutação poderá começar.$(br2)I. Introduza cuidadosamente até $(6)3 ingredientes únicos$(0) nas profundezas ferventes.$(br)II. As essências ocultas só se manifestarão se $(6)pelo menos 2 ingredientes$(0) compartilharem uma ressonância comum.$(br)III. Entre nos vapores, engarrafe a mistura ou infunda armadura de couro."
+      "text": "Qualquer $(6)caldeirão com água$(0) comum sobre uma fonte de calor (fogueira, fogo, bloco de magma, lava ou queimador de blaze aceso) pode preparar poções.$(br2)I. Adicione até $(6)3 ingredientes únicos$(0) com o botão direito ou jogando-os dentro.$(br)II. Um aspecto só se manifesta se $(6)pelo menos 2 ingredientes$(0) o compartilharem.$(br)III. A cor muda suavemente ao ferver. É necessário um $(6)caldeirão cheio (3/3 de água)$(0) para concluir; pistões preservam o conteúdo."
     },
     {
       "type": "patchouli:text",
       "title": "Potência e Banho",
-      "text": "A força do efeito escala conforme a ressonância:$(br2)• $(6)Nível I$(0): 2 aspectos iguais.$(br)• $(6)Nível II$(0): 3 aspectos iguais (limite de ingredientes comuns).$(br)• $(6)Nível III$(0): Requer um ingrediente raro duplo (Fragmento de Eco, Rosa do Wither, Flor-tocha ou Planta Jarro).$(br2)• $(6)Jogadores$(0): O banho estende efeitos em $(6)+15s/s$(0) (até 3 min), consumindo água aos poucos.$(br)• $(6)Mobs$(0): Recebem efeitos $(6)sem consumir água$(0).$(br)• $(6)Instantâneos$(0): Pulsos drenam 1 nível de água ao afetar jogadores."
-    },
-    {
-      "type": "aspectalchemy:cauldron_arrows"
+      "text": "A força do efeito escala com a ressonância:$(br2)• $(6)Nível I$(0): 2 aspectos iguais.$(br)• $(6)Nível II$(0): 3 aspectos (limite para ingredientes comuns).$(br)• $(6)Nível III$(0): Requer um ingrediente raro de duplo aspecto (Fragmento de eco, Rosa do Wither, Flor-tocha ou Planta-jarro).$(br2)• $(6)Jogadores$(0): Banhar-se acumula $(6)+15s/s$(0) (até 3 min), gastando água gradualmente.$(br)• $(6)Criaturas$(0): Recebem efeitos $(6)sem gastar água$(0).$(br)• $(6)Instantâneos$(0): Consomem 1 nível de água em jogadores."
     },
     {
       "type": "aspectalchemy:cauldron_colouring"

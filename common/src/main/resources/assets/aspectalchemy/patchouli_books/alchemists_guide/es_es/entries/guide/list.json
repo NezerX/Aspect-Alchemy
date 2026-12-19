@@ -2,7 +2,13 @@
   "name": "Lista de Ingredientes",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:nether_wart",
+  "sortnum": 5,
   "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Descubrir Aspectos",
+      "text": "Cada ingrediente alquímico oculta uno o más aspectos:$(br2)• $(6)Recoger$(0): Desbloquea el primer aspecto del ingrediente.$(br)• $(6)Preparar$(0): Desbloquea los aspectos producidos en la poción final. Si el último (o un aspecto coincidente) ya es conocido, revela el siguiente aspecto desconocido $(6)de arriba hacia abajo$(0).$(br2)Los nuevos hallazgos muestran una notificación y un símbolo $(6)!$(0) dorado en el catálogo hasta pasar el cursor sobre el objeto."
+    },
     { "type": "aspectalchemy:aspect_catalog", "page_index": 0 },
     { "type": "aspectalchemy:aspect_catalog", "page_index": 1 },
     { "type": "aspectalchemy:aspect_catalog", "page_index": 2 },

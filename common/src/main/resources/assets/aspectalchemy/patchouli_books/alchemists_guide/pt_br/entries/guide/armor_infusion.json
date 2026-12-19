@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate[dyed_color=8171462]",
-      "title": "Couro Infundido",
-      "text": "Qualquer peça de armadura de couro (capacete, peitoral, calças ou botas) pode ser infundida em um Caldeirão de Aspectos preparado sem corante.$(br2)Clique com o botão direito no caldeirão com a peça — ou jogue-a dentro — para consumir um nível de água, tingir o couro na cor da mistura e fixar sua essência. Vestir a armadura concede os efeitos continuamente."
+      "title": "Armadura Infundida",
+      "text": "Armadura de couro do jogador e armaduras tingíveis para animais (como $(6)Armadura de couro para cavalo$(0), $(6)Armadura de lobo$(0) e armaduras compatíveis em versões novas como a de náutilo) podem ser infundidas em um caldeirão com água sem corante.$(br2)Clique com o botão direito ou jogue a peça com o caldeirão $(6)totalmente cheio (3/3 de água)$(0). A infusão $(6)consome todos os 3 níveis$(0), tinge a armadura e fixa os efeitos."
     },
     {
       "type": "patchouli:text",
       "title": "Ressonância e Limites",
-      "text": "Fixar magia no couro reduz sua potência. Cada efeito infundido cai em $(6)1 nível (-1 de amplificador)$(0):$(br2)• Apenas efeitos de $(6)Nível II+$(0) são transferidos (Nível II vira Nível I; Nível III vira Nível II).$(br)• Efeitos de $(6)Nível I$(0) e efeitos $(6)instantâneos$(0) (como Cura ou Dano Instantâneo) não podem ser infundidos.$(br2)Se o caldeirão contiver corante em vez de aspectos, a armadura será apenas tingida."
+      "text": "Fixar magia na armadura reduz sua potência. Cada efeito cai em $(6)1 nível (-1 de amplificador)$(0):$(br2)• Apenas efeitos de $(6)Nível II+$(0) são transferidos (II → I, III → II).$(br)• Efeitos de $(6)Nível I$(0) e $(6)instantâneos$(0) (Cura ou Dano Instantâneo) não são infundidos.$(br)• Os efeitos se renovam periodicamente em jogadores e criaturas equipadas.$(br2)Se o caldeirão contiver corante, a armadura será apenas tingida."
     }
   ]
 }

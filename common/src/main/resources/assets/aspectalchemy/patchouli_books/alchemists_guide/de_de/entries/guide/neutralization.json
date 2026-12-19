@@ -1,0 +1,18 @@
+{
+  "name": "Effektneutralisation",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:brewing_stand",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Der Braustand",
+      "text": "Der Vanilla-$(6)Braustand$(0) (betrieben mit Lohenstaub) dient ausschließlich zur Neutralisation unerwünschter Trankeffekte:$(br2)• $(6)Linker Slot$(0): Zieltrank.$(br)• $(6)Rechter Slot$(0): Neutralisator (wird zur leeren Flasche).$(br)• $(6)Mittlerer Slot$(0): Derzeit ungenutzt.$(br2)Effekte werden $(6)stufenweise subtrahiert$(0) (z. B. Stärke III + Schwäche I → Stärke II), ohne neue Effekte hinzuzufügen. Mehrwegflaschen werden als eine Einheit behandelt."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gegenpaare",
+      "text": "$(l)Standardpaare:$()$(br)• Schnelligkeit ↔ Langsamkeit$(br)• Stärke ↔ Schwäche$(br)• Sofortheilung ↔ Sofortschaden$(br)• Nachtsicht ↔ Blindheit$(br)• Eile ↔ Abbaulähmung$(br)• Glück ↔ Pech$(br)• Schwebe ↔ Sanfter Fall$(br2)$(l)Weiche Paare:$()$(br)• Auszehrung ↔ Regeneration$(br)• Vergiftung ↔ Regeneration"
+    }
+  ]
+}

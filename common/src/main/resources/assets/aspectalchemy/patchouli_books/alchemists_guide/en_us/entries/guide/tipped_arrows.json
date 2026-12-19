@@ -1,0 +1,16 @@
+{
+  "name": "Tipped Arrows",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:tipped_arrow",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "aspectalchemy:cauldron_arrows"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Coating Arrows",
+      "text": "A brewed Water Cauldron (or one filled with a pumped potion) can tip regular arrows directly.$(br2)• $(6)Right-click$(0) the cauldron holding arrows—or $(6)drop$(0) them straight into the brew.$(br)• Each water level tips up to $(6)32 arrows$(0) by default (configurable via $(o)arrowsPerLevel$(0)).$(br)• Tipped arrows carry the brew's active effects and custom name."
+    }
+  ]
+}

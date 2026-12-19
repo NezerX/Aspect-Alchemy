@@ -2,6 +2,7 @@
   "name": "Создание оборудования",
   "category": "aspectalchemy:guide",
   "icon": "aspectalchemy:glass_bottle_medium",
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
@@ -10,7 +11,7 @@
     {
       "type": "patchouli:crafting",
       "recipe": "minecraft:cauldron",
-      "title": "Алхимический Котёл",
+      "title": "Котёл с водой",
       "text": "Основа вашей лаборатории. Наполните обычный котёл водой и поставьте его над источником тепла — костром, огнём, блоком магмы или лавой — чтобы начать трансмутацию аспектов."
     },
     {

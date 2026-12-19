@@ -1,7 +1,10 @@
 package nezerx.aspectalchemy.client.patchouli;
 
 import com.google.gson.JsonElement;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -100,9 +103,21 @@ public class AspectCatalogComponent implements ICustomComponent {
             graphics.renderItem(entry.stack(), cellX, cellY);
 
             if (hovered) {
+                ClientDiscoveryCache.markSeen(entry.itemId());
                 context.setHoverTooltipComponents(buildItemTooltip(entry));
+            } else if (ClientDiscoveryCache.isUnseen(entry.itemId())) {
+                drawUnseenBadge(graphics, cellX, cellY);
             }
         }
+    }
+
+    private static void drawUnseenBadge(GuiGraphics graphics, int cellX, int cellY) {
+        Font font = Minecraft.getInstance().font;
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(0.0f, 0.0f, 200.0f);
+        graphics.drawString(font, "!", cellX + 12, cellY - 1, 0xFFFFD54A, true);
+        pose.popPose();
     }
 
     private static void drawSlotHighlight(GuiGraphics graphics, int x, int y) {

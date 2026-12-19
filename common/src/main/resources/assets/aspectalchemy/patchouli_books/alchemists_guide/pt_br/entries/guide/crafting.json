@@ -2,6 +2,7 @@
   "name": "Equipamento Alquímico",
   "category": "aspectalchemy:guide",
   "icon": "aspectalchemy:glass_bottle_medium",
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",

@@ -2,7 +2,13 @@
   "name": "Ingredient List",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:nether_wart",
+  "sortnum": 5,
   "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Discovering Aspects",
+      "text": "Every alchemical ingredient hides one or more aspects:$(br2)• $(6)Pickup$(0): Unlocks an ingredient's first aspect.$(br)• $(6)Brewing$(0): Unlocks aspects produced in the final brew. If the last (or a matched) aspect is already known, brewing reveals the next unknown aspect $(6)from top to bottom$(0).$(br2)New discoveries trigger a toast notification and a gold $(6)!$(0) badge in the catalog until you hover over the item."
+    },
     { "type": "aspectalchemy:aspect_catalog", "page_index": 0 },
     { "type": "aspectalchemy:aspect_catalog", "page_index": 1 },
     { "type": "aspectalchemy:aspect_catalog", "page_index": 2 },

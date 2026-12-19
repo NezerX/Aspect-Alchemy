@@ -31,6 +31,10 @@ public class MultiUsePotionItem extends PotionItem {
         return maxSips;
     }
 
+    public Item getEmptyBottle() {
+        return emptyBottle.get();
+    }
+
     public int getSipsLeft(ItemStack stack) {
         return PotionStackAdapter.getSipsLeft(stack, maxSips);
     }

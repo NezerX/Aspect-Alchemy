@@ -1,0 +1,18 @@
+{
+  "name": "Effect Neutralization",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:brewing_stand",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "The Brewing Stand",
+      "text": "The vanilla $(6)Brewing Stand$(0) (fueled by Blaze Powder) is dedicated exclusively to neutralizing unwanted potion effects:$(br2)• $(6)Left slot$(0): Recipient potion.$(br)• $(6)Right slot$(0): Neutralizer potion (consumed into an empty bottle).$(br)• $(6)Center slot$(0): Currently unused.$(br2)Neutralization subtracts effects $(6)level by level$(0) (e.g., Strength III + Weakness I → Strength II), never adds new effects, and processes multi-use bottles as a single unit."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Opposing Pairs",
+      "text": "$(l)Standard pairs:$()$(br)• Speed ↔ Slowness$(br)• Strength ↔ Weakness$(br)• Instant Health ↔ Instant Damage$(br)• Night Vision ↔ Blindness$(br)• Haste ↔ Mining Fatigue$(br)• Luck ↔ Unluck$(br)• Levitation ↔ Slow Falling$(br2)$(l)Soft pairs:$()$(br)• Wither ↔ Regeneration$(br)• Poison ↔ Regeneration"
+    }
+  ]
+}

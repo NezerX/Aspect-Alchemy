@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate[dyed_color=8171462]",
-      "title": "Cuero Imbuido",
-      "text": "Cualquier pieza de armadura de cuero (casco, pechera, grebas o botas) puede infundirse en un Caldero de Aspectos con una poción sin tinte.$(br2)Haz clic derecho sobre el caldero con la pieza —o arrójala dentro— para consumir un nivel de agua, teñir el cuero del color del brebaje y fijar sus efectos. Llevarla equipada otorga los efectos de forma continua."
+      "title": "Armadura Infundida",
+      "text": "La armadura de cuero del jugador y las armaduras teñibles para animales (como $(6)Armadura de cuero para caballo$(0), $(6)Armadura para lobo$(0) y armaduras compatibles en versiones recientes como la de nautilo) se infunden en un caldero con agua sin tinte.$(br2)Haz clic derecho o arrójala cuando el caldero esté $(6)totalmente lleno (3/3 de agua)$(0). La infusión $(6)consume los 3 niveles$(0), tiñe la armadura y fija los efectos."
     },
     {
       "type": "patchouli:text",
       "title": "Resonancia y Límites",
-      "text": "Fijar la magia en cuero reduce su potencia. Cada efecto infundido pierde $(6)1 nivel (-1 de amplificador)$(0):$(br2)• Solo se transfieren efectos de $(6)Nivel II+$(0) (Nivel II pasa a Nivel I; Nivel III pasa a Nivel II).$(br)• Los efectos de $(6)Nivel I$(0) y los efectos $(6)instantáneos$(0) (como Curación o Daño Instantáneo) no se pueden infundir.$(br2)Si el caldero contiene tinte en lugar de aspectos, la armadura simplemente se teñirá."
+      "text": "Fijar la magia en la armadura reduce su potencia. Cada efecto pierde $(6)1 nivel (-1 de amplificador)$(0):$(br2)• Solo se transfieren efectos de $(6)Nivel II+$(0) (II → I, III → II).$(br)• Los efectos de $(6)Nivel I$(0) y los $(6)instantáneos$(0) (Curación o Daño Instantáneo) no se infunden.$(br)• Los efectos se renuevan periódicamente en jugadores y criaturas equipadas.$(br2)Si el caldero contiene tinte, la armadura simplemente se teñirá."
     }
   ]
 }

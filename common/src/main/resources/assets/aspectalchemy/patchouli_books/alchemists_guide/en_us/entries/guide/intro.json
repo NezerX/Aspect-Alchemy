@@ -1,7 +1,8 @@
 {
-  "name": "The Cauldron: Introduction",
+  "name": "Cauldron Basics",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:cauldron",
+  "sortnum": 0,
   "pages": [
     {
       "type": "aspectalchemy:cauldron_scheme"
@@ -9,15 +10,12 @@
     {
       "type": "patchouli:text",
       "title": "The Great Work",
-      "text": "The Aspect Cauldron stands as the heart of an alchemist's workshop. To awaken its latent power, one must maintain a constant heat source beneath its iron belly. Once the liquid begins to churn and bubble, the transmutation may commence.$(br2)I. Carefully introduce up to $(6)3 unique ingredients$(0) into the roiling depths.$(br)II. The hidden essences will only manifest if $(6)at least 2 ingredients$(0) share a common resonance.$(br)III. Step into the steaming vapors to absorb their gifts, bottle the brew, or infuse leather armor."
+      "text": "Any vanilla $(6)Water Cauldron$(0) placed over a heat source (campfire, fire, magma block, lava, or lit blaze burner) can brew potions.$(br2)I. Add up to $(6)3 unique ingredients$(0) by right-clicking or dropping them in.$(br)II. An aspect manifests only if $(6)at least 2 ingredients$(0) share it.$(br)III. Water color transitions smoothly as it boils. A $(6)full cauldron (3/3 water)$(0) is required to finish brewing; pistons preserve its contents."
     },
     {
       "type": "patchouli:text",
       "title": "Potency & Bathing",
-      "text": "Effect strength scales with aspect resonance:$(br2)• $(6)Level I$(0): 2 matching aspects.$(br)• $(6)Level II$(0): 3 matching aspects (cap for regular ingredients).$(br)• $(6)Level III$(0): Requires a rare double-aspect ingredient (Echo Shard, Wither Rose, Torchflower, or Pitcher Plant).$(br2)• $(6)Players$(0): Bathing extends effects by $(6)+15s/s$(0) (up to 3 min), slowly draining water.$(br)• $(6)Mobs$(0): Receive refreshing effects $(6)without draining water$(0).$(br)• $(6)Instant$(0): Pulses drain 1 water level when affecting players."
-    },
-    {
-      "type": "aspectalchemy:cauldron_arrows"
+      "text": "Effect strength scales with aspect resonance:$(br2)• $(6)Level I$(0): 2 matching aspects.$(br)• $(6)Level II$(0): 3 matching aspects (cap for regular ingredients).$(br)• $(6)Level III$(0): Requires a rare double-aspect ingredient (Echo Shard, Wither Rose, Torchflower, or Pitcher Plant).$(br2)• $(6)Players$(0): Bathing stacks duration by $(6)+15s/s$(0) (up to 3 min), gradually draining water.$(br)• $(6)Mobs$(0): Receive effects $(6)without draining water$(0).$(br)• $(6)Instant$(0): Pulses drain 1 water level on players."
     },
     {
       "type": "aspectalchemy:cauldron_colouring"

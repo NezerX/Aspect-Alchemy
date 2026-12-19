@@ -1,0 +1,18 @@
+{
+  "name": "Neutralização de Efeitos",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:brewing_stand",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Suporte de Poções",
+      "text": "O $(6)Suporte de poções$(0) comum (alimentado por Pó de blaze) agora é dedicado exclusivamente à neutralização de efeitos indesejados:$(br2)• $(6)Slot esquerdo$(0): Poção receptora.$(br)• $(6)Slot direito$(0): Neutralizador (vira frasco vazio).$(br)• $(6)Slot central$(0): Ainda não utilizado.$(br2)Os efeitos são subtraídos $(6)nível a nível$(0) (ex.: Força III + Fraqueza I → Força II), sem adicionar novos efeitos. Frascos multiuso são tratados por inteiro."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Pares Opostos",
+      "text": "$(l)Pares padrão:$()$(br)• Velocidade ↔ Lentidão$(br)• Força ↔ Fraqueza$(br)• Cura instantânea ↔ Dano instantâneo$(br)• Visão noturna ↔ Cegueira$(br)• Pressa ↔ Fadiga ao minerar$(br)• Sorte ↔ Azar$(br)• Levitação ↔ Queda lenta$(br2)$(l)Pares suaves:$()$(br)• Decomposição ↔ Regeneração$(br)• Veneno ↔ Regeneração"
+    }
+  ]
+}

@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate[dyed_color=8171462]",
-      "title": "Potion-Infused Leather",
-      "text": "Any piece of leather armor (helmet, chestplate, leggings, or boots) can be steeped in a brewed Aspect Cauldron that contains no dye.$(br2)Right-click the cauldron with the armor piece—or toss it directly into the brew—to consume one water level, tint the leather to match the brew, and bind its essence into the hide. Wearing infused armor continuously grants its active effects."
+      "title": "Potion-Infused Armor",
+      "text": "Player leather armor and dyeable animal armor (such as $(6)Leather Horse Armor$(0), $(6)Wolf Armor$(0), and compatible armor in newer versions like Nautilus Armor) can be steeped in a brewed Water Cauldron with no dye.$(br2)Right-click with the armor—or toss it in—while the cauldron is $(6)completely full (3/3 water)$(0). Infusion $(6)consumes all 3 levels$(0), tints the armor, and binds the brew's effects."
     },
     {
       "type": "patchouli:text",
       "title": "Resonance & Limits",
-      "text": "Binding magic into leather weakens its potency. Every infused effect is reduced by $(6)1 level (-1 amplifier)$(0):$(br2)• Only $(6)Level II+$(0) brews transfer onto armor (e.g., Level II becomes Level I, and Level III becomes Level II).$(br)• $(6)Level I$(0) effects and $(6)instantaneous$(0) effects (such as Instant Health or Instant Damage) cannot be infused.$(br2)If the cauldron holds dye instead of aspects, leather armor is simply dyed to match the water."
+      "text": "Binding magic into armor weakens its potency. Every infused effect loses $(6)1 level (-1 amplifier)$(0):$(br2)• Only $(6)Level II+$(0) brews transfer (Level II → I, Level III → II).$(br)• $(6)Level I$(0) and $(6)instantaneous$(0) effects (Instant Health or Damage) cannot be infused.$(br)• Effects refresh periodically on both players and armored mobs.$(br2)If the cauldron holds dye, armor is simply dyed to match the water."
     }
   ]
 }

@@ -24,7 +24,8 @@ public abstract class BlockBehaviourMixin {
             boolean movedByPiston,
             CallbackInfo ci
     ) {
-        if (!state.is(newState.getBlock())
+        if (!movedByPiston
+                && !state.is(newState.getBlock())
                 && state.is(Blocks.WATER_CAULDRON)
                 && level instanceof ServerLevel serverLevel) {
             CauldronWorldSavedData.get(serverLevel).remove(serverLevel, pos);
