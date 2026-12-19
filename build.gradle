@@ -87,8 +87,7 @@ publishMods {
     type = STABLE
 
     def modrinthBase = modrinthOptions {
-        // Confirm Modrinth slug/project ID matches your published project.
-        projectId = 'aspect-alchemy'
+        projectId = 'VIEeuGIh'
         accessToken = providers.environmentVariable('MODRINTH_TOKEN')
         minecraftVersions.add(mcVersion)
         optional('patchouli')
