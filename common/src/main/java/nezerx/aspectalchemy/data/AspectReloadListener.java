@@ -155,7 +155,7 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
             }
             Item item = BuiltInRegistries.ITEM.get(itemId);
             if (item == Items.AIR) {
-                AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Unknown item '{}' in {}", itemId, fileId);
+                AspectAlchemyMod.LOGGER.debug("[AspectAlchemy] Skipping unknown item '{}' in {}", itemId, fileId);
                 return;
             }
             outRules.add(new PendingRule(fileId, item, null, effects, replace));
@@ -193,7 +193,7 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
             }
             Optional<Holder.Reference<MobEffect>> holder = BuiltInRegistries.MOB_EFFECT.getHolder(effectId);
             if (holder.isEmpty()) {
-                AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Unknown effect '{}' in {}", effectId, fileId);
+                AspectAlchemyMod.LOGGER.debug("[AspectAlchemy] Skipping unknown effect '{}' in {}", effectId, fileId);
                 continue;
             }
             effects.add(holder.get());
@@ -214,8 +214,8 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener {
                 applyRuleToItem(resolved, rule.item(), rule.effects(), rule.replace());
             } else if (resolveTags && rule.tag() != null) {
                 Optional<HolderSet.Named<Item>> tagSet = BuiltInRegistries.ITEM.getTag(rule.tag());
-                if (tagSet.isEmpty()) {
-                    AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Unknown or empty item tag '{}' in {}", rule.tag().location(), rule.sourceFile());
+                if (tagSet.isEmpty() || tagSet.get().size() == 0) {
+                    AspectAlchemyMod.LOGGER.debug("[AspectAlchemy] Skipping unknown or empty item tag '{}' in {}", rule.tag().location(), rule.sourceFile());
                     continue;
                 }
                 for (Holder<Item> itemHolder : tagSet.get()) {
