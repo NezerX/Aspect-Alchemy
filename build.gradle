@@ -124,6 +124,8 @@ publishMods {
         file = fabricJar
         displayName = "Aspect Alchemy ${releaseVersion} (Fabric ${mcVersion})"
         modLoaders.add('fabric')
+        client = true
+        server = true
     }
 
     curseforge('curseforgeNeoforge') {
@@ -131,6 +133,8 @@ publishMods {
         file = neoforgeJar
         displayName = "Aspect Alchemy ${releaseVersion} (NeoForge ${mcVersion})"
         modLoaders.add('neoforge')
+        client = true
+        server = true
     }
 
     github {
