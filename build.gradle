@@ -2,6 +2,7 @@ plugins {
     id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.5-SNAPSHOT'
     id 'com.gradleup.shadow' version '9.6.1' apply false
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 architectury {
@@ -69,5 +70,76 @@ subprojects {
 
         repositories {
         }
+    }
+}
+
+evaluationDependsOn(':fabric')
+evaluationDependsOn(':neoforge')
+
+publishMods {
+    def releaseChangelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText
+    def releaseVersion = rootProject.mod_version
+    def mcVersion = rootProject.minecraft_version
+    def fabricJar = project(':fabric').tasks.named('shadowJar').flatMap { it.archiveFile }
+    def neoforgeJar = project(':neoforge').tasks.named('shadowJar').flatMap { it.archiveFile }
+
+    changelog = releaseChangelog
+    type = STABLE
+
+    def modrinthBase = modrinthOptions {
+        // Confirm Modrinth slug/project ID matches your published project.
+        projectId = 'aspect-alchemy'
+        accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+        minecraftVersions.add(mcVersion)
+        optional('patchouli')
+        optional('jade')
+    }
+
+    modrinth('modrinthFabric') {
+        from modrinthBase
+        file = fabricJar
+        displayName = "Aspect Alchemy ${releaseVersion} (Fabric ${mcVersion})"
+        version = "${releaseVersion}+fabric-${mcVersion}"
+        modLoaders.add('fabric')
+    }
+
+    modrinth('modrinthNeoforge') {
+        from modrinthBase
+        file = neoforgeJar
+        displayName = "Aspect Alchemy ${releaseVersion} (NeoForge ${mcVersion})"
+        version = "${releaseVersion}+neoforge-${mcVersion}"
+        modLoaders.add('neoforge')
+    }
+
+    def curseforgeBase = curseforgeOptions {
+        projectId = '1523956'
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        minecraftVersions.add(mcVersion)
+        optional('patchouli')
+        optional('jade')
+    }
+
+    curseforge('curseforgeFabric') {
+        from curseforgeBase
+        file = fabricJar
+        displayName = "Aspect Alchemy ${releaseVersion} (Fabric ${mcVersion})"
+        modLoaders.add('fabric')
+    }
+
+    curseforge('curseforgeNeoforge') {
+        from curseforgeBase
+        file = neoforgeJar
+        displayName = "Aspect Alchemy ${releaseVersion} (NeoForge ${mcVersion})"
+        modLoaders.add('neoforge')
+    }
+
+    github {
+        accessToken = providers.environmentVariable('GITHUB_TOKEN')
+        repository = 'NezerX/Aspect-Alchemy'
+        commitish = mcVersion
+        tagName = "v${releaseVersion}-${mcVersion}"
+        displayName = "Aspect Alchemy ${releaseVersion} (${mcVersion})"
+        file = fabricJar
+        additionalFiles.from(neoforgeJar)
     }
 }
