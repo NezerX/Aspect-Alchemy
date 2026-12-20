@@ -1,7 +1,8 @@
 {
-  "name": "The Cauldron: Introduction",
+  "name": "Cauldron Basics",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:cauldron",
+  "sortnum": 0,
   "pages": [
     {
       "type": "aspectalchemy:cauldron_scheme"
@@ -9,18 +10,40 @@
     {
       "type": "patchouli:text",
       "title": "The Great Work",
-      "text": "The Aspect Cauldron stands as the heart of an alchemist's workshop. To awaken its latent power, one must maintain a constant heat source beneath its iron belly. Once the liquid begins to churn and bubble, the transmutation may commence.$(br2)I. Carefully introduce up to $(6)3 unique ingredients$(0) into the roiling depths.$(br)II. The hidden essences will only manifest if $(6)at least 2 ingredients$(0) share a common resonance.$(br)III. Step into the steaming vapors to absorb their gifts, bottle the brew, or infuse leather armor."
+      "text": "Any iron cauldron filled with water over a campfire, fire, magma block, or lava becomes a crucible for the Great Work.$(br2)Drop or place up to $(6)three distinct ingredients$(0) inside. Empty vessels—buckets, glass bottles, and bowls—are returned clean to your hand or the floor."
     },
     {
       "type": "patchouli:text",
-      "title": "Potency & Bathing",
-      "text": "Effect strength scales with aspect resonance:$(br2)• $(6)Level I$(0): 2 matching aspects.$(br)• $(6)Level II$(0): 3 matching aspects (cap for regular ingredients).$(br)• $(6)Level III$(0): Requires a rare double-aspect ingredient (Echo Shard, Wither Rose, Torchflower, or Pitcher Plant).$(br2)• $(6)Players$(0): Bathing extends effects by $(6)+15s/s$(0) (up to 3 min), slowly draining water.$(br)• $(6)Mobs$(0): Receive refreshing effects $(6)without draining water$(0).$(br)• $(6)Instant$(0): Pulses drain 1 water level when affecting players."
+      "title": "Simmering",
+      "text": "An aspect awakens only when $(6)two or more$(0) ingredients share it. As the brew simmers, its hue drifts smoothly toward the finished draught.$(br2)Only a $(6)brimful cauldron$(0) brings a brew to completion. Pouring cold water into a simmering vessel sets back its boil, though the ingredients remain steeped."
     },
     {
-      "type": "aspectalchemy:cauldron_arrows"
+      "type": "patchouli:text",
+      "title": "Potency",
+      "text": "Resonance governs strength:$(br2)$(li)$(6)Tier I$(0): two shared aspects.$(li)$(6)Tier II$(0): three shared aspects, the ceiling of common reagents.$(li)$(6)Tier III$(0): demands a rare double-aspect reagent such as Echo Shard, Wither Rose, Torchflower, or Pitcher Plant."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Bathing",
+      "text": "Stepping into a finished brew lingers within the blood.$(br2)$(li)A $(6)traveler$(0) gains longer relief the longer they soak, while the water slowly ebbs.$(li)$(6)Beasts and kin$(0) drink in the blessing without draining the basin.$(li)Sudden cures and harms spend a single measure per pulse."
     },
     {
       "type": "aspectalchemy:cauldron_colouring"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Cold Dyeing",
+      "text": "Dyes need no flame beneath the iron. Stir a pigment in—or drop it from above—and the water settles into its new tint in about a second.$(br2)Pigmented basins remain faithful to cloth, leather, and clay alike, never mingling with active brews."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Spilled Brews",
+      "text": "Should a filled cauldron shatter, its brew spills straight down before fanning out across solid stone.$(br2)The rush extinguishes flames, campfires, and candles in place, and sweeps away torches, redstone dust, and crops while sparing doors, signs, chests, and neighboring cauldrons."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Spilled Dye",
+      "text": "A shattered basin of pure dye leaves no lingering magic, yet its splash stains nearby wool, carpet, terracotta, concrete, glass, panes, and candles.$(br2)Shulker boxes, banners, beds, candle cakes, and glazed terracotta resist the wash. For tireless redstone helpers, see $(l:guide/automation)Mechanisms$(/l)."
     }
   ]
 }

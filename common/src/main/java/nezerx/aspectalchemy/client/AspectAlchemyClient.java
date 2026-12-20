@@ -1,6 +1,7 @@
 package nezerx.aspectalchemy.client;
 
 import dev.architectury.event.events.client.ClientPlayerEvent;
+import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.event.events.client.ClientTooltipEvent;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import net.minecraft.ChatFormatting;
@@ -11,13 +12,16 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import nezerx.aspectalchemy.alchemy.AlchemyConstants;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
+import nezerx.aspectalchemy.block.entity.SpilledPotionBlockEntity;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
@@ -41,15 +45,37 @@ public final class AspectAlchemyClient {
                 var mc = Minecraft.getInstance();
                 int baseColor = defaultWaterTint.colorInWorld(state, world, pos);
                 if (mc.level != null && pos != null) {
-                    CauldronVisualState visual = ClientCauldronCache.get(mc.level.dimension().identifier(), pos);
+                    Identifier dim = mc.level.dimension().identifier();
+                    CauldronVisualState visual = ClientCauldronCache.get(dim, pos);
                     if (visual != null && visual.hasCustomColor()) {
                         int fallback = (baseColor & 0x00FFFFFF) != 0 ? (baseColor & 0x00FFFFFF) : AlchemyConstants.DEFAULT_WATER_COLOR;
+                        if (visual.hasLoadedDye()) {
+                            return 0xFF000000 | (ClientCauldronCache.resolveDyeColor(dim, pos, visual.waterColor(), fallback, mc.level.getGameTime()) & 0x00FFFFFF);
+                        }
                         return 0xFF000000 | (visual.resolveWaterColor(fallback) & 0x00FFFFFF);
                     }
                 }
                 return baseColor;
             }
         }, Blocks.WATER_CAULDRON);
+
+        ColorHandlerRegistry.registerBlockColors(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return 0xFF000000 | (AlchemyConstants.DEFAULT_WATER_COLOR & 0x00FFFFFF);
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter world, BlockPos pos) {
+                if (world != null && pos != null) {
+                    var be = world.getBlockEntity(pos);
+                    if (be instanceof SpilledPotionBlockEntity spill) {
+                        return 0xFF000000 | (spill.getColor() & 0x00FFFFFF);
+                    }
+                }
+                return 0xFF000000 | (AlchemyConstants.DEFAULT_WATER_COLOR & 0x00FFFFFF);
+            }
+        }, ModBlocks.SPILLED_POTION);
 
         ColorHandlerRegistry.registerBlockColors(new BlockTintSource() {
             @Override
@@ -69,6 +95,14 @@ public final class AspectAlchemyClient {
             }
         }, ModBlocks.ASPECT_CAULDRON);
 
+        ClientCauldronCache.setGameTimeSupplier(dimension -> {
+            var mc = Minecraft.getInstance();
+            if (mc.level != null && mc.level.dimension().identifier().equals(dimension)) {
+                return mc.level.getGameTime();
+            }
+            return -1L;
+        });
+
         ClientCauldronCache.setDirtyListener((dimension, positions) -> {
             var mc = Minecraft.getInstance();
             if (mc.level != null && mc.level.dimension().identifier().equals(dimension)) {
@@ -79,6 +113,9 @@ public final class AspectAlchemyClient {
             }
         });
 
+        ClientTickEvent.CLIENT_LEVEL_POST.register(level ->
+                ClientCauldronCache.tickDyeTransitions(level.dimension().identifier(), level.getGameTime()));
+
         ClientDiscoveryCache.setNewDiscoveryListener(AspectDiscoveryToast::showAll);
 
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
@@ -87,6 +124,11 @@ public final class AspectAlchemyClient {
         });
 
         ClientTooltipEvent.ITEM.register((stack, lines, tooltipContext, tooltipFlag) -> {
+            if (stack.is(Items.BREWING_STAND)) {
+                lines.add(Component.translatable("tooltip.aspectalchemy.brewing_stand_alias")
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
+
             if (PotionStackAdapter.isInfusibleArmor(stack)) {
                 List<MobEffectInstance> infused = PotionStackAdapter.getInfusedEffects(stack);
                 if (!infused.isEmpty()) {

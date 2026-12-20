@@ -1,0 +1,45 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "aspectalchemy:sips_left",
+    "cases": [
+      {
+        "when": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aspectalchemy:item/potion_medium_one_sip",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -329488
+            }
+          ]
+        }
+      },
+      {
+        "when": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aspectalchemy:item/potion_medium_two_sips",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -329488
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "aspectalchemy:item/potion_medium",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -329488
+        }
+      ]
+    }
+  }
+}

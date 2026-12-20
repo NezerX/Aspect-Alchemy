@@ -3,11 +3,16 @@ package nezerx.aspectalchemy.compat.jade;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import nezerx.aspectalchemy.alchemy.AlchemyConstants;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
@@ -36,16 +41,50 @@ public enum AspectCauldronDataProvider implements IServerDataProvider<BlockAcces
             return;
         }
 
+        int fillLevel = accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL);
+        boolean hasBar = !cauldron.getActiveEffects().isEmpty()
+                || cauldron.hasPumpedPotion()
+                || cauldron.hasLoadedDye()
+                || cauldron.getIngredientCount() > 0;
+        if (hasBar) {
+            int barColor = cauldron.getWaterColor() & 0x00FFFFFF;
+            data.putInt("FluidBarColor", barColor);
+            data.putInt("FluidBarLevel", fillLevel);
+            Component fluidName;
+            if (!cauldron.getActiveEffects().isEmpty()) {
+                fluidName = cauldron.getBrewResult().buildBrewName(false);
+            } else if (cauldron.hasLoadedDye()) {
+                DyeColor dyeColor = cauldron.getLoadedDyeColor();
+                fluidName = dyeColor == null
+                        ? Component.translatable("jade.aspectalchemy.dyed_water_plain")
+                        : Component.translatable(
+                                "jade.aspectalchemy.dyed_water",
+                                Component.translatable("color.minecraft." + dyeColor.getName())
+                        );
+            } else {
+                fluidName = Component.translatable("block.minecraft.water");
+            }
+            data.store(
+                    "FluidBarName",
+                    ComponentSerialization.CODEC,
+                    serverLevel.registryAccess().createSerializationContext(NbtOps.INSTANCE),
+                    fluidName
+            );
+        }
+
         if (cauldron.isBoiling() || heatedBelow) {
             data.putBoolean("CauldronBoiling", true);
         }
-        if (heatedBelow
+        boolean activelyBrewing = heatedBelow
                 && cauldron.getIngredientCount() > 0
                 && !cauldron.isBrewCompleted()
                 && !cauldron.hasPumpedPotion()
-                && !cauldron.hasLoadedDye()
-                && accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL) < 3) {
+                && !cauldron.hasLoadedDye();
+        if (activelyBrewing && fillLevel < 3) {
             data.putBoolean("NeedsFullCauldron", true);
+        } else if (activelyBrewing) {
+            int remainingTicks = Math.max(0, AlchemyConstants.boilTicks() - cauldron.getHeatTicks());
+            data.putInt("RemainingBoilSeconds", Math.max(1, (int) Math.ceil(remainingTicks / 20.0)));
         }
 
         ListTag list = new ListTag();

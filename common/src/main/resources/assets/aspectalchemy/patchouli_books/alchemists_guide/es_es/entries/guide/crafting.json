@@ -1,33 +1,36 @@
 {
-  "name": "Equipo Alquímico",
+  "name": "Vasijas",
   "category": "aspectalchemy:guide",
   "icon": "aspectalchemy:glass_bottle_medium",
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Antes de que uno pueda dar comienzo a la Gran Obra, deben prepararse los recipientes adecuados. Un caldero de hierro común sirve para elaborar pociones, mientras que el cristal necesario para almacenar esencias debe ser reforzado con metales preciosos."
+      "text": "Antes de empezar la Gran Obra, conviene preparar buenas vasijas. Un caldero de hierro sirve de hogar, y el vidrio para esencias vivas exige metales nobles.$(br2)También guardan líquidos comunes — ver $(l:guide/fluid_bottles)Frascos$(/l) para miel y leche."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "minecraft:cauldron",
-      "title": "El Caldero de Alquimia",
-      "text": "El fundamento de tu laboratorio. Llena un caldero común con agua y colócalo sobre una fuente de calor como una hoguera, fuego, bloque de magma o lava para iniciar la transmutación de aspectos."
+      "title": "Caldero",
+      "text": "El corazón del taller. Llénalo de agua sobre hoguera, fuego, magma o lava para despertar la transmutación."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_small",
-      "text": "El vidrio ordinario es demasiado frágil para las esencias puras. Al reforzar una botella con cobre, creas un recipiente capaz de contener brebajes alquímicos básicos."
+      "title": "Frasco Pequeño",
+      "text": "El vidrio común se quiebra ante la esencia pura. Reforzado con cobre retiene brebajes humildes."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_medium",
-      "text": "Dorar el vidrio con oro proporciona una resonancia superior, permitiendo que la botella contenga mezclas más complejas sin fragmentarse por la energía interna."
+      "title": "Frasco Mediano",
+      "text": "El vidrio dorado resuena con mayor calma, guardando mezclas más complejas sin estallar."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_large",
-      "title": "Frasco Alquímico Grande",
-      "text": "El pináculo del almacenamiento. Fragmentos de amatista y diamante estabilizan los mayores volúmenes de magia líquida, creando un campo de contención casi perfecto para los elixires más volátiles."
+      "title": "Frasco Grande",
+      "text": "La cúspide del soplado. Amatista y diamante contienen grandes caudales de magia — e incluso lava viva."
     }
   ]
 }

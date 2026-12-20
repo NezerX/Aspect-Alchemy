@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:milk_bucket",
+    "aspectalchemy:glass_bottle_medium"
+  ],
+  "result": {
+    "id": "aspectalchemy:milk_bottle_medium",
+    "count": 1,
+    "components": {
+      "aspectalchemy:sips_left": 3
+    }
+  }
+}

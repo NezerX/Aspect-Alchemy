@@ -1,73 +1,81 @@
-You can find the Latest version here: https://github.com/NezerX/Aspect-Alchemy/releases
+# Aspect Alchemy
 
-Aspect Alchemy
+> A deep, logic-based potion-making mod for Minecraft (Fabric & NeoForge)
 
-Aspect Alchemy is a Minecraft mod for the Fabric loader that introduces a deep, logic-based potion-making system centered around the Aspect Cauldron. Features Aspect Brewing System
+**Latest release:** [GitHub Releases](https://github.com/NezerX/Aspect-Alchemy/releases)
 
-Every ingredient possesses hidden status effects known as "aspects." Players must combine ingredients to manifest these effects in a final brew.
+---
 
-Logic: An effect is only added to the potion if it is present in at least 2 different ingredients.
+## Overview
 
-Amplification: * Effect appears in 2 ingredients: Level I
+Aspect Alchemy turns the vanilla **Water Cauldron** into a logic-based alchemy vessel. Place any Water Cauldron over a heat source (campfire, soul campfire, fire, soul fire, magma block, lava, or active Create blaze burner), toss or right-click up to 3 unique ingredients in, and brew custom potions, tipped arrows, and infused armor.
 
-    Effect appears in 3 ingredients: Level II
+---
 
-Capacity: The Aspect Cauldron accepts up to 3 unique ingredients per cycle.
+## Features
 
-Mechanics
+### Aspect Brewing System
+- **Logic:** An effect manifests only if it appears in **at least 2 unique ingredients** (up to 3 per brew cycle).
+- **Amplification:** 2 matching aspects → Level I; 3 → Level II; Level III requires a rare double-aspect reagent.
+- **Full-Cauldron Completion:** Brews complete at `LEVEL == 3`; cold water cools unfinished brews by `60` ticks/level.
+- **Container Returns:** Empty buckets, glass bottles, bowls, and crafting remainders return cleanly across RMB, Q-throw, and dispensers.
+- **Smooth Transitions, Spills & Pistons:** Smooth color fading during boiling and dyeing; temporary water-like spills (`aspectalchemy:spilled_potion`) extinguish fire/campfires/candles, wash fragile blocks with drops, and stain adjacent dyeables on dye-only spills; pistons move active cauldrons atomically.
 
-Boiling: The cauldron must be placed over a heat source (Fire, Campfire, Lava, Magma) to function.
+### Potion Neutralizer (Effect Neutralization)
+The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (searchable as `Brewing Stand` via subtitle tooltip, fueled by Blaze Powder):
+- Completes in `200` ticks (10s), subtracting opposing effects level by level without adding new ones.
+- Multi-use neutralizers lose `1` sip per cycle; recipient potions preserve `sips_left`.
+- Furnace-like hopper routing: `UP` → slot `0`, sides → slots `2` / `4`, `DOWN` → smart extraction leaving partial flasks and unfinished brews inside.
 
-Visuals: The water color dynamically blends based on the status effects of the added ingredients.
+### Multi-Use Fluid Bottles, Dyeing, Arrows & Automation
+- **10 Multi-Use Fluid Bottles:** Small (2), Medium (3), and Large (4 sips) Water, Honey, and Milk bottles, plus fire-resistant **Large Lava Bottle** (4 sips, smelts `25` items/sip or `100` total in furnaces).
+- **Uniform Controls:** **RMB** scoops/collects/drinks/uses (water/lava sources, cauldrons, beehives, cows/mooshrooms/goats, dirt → mud); **Shift + RMB** pours into cauldrons or places full `4/4` water sources, lava sources, or Honey Blocks.
+- **Recipes:** Exact 4-sip `HoneyBlockBottleRecipe` (lowest-sip first) and shapeless `milk_bucket` → `milk_bottle_*` recipes.
+- **Heat-Free Dye Cauldrons:** Dye plain water cauldrons without heat (~1s smooth fade) for armor, wool, terracotta, banners, candles, carpets, and shulker boxes.
+- **6-Sided Dispensers:** Insert ingredients/dyes, fill/scoop water buckets, and bottle vanilla potions (comparator `1 → 2`).
+- **Armor Infusion & Tipped Arrows:** Coat up to 32 arrows/level or infuse leather and animal armor (`LEVEL == 3`, -1 amplifier rule).
 
-Absorption: Players can stand inside the cauldron to apply effects instantly without using bottles.
+---
 
-Compatibility: Full support for Glass Bottles and Buckets.
+## Optional Integrations
 
-Technical Information
+| Mod | Integration |
+|---|---|
+| **Patchouli** | *Alchemist's Guide* (5 locales) covering brewing, arrows, armor infusion, neutralization, crafting, fluid flasks, automation, and the dynamic aspect catalog. |
+| **Jade** | Animated tinted `block/water_still` sprite bar with potion/OKLab dye name, volume, and `Boiling · %ds` countdown. |
+| **Create** | `Item Drain` / `Spout` (`250 mB` / `20250` droplets per sip) and `#create:upright_on_belt` for all 16 bottles, plus cauldron fluid handling. |
+| **Supplementaries / Amendments** | Universal `supplementaries:jar` RMB / `Shift + RMB` transfers (potions, water, honey, milk, lava), faucet potion support, and `overrideAmendments` / `cauldronDyeingMode` config parity. |
 
-Minecraft Version: 1.20.1
+---
 
-Mod Loader: Fabric
+## Technical Information
 
-Dependencies: Fabric API
+| Property | Value |
+|---|---|
+| Minecraft Version | **26.4** (Java 25, Fabric & NeoForge) |
+| Version | **2.3.0** |
+| Dependencies | Architectury API 23.2.3, Fabric API (Fabric) |
+| Configuration | `config/aspectalchemy.json` |
+| Environment | Required on both Client and Server |
 
-Environment: Required on both Client and Server.
+---
 
-Installation
+## Building from Source
 
-Ensure you have the latest version of the Fabric Loader installed.
-
-Download the Aspect Alchemy jar file.
-
-Place the jar file and the Fabric API into your mods folder.
-
-Building from source
-
-To build the mod locally, clone the repository and run the following command: Bash
-
+```bash
 ./gradlew build
+```
 
-The compiled jar will be located in build/libs. Planned Features
+Compiled `.jar` files are placed in `fabric/build/libs/` and `neoforge/build/libs/`.
 
-Configuration files for custom duration and amplifier rules.
+---
 
-EMI/JEI/REI integration.
+## Contributing
 
-Datapack support for adding custom ingredient aspects.
+Contributions are welcome! Please fork the repository, create a feature branch, and submit a Pull Request. For bug reports, use the [GitHub Issues](https://github.com/NezerX/Aspect-Alchemy/issues) tab and include logs via Pastebin.
 
-Aspect Lens for previewing brews.
+---
 
-Contributing
+## License
 
-Contributions are welcome. Please follow these steps:
-
-Fork the repository.
-
-Create a feature branch.
-
-Submit a Pull Request with a detailed description of your changes.
-
-For bug reports, please use the GitHub Issues tab and include logs via Pastebin. License
-
-This project is licensed under the MIT License. You are free to use the code with proper attribution.
+This project is licensed under the **MIT License**. You are free to use the code with proper attribution.

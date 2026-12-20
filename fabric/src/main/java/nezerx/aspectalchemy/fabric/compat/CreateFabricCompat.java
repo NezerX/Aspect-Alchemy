@@ -20,8 +20,10 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import nezerx.aspectalchemy.compat.create.CreateFluidBottleHelper;
 import nezerx.aspectalchemy.compat.create.CreatePotionHelper;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import org.jetbrains.annotations.Nullable;
@@ -47,7 +49,17 @@ public final class CreateFabricCompat {
                 ModItems.GLASS_BOTTLE_LARGE.get(),
                 ModItems.POTION_SMALL.get(),
                 ModItems.POTION_MEDIUM.get(),
-                ModItems.POTION_LARGE.get()
+                ModItems.POTION_LARGE.get(),
+                ModItems.WATER_BOTTLE_SMALL.get(),
+                ModItems.WATER_BOTTLE_MEDIUM.get(),
+                ModItems.WATER_BOTTLE_LARGE.get(),
+                ModItems.HONEY_BOTTLE_SMALL.get(),
+                ModItems.HONEY_BOTTLE_MEDIUM.get(),
+                ModItems.HONEY_BOTTLE_LARGE.get(),
+                ModItems.MILK_BOTTLE_SMALL.get(),
+                ModItems.MILK_BOTTLE_MEDIUM.get(),
+                ModItems.MILK_BOTTLE_LARGE.get(),
+                ModItems.LAVA_BOTTLE_LARGE.get()
         );
 
         FluidStorage.SIDED.registerForBlocks(
@@ -75,8 +87,11 @@ public final class CreateFabricCompat {
         PotionContents safe = CreatePotionHelper.copyContents(contents);
         DataComponentPatch.Builder patch = DataComponentPatch.builder()
                 .set(DataComponents.POTION_CONTENTS, safe);
-        if (displayName != null) {
-            Component copy = displayName.copy();
+        Component resolvedName = displayName != null
+                ? displayName
+                : CreatePotionHelper.getPotionDisplayName(null, safe);
+        if (resolvedName != null) {
+            Component copy = resolvedName.copy();
             patch.set(DataComponents.CUSTOM_NAME, copy);
             patch.set(DataComponents.ITEM_NAME, copy);
         }
@@ -100,11 +115,17 @@ public final class CreateFabricCompat {
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount < DROPLETS_PER_LEVEL || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+            if (maxAmount < DROPLETS_PER_LEVEL) {
                 return 0;
             }
-            PotionContents incoming = getPotionContents(resource);
-            ItemStack updated = CreatePotionHelper.applyFillToBottle(currentStack(), incoming);
+            ItemStack current = currentStack();
+            ItemStack updated;
+            if (CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+                PotionContents incoming = getPotionContents(resource);
+                updated = CreatePotionHelper.applyFillToBottle(current, incoming);
+            } else {
+                updated = CreateFluidBottleHelper.applyFillToFluidBottle(current, resource.getFluid());
+            }
             if (updated.isEmpty()) {
                 return 0;
             }
@@ -120,7 +141,10 @@ public final class CreateFabricCompat {
             if (maxAmount < DROPLETS_PER_LEVEL || !resource.equals(getResource())) {
                 return 0;
             }
-            ItemStack updated = CreatePotionHelper.applyDrainFromBottle(currentStack());
+            ItemStack current = currentStack();
+            ItemStack updated = current.getItem() instanceof MultiUseFluidBottleItem
+                    ? CreateFluidBottleHelper.applyDrainFromFluidBottle(current)
+                    : CreatePotionHelper.applyDrainFromBottle(current);
             if (updated.isEmpty()) {
                 return 0;
             }
@@ -145,6 +169,12 @@ public final class CreateFabricCompat {
                     return createPotionVariant(contents, displayName);
                 }
             }
+            if (stack.getItem() instanceof MultiUseFluidBottleItem fluidBottle && fluidBottle.getSipsLeft(stack) > 0) {
+                Optional<Fluid> fluidOpt = CreateFluidBottleHelper.resolveFluid(fluidBottle.getFluidKind());
+                if (fluidOpt.isPresent()) {
+                    return FluidVariant.of(fluidOpt.get());
+                }
+            }
             return FluidVariant.blank();
         }
 
@@ -154,12 +184,18 @@ public final class CreateFabricCompat {
             if (stack.getItem() instanceof MultiUsePotionItem multi && !PotionStackAdapter.isEmptyPotion(stack)) {
                 return multi.getSipsLeft(stack) * DROPLETS_PER_LEVEL;
             }
+            if (stack.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
+                int sips = fluidBottle.getSipsLeft(stack);
+                if (sips > 0 && CreateFluidBottleHelper.resolveFluid(fluidBottle.getFluidKind()).isPresent()) {
+                    return sips * DROPLETS_PER_LEVEL;
+                }
+            }
             return 0;
         }
 
         @Override
         public long getCapacity() {
-            return CreatePotionHelper.getMaxSipsForItem(currentStack().getItem()) * DROPLETS_PER_LEVEL;
+            return CreateFluidBottleHelper.getMaxSipsForItem(currentStack().getItem()) * DROPLETS_PER_LEVEL;
         }
     }
 
@@ -393,6 +429,9 @@ public final class CreateFabricCompat {
 
         @Override
         public long getCapacity() {
+            if (currentState.level() > 0 && currentState.fluid() == Fluids.EMPTY) {
+                return 0L;
+            }
             return DROPLETS_PER_LEVEL * 3;
         }
     }

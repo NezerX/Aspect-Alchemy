@@ -5,7 +5,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
@@ -31,9 +33,40 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
 
-        // Compact boiling/heating status indicator
+        // Compact animated tinted fluid bar replacing Jade's suppressed "Water 1B" / "Empty 1B" line on active cauldrons
+        boolean hasFluidBar = data.contains("FluidBarColor") && data.contains("FluidBarLevel");
+        if (hasFluidBar) {
+            int barColor = data.getIntOr("FluidBarColor", 0) & 0x00FFFFFF;
+            int barLevel = Math.clamp(data.getIntOr("FluidBarLevel", 3), 1, 3);
+            int mB = barLevel * 250;
+            Component label = data.read(
+                            "FluidBarName",
+                            ComponentSerialization.CODEC,
+                            accessor.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE)
+                    )
+                    .map(c -> (Component) Component.literal(c.getString()))
+                    .orElseGet(() -> Component.translatable("block.minecraft.water"));
+            Component barText = Component.empty()
+                    .append(label.copy().withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" · " + mB + " mB").withStyle(ChatFormatting.GRAY));
+            tooltip.add(JadeClientElements.potionFluidBar(
+                    barLevel / 3.0F,
+                    barText,
+                    barColor,
+                    accessor.getLevel(),
+                    accessor.getPosition()
+            ));
+        }
+
+        // Compact boiling/heating status indicator with countdown timer when actively brewing
         if (data.getBooleanOr("CauldronBoiling", false)) {
-            tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+            int remainingSeconds = data.getIntOr("RemainingBoilSeconds", 0);
+            if (remainingSeconds > 0 && !data.getBooleanOr("NeedsFullCauldron", false)) {
+                tooltip.add(Component.translatable("jade.aspectalchemy.boiling_timer", remainingSeconds)
+                        .withStyle(ChatFormatting.GOLD));
+            } else {
+                tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+            }
         }
         if (data.getBooleanOr("NeedsFullCauldron", false)) {
             tooltip.add(Component.translatable("jade.aspectalchemy.needs_full_cauldron").withStyle(ChatFormatting.YELLOW));
@@ -59,8 +92,8 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
             }
         }
 
-        // Loaded dye with inline icon and blended hex tint indicator
-        if (data.contains("JadeDye")) {
+        // Loaded dye with inline icon and blended hex tint indicator (skip when fluid bar already shows dye)
+        if (!hasFluidBar && data.contains("JadeDye")) {
             CompoundTag dyeTag = data.getCompoundOrEmpty("JadeDye");
             Identifier id = Identifier.tryParse(dyeTag.getStringOr("id", ""));
             int count = dyeTag.getIntOr("count", 1);

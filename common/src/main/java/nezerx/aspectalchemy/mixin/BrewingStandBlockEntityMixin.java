@@ -1,6 +1,7 @@
 package nezerx.aspectalchemy.mixin;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -42,6 +44,15 @@ public abstract class BrewingStandBlockEntityMixin {
     private static final int ASPECTALCHEMY$SLOT_NEUTRALIZER = 2;
     @Unique
     private static final int ASPECTALCHEMY$SLOT_UNUSED_INGREDIENT = 3;
+    @Unique
+    private static final int ASPECTALCHEMY$SLOT_FUEL = 4;
+
+    @Unique
+    private static final int[] ASPECTALCHEMY$SLOTS_FOR_UP = new int[]{ASPECTALCHEMY$SLOT_RECIPIENT};
+    @Unique
+    private static final int[] ASPECTALCHEMY$SLOTS_FOR_DOWN = new int[]{ASPECTALCHEMY$SLOT_RECIPIENT, ASPECTALCHEMY$SLOT_NEUTRALIZER};
+    @Unique
+    private static final int[] ASPECTALCHEMY$SLOTS_FOR_SIDES = new int[]{ASPECTALCHEMY$SLOT_NEUTRALIZER, ASPECTALCHEMY$SLOT_FUEL};
 
     // Decrement brewTime by an extra 1 tick before vanilla's decrement (2 ticks/tick total)
     // so neutralization completes in 200 ticks (10s) while keeping the progress bar scaling against 400.0F.
@@ -134,6 +145,76 @@ public abstract class BrewingStandBlockEntityMixin {
             BrewingStandBlockEntity self = (BrewingStandBlockEntity) (Object) this;
             cir.setReturnValue(self.getItem(slot).isEmpty());
         }
+    }
+
+    @Inject(method = "getSlotsForFace", at = @At("HEAD"), cancellable = true)
+    private void aspectalchemy$getSlotsForFace(Direction side, CallbackInfoReturnable<int[]> cir) {
+        if (side == Direction.UP) {
+            cir.setReturnValue(ASPECTALCHEMY$SLOTS_FOR_UP);
+        } else if (side == Direction.DOWN) {
+            cir.setReturnValue(ASPECTALCHEMY$SLOTS_FOR_DOWN);
+        } else {
+            cir.setReturnValue(ASPECTALCHEMY$SLOTS_FOR_SIDES);
+        }
+    }
+
+    @Inject(method = "canPlaceItemThroughFace", at = @At("HEAD"), cancellable = true)
+    private void aspectalchemy$canPlaceItemThroughFace(
+            int index,
+            ItemStack stack,
+            @Nullable Direction direction,
+            CallbackInfoReturnable<Boolean> cir
+    ) {
+        if (index == ASPECTALCHEMY$SLOT_UNUSED_CENTER || index == ASPECTALCHEMY$SLOT_UNUSED_INGREDIENT) {
+            cir.setReturnValue(false);
+            return;
+        }
+        if (index == ASPECTALCHEMY$SLOT_RECIPIENT) {
+            boolean validFace = direction == Direction.UP || direction == null;
+            cir.setReturnValue(validFace
+                    && PotionStackAdapter.isBrewingStandPotionItem(stack)
+                    && this.items.get(ASPECTALCHEMY$SLOT_RECIPIENT).isEmpty());
+            return;
+        }
+        if (index == ASPECTALCHEMY$SLOT_NEUTRALIZER) {
+            boolean validFace = direction != null && direction.getAxis().isHorizontal();
+            cir.setReturnValue(validFace
+                    && PotionStackAdapter.isBrewingStandPotionItem(stack)
+                    && this.items.get(ASPECTALCHEMY$SLOT_NEUTRALIZER).isEmpty());
+            return;
+        }
+        if (index == ASPECTALCHEMY$SLOT_FUEL) {
+            boolean validFace = direction != null && direction.getAxis().isHorizontal();
+            cir.setReturnValue(validFace && stack.is(Items.BLAZE_POWDER));
+            return;
+        }
+        cir.setReturnValue(false);
+    }
+
+    @Inject(method = "canTakeItemThroughFace", at = @At("HEAD"), cancellable = true)
+    private void aspectalchemy$canTakeItemThroughFace(
+            int index,
+            ItemStack stack,
+            Direction direction,
+            CallbackInfoReturnable<Boolean> cir
+    ) {
+        if (direction != Direction.DOWN) {
+            cir.setReturnValue(false);
+            return;
+        }
+        if (index == ASPECTALCHEMY$SLOT_NEUTRALIZER) {
+            cir.setReturnValue(stack.is(Items.GLASS_BOTTLE) || PotionStackAdapter.isEmptyMultiUseBottle(stack));
+            return;
+        }
+        if (index == ASPECTALCHEMY$SLOT_RECIPIENT) {
+            cir.setReturnValue(this.brewTime == 0 && !aspectalchemy$canNeutralize(this.items));
+            return;
+        }
+        if (index == ASPECTALCHEMY$SLOT_UNUSED_CENTER || index == ASPECTALCHEMY$SLOT_UNUSED_INGREDIENT) {
+            cir.setReturnValue(!stack.isEmpty());
+            return;
+        }
+        cir.setReturnValue(false);
     }
 
     @Unique

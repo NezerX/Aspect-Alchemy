@@ -1,0 +1,16 @@
+{
+  "name": "Flechas",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:tipped_arrow",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "aspectalchemy:cauldron_arrows"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Banhar flechas",
+      "text": "Um caldo pronto empresta sua força às hastes nuas.$(br2)Mergulhe flechas comuns ou jogue um feixe no caldeirão. Cada medida molha um bom punhado, gravando em cada ponta o vigor e o nome da poção."
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package nezerx.aspectalchemy;
 
+import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.command.AspectAlchemyCommands;
+import nezerx.aspectalchemy.compat.supplementaries.SupplementariesCompat;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.AspectReloadListener;
@@ -27,6 +29,8 @@ import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModDataComponents;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.init.ModRecipes;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
 import org.slf4j.Logger;
@@ -51,7 +55,12 @@ public class AspectAlchemyMod {
         ModBlocks.register();
         ModBlockEntities.register();
         ModItems.register();
+        ModRecipes.register();
         initDyeableItems();
+        InteractionEvent.RIGHT_CLICK_ITEM.register(MultiUseFluidBottleItem::onRightClickItem);
+        InteractionEvent.RIGHT_CLICK_BLOCK.register(SupplementariesCompat::onRightClickBlock);
+        InteractionEvent.RIGHT_CLICK_BLOCK.register(MultiUseFluidBottleItem::onRightClickBlock);
+        InteractionEvent.INTERACT_ENTITY.register(MultiUseFluidBottleItem::onInteractEntity);
         ReloadListenerRegistry.register(
                 PackType.SERVER_DATA,
                 new AspectReloadListener(),

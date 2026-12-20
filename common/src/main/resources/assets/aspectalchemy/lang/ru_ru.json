@@ -7,7 +7,6 @@
   "item.aspectalchemy.arrow.prefix.harmful": "Отравленная стрела",
   "item.aspectalchemy.potion.conjunction": "и",
   "item.aspectalchemy.tooltip.aspects": "Открытые аспекты:",
-
   "block.aspectalchemy.cauldron.not_boiling": "Котёл не кипит",
   "block.aspectalchemy.cauldron.empty": "Котёл не содержит активных эффектов",
   "block.aspectalchemy.cauldron.full": "Котёл заполнен",
@@ -20,8 +19,7 @@
   "block.aspectalchemy.cauldron.needs_full_for_infusion": "Для пропитки брони нужен полный котёл (3/3)",
   "tooltip.aspectalchemy.infused_effects": "Пропитанные эффекты:",
   "toast.aspectalchemy.aspect_discovered": "Открыт новый аспект!",
-  "container.aspectalchemy.neutralizer": "Очистка зелий",
-
+  "container.aspectalchemy.neutralizer": "Нейтрализатор зелий",
   "item.aspectalchemy.glass_bottle_small": "Малая бутылочка",
   "item.aspectalchemy.glass_bottle_medium": "Средняя бутылочка",
   "item.aspectalchemy.glass_bottle_large": "Большая бутылочка",
@@ -33,9 +31,7 @@
   "jade.aspectalchemy.effects": "Эффекты:",
   "jade.aspectalchemy.boiling": "Кипит",
   "jade.aspectalchemy.needs_full_cauldron": "Для завершения варки нужен полный котёл (3/3)",
-
   "item.aspectalchemy.alchemists_guide": "Справочник алхимика",
-
   "effect.aspectalchemy.declined.wither": "Иссушения",
   "effect.aspectalchemy.declined.invisibility": "Невидимости",
   "effect.aspectalchemy.declined.speed": "Скорости",
@@ -73,74 +69,72 @@
   "effect.aspectalchemy.declined.hero_of_the_village": "Героя деревни",
   "effect.aspectalchemy.declined.freezing": "Замерзания",
   "effect.aspectalchemy.declined.breath_of_the_nautilus": "Дыхания наутилуса",
-
   "item.aspectalchemy.potion_small.effect.empty": "Малая бутылочка воды",
   "item.aspectalchemy.potion_medium.effect.empty": "Средняя бутылочка воды",
   "item.aspectalchemy.potion_large.effect.empty": "Большая бутылочка воды",
-
   "item.aspectalchemy.potion_small.effect.swiftness": "Малое зелье скорости",
   "item.aspectalchemy.potion_medium.effect.swiftness": "Среднее зелье скорости",
   "item.aspectalchemy.potion_large.effect.swiftness": "Большое зелье скорости",
-
   "item.aspectalchemy.potion_small.effect.slowness": "Малое зелье замедления",
   "item.aspectalchemy.potion_medium.effect.slowness": "Среднее зелье замедления",
   "item.aspectalchemy.potion_large.effect.slowness": "Большое зелье замедления",
-
   "item.aspectalchemy.potion_small.effect.strength": "Малое зелье силы",
   "item.aspectalchemy.potion_medium.effect.strength": "Среднее зелье силы",
   "item.aspectalchemy.potion_large.effect.strength": "Большое зелье силы",
-
   "item.aspectalchemy.potion_small.effect.healing": "Малое зелье исцеления",
   "item.aspectalchemy.potion_medium.effect.healing": "Среднее зелье исцеления",
   "item.aspectalchemy.potion_large.effect.healing": "Большое зелье исцеления",
-
   "item.aspectalchemy.potion_small.effect.harming": "Малое зелье урона",
   "item.aspectalchemy.potion_medium.effect.harming": "Среднее зелье урона",
   "item.aspectalchemy.potion_large.effect.harming": "Большое зелье урона",
-
   "item.aspectalchemy.potion_small.effect.leaping": "Малое зелье прыгучести",
   "item.aspectalchemy.potion_medium.effect.leaping": "Среднее зелье прыгучести",
   "item.aspectalchemy.potion_large.effect.leaping": "Большое зелье прыгучести",
-
   "item.aspectalchemy.potion_small.effect.regeneration": "Малое зелье регенерации",
   "item.aspectalchemy.potion_medium.effect.regeneration": "Среднее зелье регенерации",
   "item.aspectalchemy.potion_large.effect.regeneration": "Большое зелье регенерации",
-
   "item.aspectalchemy.potion_small.effect.fire_resistance": "Малое зелье огнестойкости",
   "item.aspectalchemy.potion_medium.effect.fire_resistance": "Среднее зелье огнестойкости",
   "item.aspectalchemy.potion_large.effect.fire_resistance": "Большое зелье огнестойкости",
-
   "item.aspectalchemy.potion_small.effect.water_breathing": "Малое зелье подводного дыхания",
   "item.aspectalchemy.potion_medium.effect.water_breathing": "Среднее зелье подводного дыхания",
   "item.aspectalchemy.potion_large.effect.water_breathing": "Большое зелье подводного дыхания",
-
   "item.aspectalchemy.potion_small.effect.invisibility": "Малое зелье невидимости",
   "item.aspectalchemy.potion_medium.effect.invisibility": "Среднее зелье невидимости",
   "item.aspectalchemy.potion_large.effect.invisibility": "Большое зелье невидимости",
-
   "item.aspectalchemy.potion_small.effect.night_vision": "Малое зелье ночного зрения",
   "item.aspectalchemy.potion_medium.effect.night_vision": "Среднее зелье ночного зрения",
   "item.aspectalchemy.potion_large.effect.night_vision": "Большое зелье ночного зрения",
-
   "item.aspectalchemy.potion_small.effect.poison": "Малое зелье отравления",
   "item.aspectalchemy.potion_medium.effect.poison": "Среднее зелье отравления",
   "item.aspectalchemy.potion_large.effect.poison": "Большое зелье отравления",
-
   "item.aspectalchemy.potion_small.effect.weakness": "Малое зелье слабости",
   "item.aspectalchemy.potion_medium.effect.weakness": "Среднее зелье слабости",
   "item.aspectalchemy.potion_large.effect.weakness": "Большое зелье слабости",
-
   "item.aspectalchemy.potion_small.effect.slow_falling": "Малое зелье плавного падения",
   "item.aspectalchemy.potion_medium.effect.slow_falling": "Среднее зелье плавного падения",
   "item.aspectalchemy.potion_large.effect.slow_falling": "Большое зелье плавного падения",
-
   "item.aspectalchemy.potion_small.effect.freezing": "Малое зелье замерзания",
   "item.aspectalchemy.potion_medium.effect.freezing": "Среднее зелье замерзания",
   "item.aspectalchemy.potion_large.effect.freezing": "Большое зелье замерзания",
-
   "commands.aspectalchemy.discovery.grant_all": "Открыты все аспекты для %s игрок(а/ов)",
   "commands.aspectalchemy.discovery.grant_item": "Открыты аспекты %s для %s игрок(а/ов)",
   "commands.aspectalchemy.discovery.revoke_item": "Скрыты аспекты %s у %s игрок(а/ов)",
   "commands.aspectalchemy.discovery.reset": "Сброшены все открытия аспектов у %s игрок(а/ов)",
-  "commands.aspectalchemy.discovery.no_aspects": "У предмета %s нет зарегистрированных аспектов"
+  "commands.aspectalchemy.discovery.no_aspects": "У предмета %s нет зарегистрированных аспектов",
+  "jade.aspectalchemy.dyed_water": "Окрашенная вода (%s)",
+  "jade.aspectalchemy.dyed_water_plain": "Окрашенная вода",
+  "jade.aspectalchemy.boiling_timer": "Кипит · %d с",
+  "tooltip.aspectalchemy.brewing_stand_alias": "Варочная стойка",
+  "item.aspectalchemy.tooltip.lava_warning": "Точно не для питья...",
+  "item.aspectalchemy.water_bottle_small": "Малая бутылочка воды",
+  "item.aspectalchemy.water_bottle_medium": "Средняя бутылочка воды",
+  "item.aspectalchemy.water_bottle_large": "Большая бутылочка воды",
+  "item.aspectalchemy.honey_bottle_small": "Малая бутылочка мёда",
+  "item.aspectalchemy.honey_bottle_medium": "Средняя бутылочка мёда",
+  "item.aspectalchemy.honey_bottle_large": "Большая бутылочка мёда",
+  "item.aspectalchemy.lava_bottle_large": "Большая бутылочка лавы",
+  "item.aspectalchemy.milk_bottle_small": "Малая бутылочка молока",
+  "item.aspectalchemy.milk_bottle_medium": "Средняя бутылочка молока",
+  "item.aspectalchemy.milk_bottle_large": "Большая бутылочка молока"
 }

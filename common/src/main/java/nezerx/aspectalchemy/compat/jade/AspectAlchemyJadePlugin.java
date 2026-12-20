@@ -23,5 +23,9 @@ public class AspectAlchemyJadePlugin implements IWailaPlugin {
                 AspectCauldronProvider.INSTANCE,
                 LayeredCauldronBlock.class
         );
+        registration.registerBlockComponent(
+                CauldronFluidSuppressorProvider.INSTANCE,
+                LayeredCauldronBlock.class
+        );
     }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "Rüstungsinfusion",
+  "name": "Rüstung",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:leather_chestplate",
   "sortnum": 2,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate[dyed_color=8171462]",
-      "title": "Trankgetränktes Leder",
-      "text": "Jedes Stück Lederrüstung (Helm, Brustpanzer, Hose oder Stiefel) lässt sich in einem gebrauten Aspektkessel ohne Farbstoff infundieren.$(br2)Rechtsklicke den Kessel mit dem Rüstungsteil oder wirf es hinein, um eine Wasserstufe zu verbrauchen, das Leder passend einzufärben und die Essenz zu binden. Das Tragen verleiht die Effekte dauerhaft."
+      "title": "Getränktes Leder",
+      "text": "Geschmeidiges Leder — samt Pferde-, Wolfs- und verwandtem Zeug — lässt sich in einem reinen Sud tränken.$(br2)Nur ein $(6)randvoller Kessel$(0) birgt genug Kraft: Die Rüstung trinkt ihn ganz leer, nimmt seine Farbe an und bindet seinen Segen."
     },
     {
       "type": "patchouli:text",
-      "title": "Stärke & Grenzen",
-      "text": "Die Bindung an Leder schwächt die Wirkung. Jeder übertragene Effekt sinkt um $(6)1 Stufe (-1 Verstärker)$(0):$(br2)• Nur Effekte ab $(6)Stufe II$(0) werden übertragen (Stufe II wird zu Stufe I, Stufe III zu Stufe II).$(br)• Effekte der $(6)Stufe I$(0) sowie $(6)sofortige$(0) Effekte (Sofortheilung oder Sofortschaden) können nicht infundiert werden.$(br2)Enthält der Kessel stattdessen Farbstoff, wird die Lederrüstung lediglich gefärbt."
+      "title": "Sanfte Bindung",
+      "text": "Faden und Haut dämpfen gebundene Magie; jede Wirkung verliert eine Stufe.$(br2)$(li)Nur $(6)Stufe II und höher$(0) überdauert (II wird I, III wird II).$(li)Stufe I sowie jähe Heilung oder Schaden verfliegen.$(li)Liegt Farbstoff im Wasser, färbt das Leder nur um."
     }
   ]
 }

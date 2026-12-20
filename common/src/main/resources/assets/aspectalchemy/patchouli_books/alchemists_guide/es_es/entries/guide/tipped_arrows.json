@@ -1,0 +1,16 @@
+{
+  "name": "Flechas",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:tipped_arrow",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "aspectalchemy:cauldron_arrows"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Flechas teñidas",
+      "text": "Un brebaje terminado presta su fuerza a la madera desnuda.$(br2)Sumerge flechas comunes o deja caer un haz en el caldero. Cada medida empapa un buen puñado, dejando en cada punta el poder y nombre de la poción."
+    }
+  ]
+}

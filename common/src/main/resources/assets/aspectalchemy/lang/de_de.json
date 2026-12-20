@@ -7,7 +7,6 @@
   "item.aspectalchemy.arrow.prefix.harmful": "Vergifteter Pfeil der",
   "item.aspectalchemy.potion.conjunction": "und",
   "item.aspectalchemy.tooltip.aspects": "Entdeckte Aspekte:",
-
   "block.aspectalchemy.cauldron.not_boiling": "Der Kessel kocht nicht",
   "block.aspectalchemy.cauldron.empty": "Der Kessel enthält keine aktiven Effekte",
   "block.aspectalchemy.cauldron.full": "Der Kessel ist voll",
@@ -21,7 +20,6 @@
   "tooltip.aspectalchemy.infused_effects": "Infusions-Effekte:",
   "toast.aspectalchemy.aspect_discovered": "Aspekt entdeckt!",
   "container.aspectalchemy.neutralizer": "Trank-Neutralisator",
-
   "item.aspectalchemy.glass_bottle_small": "Kleine Glasflasche",
   "item.aspectalchemy.glass_bottle_medium": "Mittlere Glasflasche",
   "item.aspectalchemy.glass_bottle_large": "Große Glasflasche",
@@ -33,9 +31,7 @@
   "jade.aspectalchemy.effects": "Effekte:",
   "jade.aspectalchemy.boiling": "Kocht",
   "jade.aspectalchemy.needs_full_cauldron": "Benötigt vollen Kessel (3/3 Wasser) zum Abschließen",
-
   "item.aspectalchemy.alchemists_guide": "Alchemisten-Handbuch",
-
   "effect.aspectalchemy.declined.wither": "Wither",
   "effect.aspectalchemy.declined.invisibility": "Unsichtbarkeit",
   "effect.aspectalchemy.declined.speed": "Geschwindigkeit",
@@ -73,74 +69,72 @@
   "effect.aspectalchemy.declined.hero_of_the_village": "Held des Dorfes",
   "effect.aspectalchemy.declined.freezing": "Erfrierung",
   "effect.aspectalchemy.declined.breath_of_the_nautilus": "Atem des Nautilus",
-
   "item.aspectalchemy.potion_small.effect.empty": "Kleine Wasserflasche",
   "item.aspectalchemy.potion_medium.effect.empty": "Mittlere Wasserflasche",
   "item.aspectalchemy.potion_large.effect.empty": "Große Wasserflasche",
-
   "item.aspectalchemy.potion_small.effect.swiftness": "Kleiner Trank der Schnelligkeit",
   "item.aspectalchemy.potion_medium.effect.swiftness": "Mittlerer Trank der Schnelligkeit",
   "item.aspectalchemy.potion_large.effect.swiftness": "Großer Trank der Schnelligkeit",
-
   "item.aspectalchemy.potion_small.effect.slowness": "Kleiner Trank der Langsamkeit",
   "item.aspectalchemy.potion_medium.effect.slowness": "Mittlerer Trank der Langsamkeit",
   "item.aspectalchemy.potion_large.effect.slowness": "Großer Trank der Langsamkeit",
-
   "item.aspectalchemy.potion_small.effect.strength": "Kleiner Trank der Stärke",
   "item.aspectalchemy.potion_medium.effect.strength": "Mittlerer Trank der Stärke",
   "item.aspectalchemy.potion_large.effect.strength": "Großer Trank der Stärke",
-
   "item.aspectalchemy.potion_small.effect.healing": "Kleiner Trank der Heilung",
   "item.aspectalchemy.potion_medium.effect.healing": "Mittlerer Trank der Heilung",
   "item.aspectalchemy.potion_large.effect.healing": "Großer Trank der Heilung",
-
   "item.aspectalchemy.potion_small.effect.harming": "Kleiner Trank des Schadens",
   "item.aspectalchemy.potion_medium.effect.harming": "Mittlerer Trank des Schadens",
   "item.aspectalchemy.potion_large.effect.harming": "Großer Trank des Schadens",
-
   "item.aspectalchemy.potion_small.effect.leaping": "Kleiner Trank der Sprungkraft",
   "item.aspectalchemy.potion_medium.effect.leaping": "Mittlerer Trank der Sprungkraft",
   "item.aspectalchemy.potion_large.effect.leaping": "Großer Trank der Sprungkraft",
-
   "item.aspectalchemy.potion_small.effect.regeneration": "Kleiner Trank der Regeneration",
   "item.aspectalchemy.potion_medium.effect.regeneration": "Mittlerer Trank der Regeneration",
   "item.aspectalchemy.potion_large.effect.regeneration": "Großer Trank der Regeneration",
-
   "item.aspectalchemy.potion_small.effect.fire_resistance": "Kleiner Trank der Feuerresistenz",
   "item.aspectalchemy.potion_medium.effect.fire_resistance": "Mittlerer Trank der Feuerresistenz",
   "item.aspectalchemy.potion_large.effect.fire_resistance": "Großer Trank der Feuerresistenz",
-
   "item.aspectalchemy.potion_small.effect.water_breathing": "Kleiner Trank der Unterwasseratmung",
   "item.aspectalchemy.potion_medium.effect.water_breathing": "Mittlerer Trank der Unterwasseratmung",
   "item.aspectalchemy.potion_large.effect.water_breathing": "Großer Trank der Unterwasseratmung",
-
   "item.aspectalchemy.potion_small.effect.invisibility": "Kleiner Trank der Unsichtbarkeit",
   "item.aspectalchemy.potion_medium.effect.invisibility": "Mittlerer Trank der Unsichtbarkeit",
   "item.aspectalchemy.potion_large.effect.invisibility": "Großer Trank der Unsichtbarkeit",
-
   "item.aspectalchemy.potion_small.effect.night_vision": "Kleiner Trank der Nachtsicht",
   "item.aspectalchemy.potion_medium.effect.night_vision": "Mittlerer Trank der Nachtsicht",
   "item.aspectalchemy.potion_large.effect.night_vision": "Großer Trank der Nachtsicht",
-
   "item.aspectalchemy.potion_small.effect.poison": "Kleiner Trank des Gifts",
   "item.aspectalchemy.potion_medium.effect.poison": "Mittlerer Trank des Gifts",
   "item.aspectalchemy.potion_large.effect.poison": "Großer Trank des Gifts",
-
   "item.aspectalchemy.potion_small.effect.weakness": "Kleiner Trank der Schwäche",
   "item.aspectalchemy.potion_medium.effect.weakness": "Mittlerer Trank der Schwäche",
   "item.aspectalchemy.potion_large.effect.weakness": "Großer Trank der Schwäche",
-
   "item.aspectalchemy.potion_small.effect.slow_falling": "Kleiner Trank des sanften Falls",
   "item.aspectalchemy.potion_medium.effect.slow_falling": "Mittlerer Trank des sanften Falls",
   "item.aspectalchemy.potion_large.effect.slow_falling": "Großer Trank des sanften Falls",
-
   "item.aspectalchemy.potion_small.effect.freezing": "Kleiner Trank der Erfrierung",
   "item.aspectalchemy.potion_medium.effect.freezing": "Mittlerer Trank der Erfrierung",
   "item.aspectalchemy.potion_large.effect.freezing": "Großer Trank der Erfrierung",
-
   "commands.aspectalchemy.discovery.grant_all": "Alle Aspekt-Entdeckungen für %s Spieler freigeschaltet",
   "commands.aspectalchemy.discovery.grant_item": "Aspekte von %s für %s Spieler freigeschaltet",
   "commands.aspectalchemy.discovery.revoke_item": "Aspekte von %s für %s Spieler widerrufen",
   "commands.aspectalchemy.discovery.reset": "Alle Aspekt-Entdeckungen für %s Spieler zurückgesetzt",
-  "commands.aspectalchemy.discovery.no_aspects": "Gegenstand %s hat keine registrierten Aspekte"
+  "commands.aspectalchemy.discovery.no_aspects": "Gegenstand %s hat keine registrierten Aspekte",
+  "jade.aspectalchemy.dyed_water": "Gefärbtes Wasser (%s)",
+  "jade.aspectalchemy.dyed_water_plain": "Gefärbtes Wasser",
+  "jade.aspectalchemy.boiling_timer": "Kocht · %ds",
+  "tooltip.aspectalchemy.brewing_stand_alias": "Braustand",
+  "item.aspectalchemy.tooltip.lava_warning": "Definitiv nicht zum Trinken...",
+  "item.aspectalchemy.water_bottle_small": "Kleine Wasserflasche",
+  "item.aspectalchemy.water_bottle_medium": "Mittlere Wasserflasche",
+  "item.aspectalchemy.water_bottle_large": "Große Wasserflasche",
+  "item.aspectalchemy.honey_bottle_small": "Kleine Honigflasche",
+  "item.aspectalchemy.honey_bottle_medium": "Mittlere Honigflasche",
+  "item.aspectalchemy.honey_bottle_large": "Große Honigflasche",
+  "item.aspectalchemy.lava_bottle_large": "Große Lavaflasche",
+  "item.aspectalchemy.milk_bottle_small": "Kleine Milchflasche",
+  "item.aspectalchemy.milk_bottle_medium": "Mittlere Milchflasche",
+  "item.aspectalchemy.milk_bottle_large": "Große Milchflasche"
 }

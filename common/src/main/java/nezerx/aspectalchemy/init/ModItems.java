@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.Consumables;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.item.AlchemistsGuideItem;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 
 public class ModItems {
@@ -36,6 +37,40 @@ public class ModItems {
             () -> new MultiUsePotionItem(itemProps("potion_medium").stacksTo(1).component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK), 3, GLASS_BOTTLE_MEDIUM));
     public static final RegistrySupplier<Item> POTION_LARGE = ITEMS.register("potion_large",
             () -> new MultiUsePotionItem(itemProps("potion_large").stacksTo(1).component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK), 4, GLASS_BOTTLE_LARGE));
+
+    public static final RegistrySupplier<Item> WATER_BOTTLE_SMALL = ITEMS.register("water_bottle_small",
+            () -> new MultiUseFluidBottleItem(itemProps("water_bottle_small").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.WATER, 2, GLASS_BOTTLE_SMALL));
+    public static final RegistrySupplier<Item> WATER_BOTTLE_MEDIUM = ITEMS.register("water_bottle_medium",
+            () -> new MultiUseFluidBottleItem(itemProps("water_bottle_medium").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.WATER, 3, GLASS_BOTTLE_MEDIUM));
+    public static final RegistrySupplier<Item> WATER_BOTTLE_LARGE = ITEMS.register("water_bottle_large",
+            () -> new MultiUseFluidBottleItem(itemProps("water_bottle_large").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.WATER, 4, GLASS_BOTTLE_LARGE));
+
+    public static final RegistrySupplier<Item> HONEY_BOTTLE_SMALL = ITEMS.register("honey_bottle_small",
+            () -> new MultiUseFluidBottleItem(itemProps("honey_bottle_small").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.HONEY, 2, GLASS_BOTTLE_SMALL));
+    public static final RegistrySupplier<Item> HONEY_BOTTLE_MEDIUM = ITEMS.register("honey_bottle_medium",
+            () -> new MultiUseFluidBottleItem(itemProps("honey_bottle_medium").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.HONEY, 3, GLASS_BOTTLE_MEDIUM));
+    public static final RegistrySupplier<Item> HONEY_BOTTLE_LARGE = ITEMS.register("honey_bottle_large",
+            () -> new MultiUseFluidBottleItem(itemProps("honey_bottle_large").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.HONEY, 4, GLASS_BOTTLE_LARGE));
+
+    public static final RegistrySupplier<Item> LAVA_BOTTLE_LARGE = ITEMS.register("lava_bottle_large",
+            () -> new MultiUseFluidBottleItem(itemProps("lava_bottle_large").stacksTo(1).fireResistant().arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.LAVA, 4, GLASS_BOTTLE_LARGE));
+
+    public static final RegistrySupplier<Item> MILK_BOTTLE_SMALL = ITEMS.register("milk_bottle_small",
+            () -> new MultiUseFluidBottleItem(itemProps("milk_bottle_small").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.MILK, 2, GLASS_BOTTLE_SMALL));
+    public static final RegistrySupplier<Item> MILK_BOTTLE_MEDIUM = ITEMS.register("milk_bottle_medium",
+            () -> new MultiUseFluidBottleItem(itemProps("milk_bottle_medium").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.MILK, 3, GLASS_BOTTLE_MEDIUM));
+    public static final RegistrySupplier<Item> MILK_BOTTLE_LARGE = ITEMS.register("milk_bottle_large",
+            () -> new MultiUseFluidBottleItem(itemProps("milk_bottle_large").stacksTo(1).arch$tab(CreativeModeTabs.FOOD_AND_DRINKS),
+                    MultiUseFluidBottleItem.FluidKind.MILK, 4, GLASS_BOTTLE_LARGE));
 
     public static final RegistrySupplier<Item> ALCHEMISTS_GUIDE = ITEMS.register("alchemists_guide",
             () -> new AlchemistsGuideItem(itemProps("alchemists_guide")
