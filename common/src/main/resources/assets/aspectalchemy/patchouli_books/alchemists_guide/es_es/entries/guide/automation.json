@@ -1,0 +1,43 @@
+{
+  "name": "Mecanismos",
+  "category": "aspectalchemy:guide",
+  "icon": "minecraft:dispenser",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Dispensadores",
+      "text": "Los dispensadores en $(6)cualquier cara$(0) del caldero prestan manos incansables al taller.$(br2)Ante un caldero caliente sin tinte introducen ingredientes y recogen cubos, frascos o cuencos vacíos. Si algo falla o falta hueco, solo suena un clic hueco: nada cae al fuego."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Cubos y Tinte",
+      "text": "$(li)$(6)Cubos de agua$(0) colman calderos puros vacíos o a medias, enfriando levemente un hervor sin acabar.$(li)$(6)Cubos vacíos$(0) sacan solo agua limpia llena.$(li)$(6)Tintes$(0) colorean agua pura sin llama."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Embotellado",
+      "text": "Un frasco de vidrio común dentro del dispensador toma un trago de un brebaje terminado (los frascos reforzados aún no se llenan así).$(br2)El frasco lleno permanece resguardado dentro en vez de caer al fuego; un comparador junto a él siente cuando el vidrio vacío se llena."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Rutas de Tolva",
+      "text": "Las tolvas tratan al $(l:guide/neutralization)Neutralizador$(/l) como a un horno:$(br2)$(li)$(6)Desde arriba$(0): pociones por depurar.$(li)$(6)De lado$(0): pociones opuestas y polvo de blaze para las brasas.$(li)$(6)Desde abajo$(0): solo salen vasijas listas; el polvo jamás cae."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Espera Paciente",
+      "text": "La tolva inferior aguarda con calma.$(br2)Respeta el frasco purificador empezado hasta que se vacía, y retiene la mezcla mientras aún quepa depurarla —incluso si las brasas se apagan. Solo al quedar en reposo desciende la vasija."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Tolvas y Horno",
+      "text": "También sirven a hornos que queman un $(6)frasco grande de lava$(0).$(br2)Todo frasco con resto entra por un lado a la cámara de brasas. Por debajo solo cae el vidrio vacío del todo; el resto aguarda hasta su último trago."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Pistones",
+      "text": "Los pistones comunes y pegajosos —incluso unidos por cadenas de slime o miel— mueven calderos hirviendo, listos o teñidos sin derramar gota.$(br2)Si un hervor inconcluso se aparta del fuego, su calor vuelve al inicio, mas sus ingredientes permanecen intactos."
+    }
+  ]
+}

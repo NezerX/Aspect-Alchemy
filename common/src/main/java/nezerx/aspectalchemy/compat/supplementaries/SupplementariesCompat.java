@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
@@ -29,17 +30,29 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import nezerx.aspectalchemy.compat.create.CreatePotionHelper;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 public final class SupplementariesCompat {
     private static final ResourceLocation SOFT_FLUID_REGISTRY_ID =
             ResourceLocation.fromNamespaceAndPath("moonlight", "soft_fluid");
+    private static final ResourceLocation SOFT_FLUID_REGISTRY_PLURAL_ID =
+            ResourceLocation.fromNamespaceAndPath("moonlight", "soft_fluids");
     private static final ResourceLocation SOFT_FLUID_WATER_ID =
             ResourceLocation.fromNamespaceAndPath("moonlight", "water");
+    private static final ResourceLocation SOFT_FLUID_HONEY_ID =
+            ResourceLocation.fromNamespaceAndPath("moonlight", "honey");
+    private static final ResourceLocation SOFT_FLUID_MILK_ID =
+            ResourceLocation.fromNamespaceAndPath("moonlight", "milk");
+    private static final ResourceLocation SOFT_FLUID_LAVA_ID =
+            ResourceLocation.fromNamespaceAndPath("moonlight", "lava");
     private static final ResourceLocation SOFT_FLUID_POTION_ID =
             ResourceLocation.fromNamespaceAndPath("moonlight", "potion");
     private static final ResourceLocation SUPPLEMENTARIES_JAR_ID =
@@ -48,11 +61,13 @@ public final class SupplementariesCompat {
     private static boolean initialized = false;
     private static boolean available = false;
     private static Class<?> softFluidStackClass;
+    private static @Nullable Class<?> builtinSoftFluidsClass;
     private static Method softFluidStackOfMethod;
+    private static @Nullable Method softFluidStackOfSimpleMethod;
     private static Method softFluidStackGetCountMethod;
     private static Method softFluidStackFluidKeyMethod;
-    private static Method softFluidStackIsEmptyMethod;
-    private static Method softFluidStackShrinkMethod;
+    private static @Nullable Method softFluidStackIsEmptyMethod;
+    private static @Nullable Method softFluidStackShrinkMethod;
     private static Method fluidOfferOfMethod;
     private static Method fluidOfferFluidMethod;
     private static Method fluidOfferMinAmountMethod;
@@ -72,6 +87,9 @@ public final class SupplementariesCompat {
             softFluidStackOfMethod = softFluidStackClass.getMethod(
                     "of", Holder.class, int.class, DataComponentPatch.class
             );
+            softFluidStackOfSimpleMethod = findOptionalMethod(
+                    softFluidStackClass, "of", Holder.class, int.class
+            );
             softFluidStackGetCountMethod = softFluidStackClass.getMethod("getCount");
             softFluidStackFluidKeyMethod = softFluidStackClass.getMethod("fluidKey");
             softFluidStackIsEmptyMethod = findOptionalMethod(softFluidStackClass, "isEmpty");
@@ -79,6 +97,11 @@ public final class SupplementariesCompat {
             fluidOfferOfMethod = fluidOfferClass.getMethod("of", softFluidStackClass);
             fluidOfferFluidMethod = fluidOfferClass.getMethod("fluid");
             fluidOfferMinAmountMethod = fluidOfferClass.getMethod("minAmount");
+            try {
+                builtinSoftFluidsClass = Class.forName("net.mehvahdjukaar.moonlight.api.fluids.MLBuiltinSoftFluids");
+            } catch (Throwable ignored) {
+                builtinSoftFluidsClass = null;
+            }
             available = true;
         } catch (Throwable ignored) {
             available = false;
@@ -140,6 +163,73 @@ public final class SupplementariesCompat {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
+    private static @Nullable Holder<?> resolveSoftFluidHolder(
+            Level level,
+            ResourceLocation fluidId,
+            String builtinFieldName
+    ) {
+        for (ResourceLocation regId : new ResourceLocation[]{SOFT_FLUID_REGISTRY_ID, SOFT_FLUID_REGISTRY_PLURAL_ID}) {
+            try {
+                ResourceKey<Registry<Object>> registryKey = (ResourceKey) ResourceKey.createRegistryKey(regId);
+                Optional<Registry<Object>> regOpt = level.registryAccess().registry(registryKey);
+                if (regOpt.isPresent()) {
+                    ResourceKey<Object> key = ResourceKey.create(registryKey, fluidId);
+                    Optional<Holder.Reference<Object>> holderOpt = regOpt.get().getHolder(key);
+                    if (holderOpt.isPresent()) {
+                        return holderOpt.get();
+                    }
+                }
+            } catch (Throwable ignored) {
+                // try next registry ID or builtin field fallback
+            }
+        }
+
+        if (builtinSoftFluidsClass != null) {
+            try {
+                Field field = builtinSoftFluidsClass.getField(builtinFieldName);
+                Object value = field.get(null);
+                if (value instanceof Supplier<?> supplier) {
+                    value = supplier.get();
+                }
+                if (value instanceof Optional<?> opt) {
+                    value = opt.orElse(null);
+                }
+                if (value instanceof Holder<?> holder) {
+                    return holder;
+                }
+            } catch (Throwable ignored) {
+                // field missing or inaccessible
+            }
+        }
+        return null;
+    }
+
+    private static ResourceLocation getSoftFluidId(MultiUseFluidBottleItem.FluidKind kind) {
+        return switch (kind) {
+            case WATER -> SOFT_FLUID_WATER_ID;
+            case HONEY -> SOFT_FLUID_HONEY_ID;
+            case MILK -> SOFT_FLUID_MILK_ID;
+            case LAVA -> SOFT_FLUID_LAVA_ID;
+        };
+    }
+
+    private static String getBuiltinFieldName(MultiUseFluidBottleItem.FluidKind kind) {
+        return switch (kind) {
+            case WATER -> "WATER";
+            case HONEY -> "HONEY";
+            case MILK -> "MILK";
+            case LAVA -> "LAVA";
+        };
+    }
+
+    private static @Nullable MultiUseFluidBottleItem.FluidKind getFluidKindForSoftFluidId(@Nullable ResourceLocation id) {
+        if (SOFT_FLUID_WATER_ID.equals(id)) return MultiUseFluidBottleItem.FluidKind.WATER;
+        if (SOFT_FLUID_HONEY_ID.equals(id)) return MultiUseFluidBottleItem.FluidKind.HONEY;
+        if (SOFT_FLUID_MILK_ID.equals(id)) return MultiUseFluidBottleItem.FluidKind.MILK;
+        if (SOFT_FLUID_LAVA_ID.equals(id)) return MultiUseFluidBottleItem.FluidKind.LAVA;
+        return null;
+    }
+
     private static @Nullable Object createPotionSoftFluidStack(
             Level level,
             int amount,
@@ -147,12 +237,8 @@ public final class SupplementariesCompat {
             @Nullable Component displayName
     ) throws Exception {
         if (softFluidStackOfMethod == null || amount <= 0) return null;
-        ResourceKey<Registry<Object>> registryKey =
-                (ResourceKey) ResourceKey.createRegistryKey(SOFT_FLUID_REGISTRY_ID);
-        ResourceKey<Object> potionKey = ResourceKey.create(registryKey, SOFT_FLUID_POTION_ID);
-        Holder<?> potionHolder = level.registryAccess()
-                .lookupOrThrow(registryKey)
-                .getOrThrow(potionKey);
+        Holder<?> potionHolder = resolveSoftFluidHolder(level, SOFT_FLUID_POTION_ID, "POTION");
+        if (potionHolder == null) return null;
 
         PotionContents safeContents = CreatePotionHelper.copyContents(contents);
         DataComponentPatch.Builder patch = DataComponentPatch.builder()
@@ -166,6 +252,55 @@ public final class SupplementariesCompat {
             patch.set(DataComponents.ITEM_NAME, copy);
         }
         return softFluidStackOfMethod.invoke(null, potionHolder, amount, patch.build());
+    }
+
+    private static @Nullable Object createFluidSoftFluidStack(
+            Level level,
+            MultiUseFluidBottleItem.FluidKind kind,
+            int amount
+    ) throws Exception {
+        if (amount <= 0) return null;
+        Holder<?> holder = resolveSoftFluidHolder(level, getSoftFluidId(kind), getBuiltinFieldName(kind));
+        if (holder == null) return null;
+        if (softFluidStackOfMethod != null) {
+            return softFluidStackOfMethod.invoke(null, holder, amount, DataComponentPatch.EMPTY);
+        }
+        if (softFluidStackOfSimpleMethod != null) {
+            return softFluidStackOfSimpleMethod.invoke(null, holder, amount);
+        }
+        return null;
+    }
+
+    /**
+     * Checks whether the jar's tank accepts the given {@code SoftFluidStack} without mutating it.
+     * Returns {@code null} when no non-mutating check method exists on the tank class.
+     */
+    private static @Nullable Boolean canTankAcceptFluid(Object tank, Object sfStack) {
+        try {
+            Method addSim = findOptionalMethod(tank.getClass(), "addFluid", softFluidStackClass, boolean.class);
+            if (addSim != null) {
+                Object res = addSim.invoke(tank, sfStack, true);
+                if (res instanceof Number n) return n.intValue() > 0;
+                if (res instanceof Boolean b) return b;
+            }
+            for (String name : new String[]{"canAddFluid", "canAdd", "isFluidAllowed", "isFluidValid"}) {
+                Method m = findOptionalMethod(tank.getClass(), name, softFluidStackClass);
+                if (m != null) {
+                    Object res = m.invoke(tank, sfStack);
+                    if (res instanceof Boolean b) return b;
+                    if (res instanceof Number n) return n.intValue() > 0;
+                }
+            }
+            Method canAddWithAmt = findOptionalMethod(tank.getClass(), "canAddFluid", softFluidStackClass, int.class);
+            if (canAddWithAmt != null) {
+                Object res = canAddWithAmt.invoke(tank, sfStack, 1);
+                if (res instanceof Boolean b) return b;
+                if (res instanceof Number n) return n.intValue() > 0;
+            }
+        } catch (Throwable ignored) {
+            return null;
+        }
+        return null;
     }
 
     private static int tryAddOneToTank(Object tank, Object sfStack, int beforeCount) throws Exception {
@@ -224,13 +359,17 @@ public final class SupplementariesCompat {
         if (stack.isEmpty()) {
             return EventResult.pass();
         }
-        boolean isMultiUse = stack.getItem() instanceof MultiUsePotionItem;
+        boolean isMultiUsePotion = stack.getItem() instanceof MultiUsePotionItem;
+        boolean isMultiUseFluid = stack.getItem() instanceof MultiUseFluidBottleItem;
         boolean isEmptyBottle = PotionStackAdapter.isEmptyMultiUseBottle(stack);
-        if (!isMultiUse && !isEmptyBottle) {
+        if (!isMultiUsePotion && !isMultiUseFluid && !isEmptyBottle) {
             return EventResult.pass();
         }
 
         Level level = player.level();
+        if (!level.mayInteract(player, pos)) {
+            return EventResult.pass();
+        }
         BlockState state = level.getBlockState(pos);
         if (!SUPPLEMENTARIES_JAR_ID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()))) {
             return EventResult.pass();
@@ -256,105 +395,295 @@ public final class SupplementariesCompat {
             boolean tankEmpty = isFluidEmpty(currentFluid);
             int count = tankEmpty ? 0 : getTankCount(tank, currentFluid);
             int capacity = getTankCapacity(tank);
+            ResourceLocation existingFluidId = null;
+            if (!tankEmpty) {
+                ResourceKey<?> existingKey = (ResourceKey<?>) softFluidStackFluidKeyMethod.invoke(currentFluid);
+                existingFluidId = existingKey != null ? existingKey.location() : null;
+            }
 
-            // Shift + RMB with filled MultiUsePotionItem -> pour 1 sip into jar (never drink)
+            // ── Shift + RMB -> pour 1 sip into jar (never drink / never dump beside jar) ──
             if (player.isShiftKeyDown()) {
-                if (!(stack.getItem() instanceof MultiUsePotionItem multi)
-                        || PotionStackAdapter.isEmptyPotion(stack)
-                        || multi.getSipsLeft(stack) <= 0) {
+                if (isMultiUsePotion) {
+                    return handlePourPotionIntoJar(
+                            level, pos, state, be, player, hand, stack,
+                            (MultiUsePotionItem) stack.getItem(),
+                            tank, currentFluid, tankEmpty, existingFluidId, count, capacity
+                    );
+                }
+                if (isMultiUseFluid) {
+                    return handlePourFluidIntoJar(
+                            level, pos, state, be, player, hand, stack,
+                            (MultiUseFluidBottleItem) stack.getItem(),
+                            tank, tankEmpty, existingFluidId, count, capacity
+                    );
+                }
+                return EventResult.pass();
+            }
+
+            // ── Plain RMB -> scoop 1 sip from jar ─────────────────────────────────
+            if (tankEmpty || count <= 0 || existingFluidId == null) {
+                return EventResult.pass();
+            }
+
+            // 1. Potion jar -> empty flask or matching non-full MultiUsePotionItem
+            if (SOFT_FLUID_POTION_ID.equals(existingFluidId)) {
+                if (!isMultiUsePotion && !isEmptyBottle) {
                     return EventResult.pass();
                 }
-
-                PotionContents incomingContents = stack.get(DataComponents.POTION_CONTENTS);
-                if (incomingContents == null || CreatePotionHelper.extractEffects(incomingContents).isEmpty()) {
-                    return EventResult.interruptFalse();
-                }
-
-                if (!tankEmpty) {
-                    ResourceKey<?> existingKey = (ResourceKey<?>) softFluidStackFluidKeyMethod.invoke(currentFluid);
-                    if (!SOFT_FLUID_POTION_ID.equals(existingKey.location())) {
-                        return EventResult.interruptFalse();
-                    }
-                    PotionContents existingContents = currentFluid instanceof DataComponentHolder holder
-                            ? holder.get(DataComponents.POTION_CONTENTS)
-                            : null;
-                    if (!CreatePotionHelper.effectsMatch(existingContents, incomingContents)) {
-                        return EventResult.interruptFalse();
-                    }
-                    if (capacity > 0 && count >= capacity) {
-                        return EventResult.interruptFalse();
-                    }
+                PotionContents jarContents = currentFluid instanceof DataComponentHolder holder
+                        ? holder.get(DataComponents.POTION_CONTENTS)
+                        : null;
+                ItemStack filled = CreatePotionHelper.applyFillToBottle(stack, jarContents);
+                if (filled.isEmpty()) {
+                    return EventResult.pass();
                 }
 
                 if (level.isClientSide) {
                     return EventResult.interruptTrue();
                 }
 
-                Component displayName = CreatePotionHelper.getPotionDisplayName(stack, incomingContents);
-                Object sfStack = createPotionSoftFluidStack(level, 1, incomingContents, displayName);
-                if (sfStack == null) {
-                    return EventResult.interruptFalse();
+                if (!tryRemoveOneFromTank(tank, currentFluid, count)) {
+                    return EventResult.pass();
                 }
 
-                int added = tryAddOneToTank(tank, sfStack, count);
-                if (added <= 0) {
-                    return EventResult.interruptFalse();
-                }
-
-                if (!player.getAbilities().instabuild) {
-                    ItemStack updated = CreatePotionHelper.applyDrainFromBottle(stack);
-                    if (!updated.isEmpty()) {
-                        player.setItemInHand(hand, updated);
-                    }
-                }
-                level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                applyScoopedStack(player, hand, stack, filled);
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
                 be.setChanged();
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
                 return EventResult.interruptTrue();
             }
 
-            // Plain RMB on a potion-filled jar -> scoop 1 sip into empty or matching non-full MultiUsePotionItem
-            if (tankEmpty || count <= 0) {
+            // 2. Water / honey / milk / lava jar -> empty flask or partial matching MultiUseFluidBottleItem
+            MultiUseFluidBottleItem.FluidKind jarKind = getFluidKindForSoftFluidId(existingFluidId);
+            if (jarKind == null) {
                 return EventResult.pass();
             }
-            ResourceKey<?> existingKey = (ResourceKey<?>) softFluidStackFluidKeyMethod.invoke(currentFluid);
-            if (!SOFT_FLUID_POTION_ID.equals(existingKey.location())) {
-                return EventResult.pass();
-            }
-            PotionContents jarContents = currentFluid instanceof DataComponentHolder holder
-                    ? holder.get(DataComponents.POTION_CONTENTS)
-                    : null;
-            ItemStack filled = CreatePotionHelper.applyFillToBottle(stack, jarContents);
-            if (filled.isEmpty()) {
-                return EventResult.pass();
-            }
-
-            if (level.isClientSide) {
-                return EventResult.interruptTrue();
-            }
-
-            if (!tryRemoveOneFromTank(tank, currentFluid, count)) {
-                return EventResult.pass();
-            }
-
-            if (stack.getCount() <= 1) {
-                player.setItemInHand(hand, filled);
-            } else {
-                stack.consume(1, player);
-                if (!player.getInventory().add(filled)) {
-                    player.drop(filled, false);
-                }
-            }
-            level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-            be.setChanged();
-            level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
-            return EventResult.interruptTrue();
+            return handleScoopFluidFromJar(
+                    level, pos, state, be, player, hand, stack,
+                    jarKind, tank, currentFluid, count
+            );
         } catch (Throwable ignored) {
             return EventResult.pass();
         }
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static EventResult handlePourPotionIntoJar(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            BlockEntity be,
+            Player player,
+            InteractionHand hand,
+            ItemStack stack,
+            MultiUsePotionItem multi,
+            Object tank,
+            @Nullable Object currentFluid,
+            boolean tankEmpty,
+            @Nullable ResourceLocation existingFluidId,
+            int count,
+            int capacity
+    ) throws Exception {
+        if (PotionStackAdapter.isEmptyPotion(stack) || multi.getSipsLeft(stack) <= 0) {
+            return EventResult.pass();
+        }
+
+        PotionContents incomingContents = stack.get(DataComponents.POTION_CONTENTS);
+        if (incomingContents == null || CreatePotionHelper.extractEffects(incomingContents).isEmpty()) {
+            return EventResult.interruptFalse();
+        }
+
+        if (!tankEmpty) {
+            if (!SOFT_FLUID_POTION_ID.equals(existingFluidId)) {
+                return EventResult.interruptFalse();
+            }
+            PotionContents existingContents = currentFluid instanceof DataComponentHolder holder
+                    ? holder.get(DataComponents.POTION_CONTENTS)
+                    : null;
+            if (!CreatePotionHelper.effectsMatch(existingContents, incomingContents)) {
+                return EventResult.interruptFalse();
+            }
+            if (capacity > 0 && count >= capacity) {
+                return EventResult.interruptFalse();
+            }
+        }
+
+        if (level.isClientSide) {
+            return EventResult.interruptTrue();
+        }
+
+        Component displayName = CreatePotionHelper.getPotionDisplayName(stack, incomingContents);
+        Object sfStack = createPotionSoftFluidStack(level, 1, incomingContents, displayName);
+        if (sfStack == null) {
+            return EventResult.pass();
+        }
+
+        int added = tryAddOneToTank(tank, sfStack, count);
+        if (added <= 0) {
+            return EventResult.interruptFalse();
+        }
+
+        if (!player.getAbilities().instabuild) {
+            ItemStack updated = CreatePotionHelper.applyDrainFromBottle(stack);
+            if (!updated.isEmpty()) {
+                player.setItemInHand(hand, updated);
+            }
+        }
+        level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        be.setChanged();
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
+        return EventResult.interruptTrue();
+    }
+
+    private static EventResult handlePourFluidIntoJar(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            BlockEntity be,
+            Player player,
+            InteractionHand hand,
+            ItemStack stack,
+            MultiUseFluidBottleItem fluidBottle,
+            Object tank,
+            boolean tankEmpty,
+            @Nullable ResourceLocation existingFluidId,
+            int count,
+            int capacity
+    ) throws Exception {
+        int sips = fluidBottle.getSipsLeft(stack);
+        if (sips <= 0) {
+            return EventResult.interruptFalse();
+        }
+
+        MultiUseFluidBottleItem.FluidKind kind = fluidBottle.getFluidKind();
+        ResourceLocation targetFluidId = getSoftFluidId(kind);
+
+        if (!tankEmpty) {
+            if (!targetFluidId.equals(existingFluidId)) {
+                return EventResult.interruptFalse();
+            }
+            if (capacity > 0 && count >= capacity) {
+                return EventResult.interruptFalse();
+            }
+        }
+
+        Object sfStack = createFluidSoftFluidStack(level, kind, 1);
+        if (sfStack == null) {
+            return EventResult.pass();
+        }
+
+        Boolean canAccept = canTankAcceptFluid(tank, sfStack);
+        if (Boolean.FALSE.equals(canAccept)) {
+            // If the installed Supplementaries jar refuses this fluid (e.g., lava), pass cleanly without consuming
+            return EventResult.pass();
+        }
+
+        if (level.isClientSide) {
+            return EventResult.interruptTrue();
+        }
+
+        int added = tryAddOneToTank(tank, sfStack, count);
+        if (added <= 0) {
+            return kind == MultiUseFluidBottleItem.FluidKind.LAVA
+                    ? EventResult.pass()
+                    : EventResult.interruptFalse();
+        }
+
+        fluidBottle.consumeOneSip(player, hand, stack);
+        level.playSound(
+                null,
+                pos,
+                kind == MultiUseFluidBottleItem.FluidKind.LAVA ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BOTTLE_EMPTY,
+                SoundSource.BLOCKS,
+                1.0F,
+                1.0F
+        );
+        be.setChanged();
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
+        return EventResult.interruptTrue();
+    }
+
+    private static EventResult handleScoopFluidFromJar(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            BlockEntity be,
+            Player player,
+            InteractionHand hand,
+            ItemStack stack,
+            MultiUseFluidBottleItem.FluidKind jarKind,
+            Object tank,
+            Object currentFluid,
+            int count
+    ) throws Exception {
+        if (PotionStackAdapter.isEmptyMultiUseBottle(stack)) {
+            // getFilledBottleFor returns null for small/medium flasks on LAVA
+            Item filledItem = MultiUseFluidBottleItem.getFilledBottleFor(stack.getItem(), jarKind);
+            if (!(filledItem instanceof MultiUseFluidBottleItem targetBottle)) {
+                return EventResult.pass();
+            }
+            if (level.isClientSide) {
+                return EventResult.interruptTrue();
+            }
+            if (!tryRemoveOneFromTank(tank, currentFluid, count)) {
+                return EventResult.pass();
+            }
+            ItemStack filled = MultiUseFluidBottleItem.createFilledStack(targetBottle, 1);
+            applyScoopedStack(player, hand, stack, filled);
+            level.playSound(
+                    null,
+                    pos,
+                    jarKind == MultiUseFluidBottleItem.FluidKind.LAVA ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BOTTLE_FILL,
+                    SoundSource.BLOCKS,
+                    1.0F,
+                    1.0F
+            );
+            be.setChanged();
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
+            return EventResult.interruptTrue();
+        }
+
+        if (stack.getItem() instanceof MultiUseFluidBottleItem heldBottle
+                && heldBottle.getFluidKind() == jarKind) {
+            int sips = heldBottle.getSipsLeft(stack);
+            if (sips >= heldBottle.getMaxSips()) {
+                return EventResult.pass();
+            }
+            if (level.isClientSide) {
+                return EventResult.interruptTrue();
+            }
+            if (!tryRemoveOneFromTank(tank, currentFluid, count)) {
+                return EventResult.pass();
+            }
+            heldBottle.setSipsLeft(stack, sips + 1);
+            level.playSound(
+                    null,
+                    pos,
+                    jarKind == MultiUseFluidBottleItem.FluidKind.LAVA ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BOTTLE_FILL,
+                    SoundSource.BLOCKS,
+                    1.0F,
+                    1.0F
+            );
+            be.setChanged();
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
+            return EventResult.interruptTrue();
+        }
+
+        return EventResult.pass();
+    }
+
+    private static void applyScoopedStack(Player player, InteractionHand hand, ItemStack input, ItemStack filled) {
+        if (input.getCount() <= 1 && !player.getAbilities().instabuild) {
+            player.setItemInHand(hand, filled);
+        } else {
+            if (!player.getAbilities().instabuild) {
+                input.consume(1, player);
+            }
+            if (!player.getInventory().add(filled)) {
+                player.drop(filled, false);
+            }
+        }
+    }
+
     public static @Nullable Object createPotionFluidOffer(
             ServerLevel level,
             int amount,
@@ -364,22 +693,8 @@ public final class SupplementariesCompat {
         ensureInitialized();
         if (!available || amount <= 0) return null;
         try {
-            ResourceKey<Registry<Object>> registryKey =
-                    (ResourceKey) ResourceKey.createRegistryKey(SOFT_FLUID_REGISTRY_ID);
-            ResourceKey<Object> potionKey = ResourceKey.create(registryKey, SOFT_FLUID_POTION_ID);
-            Holder<?> potionHolder = level.registryAccess()
-                    .lookupOrThrow(registryKey)
-                    .getOrThrow(potionKey);
-
-            DataComponentPatch.Builder patch = DataComponentPatch.builder()
-                    .set(DataComponents.POTION_CONTENTS, CreatePotionHelper.copyContents(contents));
-            if (displayName != null) {
-                Component copy = displayName.copy();
-                patch.set(DataComponents.CUSTOM_NAME, copy);
-                patch.set(DataComponents.ITEM_NAME, copy);
-            }
-
-            Object sfStack = softFluidStackOfMethod.invoke(null, potionHolder, amount, patch.build());
+            Object sfStack = createPotionSoftFluidStack(level, amount, contents, displayName);
+            if (sfStack == null) return null;
             return fluidOfferOfMethod.invoke(null, sfStack);
         } catch (Throwable ignored) {
             return null;

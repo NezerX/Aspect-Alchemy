@@ -12,10 +12,13 @@
   ],
   "mixins": [
     "AbstractCauldronBlockMixin",
+    "AbstractFurnaceBlockEntityMixin",
     "BlockBehaviourMixin",
     "BrewingStandBlockEntityMixin",
     "BrewingStandMenuMixin",
     "BrewingStandMenuPotionSlotMixin",
+    "DispenserBlockMixin",
+    "FurnaceFuelSlotMixin",
     "LayeredCauldronBlockMixin",
     "LivingEntityMixin",
     "PistonBaseBlockMixin",

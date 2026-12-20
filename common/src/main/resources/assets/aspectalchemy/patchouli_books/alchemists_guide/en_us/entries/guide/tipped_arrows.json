@@ -9,8 +9,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Coating Arrows",
-      "text": "A brewed Water Cauldron (or one filled with a pumped potion) can tip regular arrows directly.$(br2)• $(6)Right-click$(0) the cauldron holding arrows—or $(6)drop$(0) them straight into the brew.$(br)• Each water level tips up to $(6)32 arrows$(0) by default (configurable via $(o)arrowsPerLevel$(0)).$(br)• Tipped arrows carry the brew's active effects and custom name."
+      "title": "Coating Shafts",
+      "text": "A finished cauldron lends its blessing to bare shafts.$(br2)Dip plain arrows directly—or toss a quiverful into the simmering pool. Each measure of water coats a generous bundle, imbuing every point with the brew's true name and lingering power."
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "name": "Flechas com Efeito",
+  "name": "Flechas",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:tipped_arrow",
   "sortnum": 1,
@@ -9,8 +9,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Revestir Flechas",
-      "text": "Um caldeirão com água já preparado (ou cheio com poção bombeada) pode aplicar efeitos diretamente em flechas comuns.$(br2)• Clique com o $(6)botão direito$(0) com flechas ou $(6)jogue-as$(0) dentro da mistura.$(br)• Cada nível de água prepara até $(6)32 flechas$(0) por padrão (configurável em $(o)arrowsPerLevel$(0)).$(br)• As flechas recebem os efeitos ativos e o nome da poção."
+      "title": "Banhar flechas",
+      "text": "Um caldo pronto empresta sua força às hastes nuas.$(br2)Mergulhe flechas comuns ou jogue um feixe no caldeirão. Cada medida molha um bom punhado, gravando em cada ponta o vigor e o nome da poção."
     }
   ]
 }

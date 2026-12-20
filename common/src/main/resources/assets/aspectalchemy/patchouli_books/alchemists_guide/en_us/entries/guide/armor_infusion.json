@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate[dyed_color=8171462]",
-      "title": "Potion-Infused Armor",
-      "text": "Player leather armor and dyeable animal armor (such as $(6)Leather Horse Armor$(0), $(6)Wolf Armor$(0), and compatible armor in newer versions like Nautilus Armor) can be steeped in a brewed Water Cauldron with no dye.$(br2)Right-click with the armor—or toss it in—while the cauldron is $(6)completely full (3/3 water)$(0). Infusion $(6)consumes all 3 levels$(0), tints the armor, and binds the brew's effects."
+      "title": "Steeped Hide",
+      "text": "Supple leather armor—along with dyed horse barding, wolf hides, and kindred gear—can be steeped inside a pure brewed cauldron.$(br2)Only a $(6)brimful basin$(0) holds enough essence: the armor drinks the entire vessel, taking its color and binding the brew's blessing."
     },
     {
       "type": "patchouli:text",
-      "title": "Resonance & Limits",
-      "text": "Binding magic into armor weakens its potency. Every infused effect loses $(6)1 level (-1 amplifier)$(0):$(br2)• Only $(6)Level II+$(0) brews transfer (Level II → I, Level III → II).$(br)• $(6)Level I$(0) and $(6)instantaneous$(0) effects (Instant Health or Damage) cannot be infused.$(br)• Effects refresh periodically on both players and armored mobs.$(br2)If the cauldron holds dye, armor is simply dyed to match the water."
+      "title": "Gentle Binding",
+      "text": "Thread and hide soften whatever magic they hold; every steeped enchantment loses one tier of strength.$(br2)$(li)Only $(6)Tier II or higher$(0) endures (II becomes I, III becomes II).$(li)Tier I and sudden cures or harms fade before binding.$(li)If pigment floats in the basin, the hide is simply dyed."
     }
   ]
 }

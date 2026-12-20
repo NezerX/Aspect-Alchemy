@@ -24,27 +24,28 @@ Every ingredient holds hidden status effects called **"aspects."** Combine ingre
   - **3 matching aspects** → Level II (cap for regular ingredients)
   - **Level III** → Requires a rare double-aspect ingredient (e.g., Echo Shard, Wither Rose, Torchflower, or Pitcher Plant)
 - **Capacity:** Up to **3 unique ingredients** per brew cycle.
-- **Full-Cauldron Completion:** Brewing completes only when the cauldron is full (`LEVEL == 3`).
-- **Smooth Transitions & Pistons:** Water color interpolates smoothly when adding a new ingredient to an already brewed cauldron, and pushing/pulling cauldrons with pistons preserves all contents and brew state.
+- **Full-Cauldron Completion:** Brewing completes only when the cauldron is full (`LEVEL == 3`); adding cold water cools unfinished brews by `60` ticks per level.
+- **Container Returns:** Container ingredients (`Milk Bucket`, `Honey Bottle`, `Dragon's Breath`, vanilla stews/soups, and modded crafting remainders) return their empty containers on right-click, Q-throw, and dispenser insertion.
+- **Smooth Transitions, Spills & Pistons:** Water color interpolates smoothly during boiling and dyeing; breaking a brewed or dyed cauldron releases a temporary water-like spill (extinguishing fire/campfires/candles, washing fragile blocks with drops, and staining adjacent dyeables for dye-only spills); pushing/pulling cauldrons with pistons preserves all contents and state.
 
-### Effect Neutralization
+### Potion Neutralizer (Effect Neutralization)
 
-Right-click a brewed Water Cauldron with **exactly 1 bottle** of a vanilla potion carrying an opposing effect to purify the brew:
+The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (still searchable as `Brewing Stand` via its subtitle tooltip, fueled by Blaze Powder) and dedicated exclusively to neutralizing unwanted potion effects:
 
-- Consumes 1 potion into an empty Glass Bottle without increasing the cauldron's water level.
-- Removes only the matching opposing effect(s) — **never adds new effects**.
-- Plays a fizz sound with smoke/steam particles and persists across saves/reloads.
+- **2× Speed & Level-by-Level Subtraction:** Completes in `200` ticks (10s), subtracting opposing effects level by level (e.g., Strength III + Weakness I → Strength II) — **never adds new effects**.
+- **Exact 1-Sip Drain & Unstable Reactions:** Multi-use neutralizers in the right slot lose `1` sip per cycle; recipient potions in the left slot preserve their sips. Over-strong neutralizers or unmatched impurities generate instability, triggering up to 3 random ±1 shifts on remaining effects.
 - **Standard pairs:** Speed ↔ Slowness, Strength ↔ Weakness, Instant Health ↔ Instant Damage, Night Vision ↔ Blindness, Haste ↔ Mining Fatigue, Luck ↔ Unluck, Levitation ↔ Slow Falling.
 - **Soft pairs:** Wither ↔ Regeneration, Poison ↔ Regeneration.
 
-### Bathing, Bottles, Arrows & Dyeing
+### Bathing, Multi-Use Bottles, Arrows, Dyeing & Automation
 
 | Feature | Description |
 |---|---|
 | **Bathing** | Players standing inside a brewed cauldron stack effect duration (`+15s/s`, up to 3 min) with gradual water drain. Mobs receive refreshing effects without draining water. Instant effects drain 1 level per pulse on players. |
-| **Multi-Use Bottles** | Craftable Small, Medium, and Large Alchemical Bottles hold multiple sips from a single potion brew. |
+| **Multi-Use Potion & Fluid Bottles** | Reinforced Small (2), Medium (3), and Large (4 sips) flasks hold potions, **Water**, **Honey**, **Milk**, and fire-resistant **Lava** (Large only). Uniform controls: **RMB** scoops/collects/drinks/uses (beehives, cows/goats, dirt → mud); **Shift + RMB** pours into cauldrons or places full `4/4` water/lava sources or Honey Blocks. Includes exact 4-sip Honey Block crafting, Milk Bucket → Milk Bottle recipes, and per-sip Large Lava Bottle furnace fuel (`25` items/sip, `100` total). |
 | **Tipped Arrows** | Right-click or drop regular arrows into a brewed cauldron to tip up to 32 arrows per water level (configurable). |
-| **Dye Cauldrons** | Load dyes into plain Water Cauldrons to mix colors and dye armor, wool, terracotta, banners, candles, carpets, and shulker boxes (automatically defers to Amendments when installed). |
+| **Heat-Free Dye Cauldrons** | Right-click or throw dyes into plain Water Cauldrons without heat (~1s smooth fade) to mix colors and dye armor, wool, terracotta, banners, candles, carpets, and shulker boxes. |
+| **Vanilla Automation** | 6-sided **Dispensers** load ingredients/dyes, fill/scoop water buckets, and bottle vanilla potions (supporting the timer-free comparator `1 → 2` trick). **Potion Neutralizers** use furnace-like hopper sides with smart bottom extraction, furnaces accept `lava_bottle_large` via hoppers, and **Pistons** move active cauldrons atomically. |
 
 ### Armor Infusion
 
@@ -67,10 +68,10 @@ Right-click a brewed Water Cauldron with **exactly 1 bottle** of a vanilla potio
 
 | Mod | Integration |
 |---|---|
-| **Patchouli** | *Alchemist's Guide* covering cauldron basics, tipped arrows, armor infusion, effect neutralization, equipment crafting, and a dynamic ingredient catalog with `!` unseen badges. |
-| **Jade** | Shows boiling status, full-cauldron prompt, loaded ingredients, dye hex swatch, and active effects with icons and Roman numerals. |
-| **Create** | Supports heated Blaze Burners as cauldron heat sources and potion fluid pipe/tank integration. |
-| **Supplementaries / Amendments** | Faucet potion draining/filling, soap cauldron cleaning, and automatic dyeing compat mode (`AUTO` / `ENABLED` / `DISABLED` in `config/aspectalchemy.json`). |
+| **Patchouli** | *Alchemist's Guide* (5 locales) covering cauldron basics, tipped arrows, armor infusion, effect neutralization, equipment crafting, multi-use fluid bottles, vanilla automation, and a dynamic ingredient catalog with `!` unseen badges. |
+| **Jade** | Animated RGB-tinted `water_still` fluid bar with dynamic potion/dye name & volume, single-row `ingredients \| effects` layout, and a live `Boiling · Xs` countdown timer. |
+| **Create** | Heated Blaze Burners as cauldron heat sources, cauldron pipe/tank integration, `#create:upright_on_belt`, and `Item Drain` / `Spout` support (`250 mB` / `20250` droplets per sip) for all 16 multi-use bottles. |
+| **Supplementaries / Amendments** | Universal `supplementaries:jar` RMB / Shift+RMB transfer for potions, water, honey, milk, and lava; faucet potion draining/filling; soap cleaning; and configurable Amendments override/yield parity (`overrideAmendments` & `cauldronDyeingMode` in `config/aspectalchemy.json`). |
 
 ---
 

@@ -1,34 +1,36 @@
 {
-  "name": "Alchemistische Ausrüstung",
+  "name": "Gefäße",
   "category": "aspectalchemy:guide",
   "icon": "aspectalchemy:glass_bottle_medium",
   "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Bevor man mit dem Großen Werk beginnen kann, müssen die richtigen Gefäße vorbereitet werden. Ein gewöhnlicher Eisenkessel dient zum Brauen, während das für die Lagerung von Essenzen benötigte Glas mit Edelmetallen verstärkt werden muss."
+      "text": "Vor dem Großen Werk bedarf es rechter Gefäße. Ein eiserner Kessel dient als Herd, während Glas für lebendige Essenzen nach edlen Metallen verlangt.$(br2)Auch Alltagsflüssigkeiten ruhen darin — siehe $(l:guide/fluid_bottles)Flaschen$(/l) für Honigblöcke und Milch."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "minecraft:cauldron",
-      "title": "Der Braukessel",
-      "text": "Das Fundament deines Labors. Fülle einen gewöhnlichen Kessel mit Wasser und stelle ihn über eine Wärmequelle wie ein Lagerfeuer, Feuer, einen Magmablock oder Lava, um die Aspekt-Transmutation zu beginnen."
+      "title": "Eisenkessel",
+      "text": "Das Herz jeder Werkstatt. Fülle ihn mit Wasser über Lagerfeuer, Feuer, Magma oder Lava, um Aspekte zu wecken."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_small",
-      "text": "Gewöhnliches Glas ist zu zerbrechlich für reine Essenzen. Indem du eine Flasche mit Kupfer verstärkst, erschaffst du ein Gefäß, das in der Lage ist, grundlegende alchemistische Sude zu halten."
+      "title": "Kleine Flasche",
+      "text": "Einfaches Glas springt unter roher Essenz. Mit Kupfer gefasst hält es schlichte Tränke sicher."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_medium",
-      "text": "Die Vergoldung des Glases sorgt für eine höhere Resonanz, sodass die Flasche komplexere Mischungen aufnehmen kann, ohne durch die innere Energie zu zerbersten."
+      "title": "Mittlere Flasche",
+      "text": "Vergoldetes Glas klingt ruhiger als Kupfer und birgt reichere Mischungen ohne Zittern."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_large",
-      "title": "Große alchemistische Flasche",
-      "text": "Der Gipfel der Lagerung. Amethyst- und Diamantsplitter stabilisieren größte Mengen an flüssiger Magie und schaffen ein nahezu perfektes Eindämmungsfeld für die flüchtigsten Elixiere."
+      "title": "Große Flasche",
+      "text": "Die Krönung der Glaskunst. Amethyst und Diamant bändigen große Mengen Magie — und trotzen selbst Lava."
     }
   ]
 }

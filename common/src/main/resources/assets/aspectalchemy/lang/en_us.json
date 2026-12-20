@@ -7,7 +7,6 @@
   "item.aspectalchemy.arrow.prefix.harmful": "Arrow of",
   "item.aspectalchemy.potion.conjunction": "and",
   "item.aspectalchemy.tooltip.aspects": "Discovered aspects:",
-
   "block.aspectalchemy.cauldron.not_boiling": "The cauldron is not boiling",
   "block.aspectalchemy.cauldron.empty": "The cauldron has no active effects",
   "block.aspectalchemy.cauldron.full": "The cauldron is full",
@@ -21,7 +20,7 @@
   "tooltip.aspectalchemy.infused_effects": "Infused effects:",
   "toast.aspectalchemy.aspect_discovered": "Aspect Discovered!",
   "container.aspectalchemy.neutralizer": "Potion Neutralizer",
-
+  "tooltip.aspectalchemy.brewing_stand_alias": "Brewing Stand",
   "item.aspectalchemy.glass_bottle_small": "Small glass bottle",
   "item.aspectalchemy.glass_bottle_medium": "Medium glass bottle",
   "item.aspectalchemy.glass_bottle_large": "Large glass bottle",
@@ -30,12 +29,13 @@
   "item.aspectalchemy.potion_large": "Large potion",
   "item.aspectalchemy.tooltip.sips": "Sips: %s / %s",
   "jade.aspectalchemy.dye": "Dye:",
+  "jade.aspectalchemy.dyed_water": "%s Dyed Water",
+  "jade.aspectalchemy.dyed_water_plain": "Dyed Water",
   "jade.aspectalchemy.effects": "Effects:",
   "jade.aspectalchemy.boiling": "Boiling",
+  "jade.aspectalchemy.boiling_timer": "Boiling · %ds",
   "jade.aspectalchemy.needs_full_cauldron": "Needs full cauldron (3/3 water) to finish",
-
   "item.aspectalchemy.alchemists_guide": "Alchemists Guide",
-
   "effect.aspectalchemy.declined.wither": "Wither",
   "effect.aspectalchemy.declined.invisibility": "Invisibility",
   "effect.aspectalchemy.declined.speed": "Speed",
@@ -71,70 +71,65 @@
   "effect.aspectalchemy.declined.unluck": "Bad Luck",
   "effect.aspectalchemy.declined.dolphins_grace": "Dolphin's Grace",
   "effect.aspectalchemy.declined.hero_of_the_village": "Hero of the Village",
-
   "item.aspectalchemy.potion_small.effect.empty": "Small Water Bottle",
   "item.aspectalchemy.potion_medium.effect.empty": "Medium Water Bottle",
   "item.aspectalchemy.potion_large.effect.empty": "Large Water Bottle",
-
   "item.aspectalchemy.potion_small.effect.swiftness": "Small Potion of Swiftness",
   "item.aspectalchemy.potion_medium.effect.swiftness": "Medium Potion of Swiftness",
   "item.aspectalchemy.potion_large.effect.swiftness": "Large Potion of Swiftness",
-
   "item.aspectalchemy.potion_small.effect.slowness": "Small Potion of Slowness",
   "item.aspectalchemy.potion_medium.effect.slowness": "Medium Potion of Slowness",
   "item.aspectalchemy.potion_large.effect.slowness": "Large Potion of Slowness",
-
   "item.aspectalchemy.potion_small.effect.strength": "Small Potion of Strength",
   "item.aspectalchemy.potion_medium.effect.strength": "Medium Potion of Strength",
   "item.aspectalchemy.potion_large.effect.strength": "Large Potion of Strength",
-
   "item.aspectalchemy.potion_small.effect.healing": "Small Potion of Healing",
   "item.aspectalchemy.potion_medium.effect.healing": "Medium Potion of Healing",
   "item.aspectalchemy.potion_large.effect.healing": "Large Potion of Healing",
-
   "item.aspectalchemy.potion_small.effect.harming": "Small Potion of Harming",
   "item.aspectalchemy.potion_medium.effect.harming": "Medium Potion of Harming",
   "item.aspectalchemy.potion_large.effect.harming": "Large Potion of Harming",
-
   "item.aspectalchemy.potion_small.effect.leaping": "Small Potion of Leaping",
   "item.aspectalchemy.potion_medium.effect.leaping": "Medium Potion of Leaping",
   "item.aspectalchemy.potion_large.effect.leaping": "Large Potion of Leaping",
-
   "item.aspectalchemy.potion_small.effect.regeneration": "Small Potion of Regeneration",
   "item.aspectalchemy.potion_medium.effect.regeneration": "Medium Potion of Regeneration",
   "item.aspectalchemy.potion_large.effect.regeneration": "Large Potion of Regeneration",
-
   "item.aspectalchemy.potion_small.effect.fire_resistance": "Small Potion of Fire Resistance",
   "item.aspectalchemy.potion_medium.effect.fire_resistance": "Medium Potion of Fire Resistance",
   "item.aspectalchemy.potion_large.effect.fire_resistance": "Large Potion of Fire Resistance",
-
   "item.aspectalchemy.potion_small.effect.water_breathing": "Small Potion of Water Breathing",
   "item.aspectalchemy.potion_medium.effect.water_breathing": "Medium Potion of Water Breathing",
   "item.aspectalchemy.potion_large.effect.water_breathing": "Large Potion of Water Breathing",
-
   "item.aspectalchemy.potion_small.effect.invisibility": "Small Potion of Invisibility",
   "item.aspectalchemy.potion_medium.effect.invisibility": "Medium Potion of Invisibility",
   "item.aspectalchemy.potion_large.effect.invisibility": "Large Potion of Invisibility",
-
   "item.aspectalchemy.potion_small.effect.night_vision": "Small Potion of Night Vision",
   "item.aspectalchemy.potion_medium.effect.night_vision": "Medium Potion of Night Vision",
   "item.aspectalchemy.potion_large.effect.night_vision": "Large Potion of Night Vision",
-
   "item.aspectalchemy.potion_small.effect.poison": "Small Potion of Poison",
   "item.aspectalchemy.potion_medium.effect.poison": "Medium Potion of Poison",
   "item.aspectalchemy.potion_large.effect.poison": "Large Potion of Poison",
-
   "item.aspectalchemy.potion_small.effect.weakness": "Small Potion of Weakness",
   "item.aspectalchemy.potion_medium.effect.weakness": "Medium Potion of Weakness",
   "item.aspectalchemy.potion_large.effect.weakness": "Large Potion of Weakness",
-
   "item.aspectalchemy.potion_small.effect.slow_falling": "Small Potion of Slow Falling",
   "item.aspectalchemy.potion_medium.effect.slow_falling": "Medium Potion of Slow Falling",
   "item.aspectalchemy.potion_large.effect.slow_falling": "Large Potion of Slow Falling",
-
   "commands.aspectalchemy.discovery.grant_all": "Granted all aspect discoveries to %s player(s)",
   "commands.aspectalchemy.discovery.grant_item": "Granted %s aspect discoveries to %s player(s)",
   "commands.aspectalchemy.discovery.revoke_item": "Revoked %s aspect discoveries from %s player(s)",
   "commands.aspectalchemy.discovery.reset": "Reset all aspect discoveries for %s player(s)",
-  "commands.aspectalchemy.discovery.no_aspects": "Item %s has no registered aspects"
+  "commands.aspectalchemy.discovery.no_aspects": "Item %s has no registered aspects",
+  "item.aspectalchemy.tooltip.lava_warning": "Definitely not for drinking...",
+  "item.aspectalchemy.water_bottle_small": "Small Water Bottle",
+  "item.aspectalchemy.water_bottle_medium": "Medium Water Bottle",
+  "item.aspectalchemy.water_bottle_large": "Large Water Bottle",
+  "item.aspectalchemy.honey_bottle_small": "Small Honey Bottle",
+  "item.aspectalchemy.honey_bottle_medium": "Medium Honey Bottle",
+  "item.aspectalchemy.honey_bottle_large": "Large Honey Bottle",
+  "item.aspectalchemy.lava_bottle_large": "Large Lava Bottle",
+  "item.aspectalchemy.milk_bottle_small": "Small Milk Bottle",
+  "item.aspectalchemy.milk_bottle_medium": "Medium Milk Bottle",
+  "item.aspectalchemy.milk_bottle_large": "Large Milk Bottle"
 }

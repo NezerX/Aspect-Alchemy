@@ -28,6 +28,8 @@ import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModDataComponents;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.init.ModRecipes;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
 import org.slf4j.Logger;
@@ -52,6 +54,7 @@ public class AspectAlchemyMod {
         ModBlocks.register();
         ModBlockEntities.register();
         ModItems.register();
+        ModRecipes.register();
         initDyeableItems();
         ReloadListenerRegistry.register(
                 PackType.SERVER_DATA,
@@ -60,6 +63,9 @@ public class AspectAlchemyMod {
         );
         LifecycleEvent.SERVER_STARTED.register(AspectReloadListener::onTagsBoundAndReloaded);
         InteractionEvent.RIGHT_CLICK_BLOCK.register(SupplementariesCompat::onRightClickBlock);
+        InteractionEvent.RIGHT_CLICK_BLOCK.register(MultiUseFluidBottleItem::onRightClickBlock);
+        InteractionEvent.RIGHT_CLICK_ITEM.register(MultiUseFluidBottleItem::onRightClickItem);
+        InteractionEvent.INTERACT_ENTITY.register(MultiUseFluidBottleItem::onInteractEntity);
         TickEvent.SERVER_LEVEL_POST.register(CauldronManager::tickServerLevel);
         AspectAlchemyCommands.register();
         PlayerEvent.PLAYER_JOIN.register(player -> {

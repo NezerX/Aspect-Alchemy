@@ -1,5 +1,5 @@
 {
-  "name": "Flechas con Efecto",
+  "name": "Flechas",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:tipped_arrow",
   "sortnum": 1,
@@ -9,8 +9,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Impregnar Flechas",
-      "text": "Un caldero con agua ya preparado (o lleno de una poción bombeada) puede impregnar flechas comunes directamente.$(br2)• Haz $(6)clic derecho$(0) con flechas o $(6)arrójalas$(0) dentro del brebaje.$(br)• Cada nivel de agua impregna hasta $(6)32 flechas$(0) por defecto (configurable con $(o)arrowsPerLevel$(0)).$(br)• Las flechas adquieren los efectos activos y el nombre del brebaje."
+      "title": "Flechas teñidas",
+      "text": "Un brebaje terminado presta su fuerza a la madera desnuda.$(br2)Sumerge flechas comunes o deja caer un haz en el caldero. Cada medida empapa un buen puñado, dejando en cada punta el poder y nombre de la poción."
     }
   ]
 }

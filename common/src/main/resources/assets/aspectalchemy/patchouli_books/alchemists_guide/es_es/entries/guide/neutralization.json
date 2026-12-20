@@ -1,18 +1,28 @@
 {
-  "name": "Neutralización de Efectos",
+  "name": "Neutralizador",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:brewing_stand",
   "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Soporte para Pociones",
-      "text": "El $(6)Soporte para pociones$(0) común (alimentado con Polvo de blaze) ahora está dedicado exclusivamente a neutralizar efectos no deseados:$(br2)• $(6)Ranura izquierda$(0): Poción receptora.$(br)• $(6)Ranura derecha$(0): Neutralizador (pasa a frasco vacío).$(br)• $(6)Ranura central$(0): Sin uso por ahora.$(br2)Los efectos se restan $(6)nivel por nivel$(0) (ej.: Fuerza III + Debilidad I → Fuerza II), sin añadir efectos nuevos. Las botellas multiuso se procesan enteras."
+      "title": "El Aparato",
+      "text": "Aunque la gente aún lo llama soporte para pociones, este ingenio avivado por blaze sirve ahora a un arte más sutil: depurar brebajes.$(br2)Trabaja al $(6)doble de paso$(0) que antaño. La poción a limpiar va a la $(6)izquierda$(0), y la opuesta a la $(6)derecha$(0)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Depuración",
+      "text": "Cada ciclo apura solo $(6)un sorbo$(0) del frasco derecho, devolviendo vidrio vacío al agotarse. El izquierdo conserva sus tragos.$(br2)Las fuerzas opuestas se restan $(6)grado a grado$(0) —Fuerza III ante Debilidad I deja Fuerza II— sin añadir efectos nuevos."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Inestabilidad",
+      "text": "Cuida la medida. Un purificador excesivo o una impureza ajena turban la mezcla, alzando humo oscuro y moviendo al azar los efectos restantes.$(br2)Para tolvas bajo este aparato, consulta $(l:guide/automation)Mecanismos$(/l)."
     },
     {
       "type": "patchouli:text",
       "title": "Pares Opuestos",
-      "text": "$(l)Pares estándar:$()$(br)• Velocidad ↔ Lentitud$(br)• Fuerza ↔ Debilidad$(br)• Curación instantánea ↔ Daño instantáneo$(br)• Visión nocturna ↔ Ceguera$(br)• Prisa ↔ Fatiga minera$(br)• Suerte ↔ Mala suerte$(br)• Levitación ↔ Caída lenta$(br2)$(l)Pares suaves:$()$(br)• Descomposición ↔ Regeneración$(br)• Veneno ↔ Regeneración"
+      "text": "$(l)Opuestos Puros$()$(br)• Velocidad ↔ Lentitud$(br)• Fuerza ↔ Debilidad$(br)• Salud ↔ Daño$(br)• Visión Noct. ↔ Ceguera$(br)• Prisa ↔ Fatiga$(br)• Suerte ↔ Mala Suerte$(br)• Levitación ↔ Caída L.$(br2)$(l)Pares Suaves$()$(br)• Wither ↔ Regen.$(br)• Veneno ↔ Regen."
     }
   ]
 }

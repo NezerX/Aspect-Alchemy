@@ -35,7 +35,7 @@ public abstract class BlockBehaviourMixin {
             if (!newState.is(Blocks.CAULDRON)
                     && cauldron != null
                     && (!cauldron.getActiveEffects().isEmpty() || cauldron.hasLoadedDye())) {
-                CauldronManager.spawnSpillEffect(serverLevel, pos, cauldron);
+                CauldronManager.spawnSpillEffect(serverLevel, pos, state, newState, cauldron);
             }
             data.remove(serverLevel, pos);
         }

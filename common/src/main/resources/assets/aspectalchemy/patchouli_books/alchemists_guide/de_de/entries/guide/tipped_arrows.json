@@ -1,5 +1,5 @@
 {
-  "name": "Getränkte Pfeile",
+  "name": "Pfeile",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:tipped_arrow",
   "sortnum": 1,
@@ -9,8 +9,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Pfeile beschichten",
-      "text": "Ein gebrauter Wasserkessel (oder ein mit Trank befüllter) kann gewöhnliche Pfeile direkt tränken.$(br2)• $(6)Rechtsklicke$(0) den Kessel mit Pfeilen oder $(6)wirf$(0) sie direkt hinein.$(br)• Jede Wasserstufe tränkt standardmäßig bis zu $(6)32 Pfeile$(0) (konfigurierbar über $(o)arrowsPerLevel$(0)).$(br)• Getränkte Pfeile erhalten die Effekte und den Namen des Gebräus."
+      "title": "Pfeile tränken",
+      "text": "Ein fertiger Sud schenkt kahlen Pfeilen seine Gabe.$(br2)Tauche gewöhnliche Pfeile direkt ein oder wirf ein Bündel ins Becken. Ein Maß Wasser benetzt eine stattliche Zahl und prägt jede Spitze mit Kraft und Namen des Tranks."
     }
   ]
 }

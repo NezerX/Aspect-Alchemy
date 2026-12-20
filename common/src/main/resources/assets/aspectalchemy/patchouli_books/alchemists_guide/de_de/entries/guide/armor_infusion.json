@@ -1,5 +1,5 @@
 {
-  "name": "Rüstungsinfusion",
+  "name": "Rüstung",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:leather_chestplate",
   "sortnum": 2,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate[dyed_color=8171462]",
-      "title": "Trankgetränkte Rüstung",
-      "text": "Spieler-Lederrüstung und färbbare Tierrüstung (wie $(6)Leder-Pferderüstung$(0), $(6)Wolfsrüstung$(0) und kompatible Rüstungen neuerer Versionen wie Nautilusrüstung) können in einem gebrauten Wasserkessel ohne Farbstoff infundiert werden.$(br2)Rechtsklicke mit dem Teil oder wirf es in einen $(6)vollständig gefüllten Kessel (3/3 Wasser)$(0). Die Infusion $(6)verbraucht alle 3 Stufen$(0), färbt die Rüstung und bindet die Effekte."
+      "title": "Getränktes Leder",
+      "text": "Geschmeidiges Leder — samt Pferde-, Wolfs- und verwandtem Zeug — lässt sich in einem reinen Sud tränken.$(br2)Nur ein $(6)randvoller Kessel$(0) birgt genug Kraft: Die Rüstung trinkt ihn ganz leer, nimmt seine Farbe an und bindet seinen Segen."
     },
     {
       "type": "patchouli:text",
-      "title": "Stärke & Grenzen",
-      "text": "Die Bindung schwächt die Wirkung. Jeder Effekt sinkt um $(6)1 Stufe (-1 Verstärker)$(0):$(br2)• Nur Effekte ab $(6)Stufe II$(0) werden übertragen (II → I, III → II).$(br)• $(6)Stufe I$(0) und $(6)sofortige$(0) Effekte (Sofortheilung oder Sofortschaden) sind ausgeschlossen.$(br)• Effekte erneuern sich regelmäßig bei Spielern und gerüsteten Kreaturen.$(br2)Enthält der Kessel Farbstoff, wird die Rüstung lediglich gefärbt."
+      "title": "Sanfte Bindung",
+      "text": "Faden und Haut dämpfen gebundene Magie; jede Wirkung verliert eine Stufe.$(br2)$(li)Nur $(6)Stufe II und höher$(0) überdauert (II wird I, III wird II).$(li)Stufe I sowie jähe Heilung oder Schaden verfliegen.$(li)Liegt Farbstoff im Wasser, färbt das Leder nur um."
     }
   ]
 }

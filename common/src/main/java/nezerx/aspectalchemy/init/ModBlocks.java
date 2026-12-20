@@ -8,9 +8,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.block.AspectCauldronBlock;
 import nezerx.aspectalchemy.block.AspectEmptyCauldronBlock;
+import nezerx.aspectalchemy.block.SpilledPotionBlock;
 
 import java.util.function.Supplier;
 
@@ -31,6 +33,16 @@ public class ModBlocks {
                     .noOcclusion()
                     .strength(2.0f, 3.0f)
                     .requiresCorrectToolForDrops())
+    );
+
+    public static final RegistrySupplier<Block> SPILLED_POTION = BLOCKS.register("spilled_potion",
+            () -> new SpilledPotionBlock(BlockBehaviour.Properties.of()
+                    .noCollission()
+                    .replaceable()
+                    .noOcclusion()
+                    .strength(0.0F)
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY))
     );
 
     private static RegistrySupplier<Block> registerBlock(String name, Supplier<Block> blockSupplier) {

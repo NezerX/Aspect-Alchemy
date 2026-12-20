@@ -1,5 +1,37 @@
 # Changelog
 
+## Aspect Alchemy 2.3.0 (Minecraft 1.21.1)
+
+### Added
+- **Multi-Use Fluid Bottles (10 new items)**: Added Small (2 sips), Medium (3 sips), and Large (4 sips) **Water**, **Honey**, and **Milk** bottles, plus a fire-resistant **Large Lava Bottle** (4 sips), sharing the existing reinforced glass flasks and `sips_left` data component.
+- **Uniform Fluid Bottle Controls & World Interactions**: Standardized controls across all fluid bottles (**RMB** = scoop, collect, drink, or use; **Shift + RMB** = pour or place). Supports world water/lava sources, plain water & lava cauldrons, beehives/bee nests (respecting campfire smoke & bee anger), milking cows/mooshrooms/goats, turning dirt/coarse dirt/rooted dirt into mud, and fluid drinking effects (water extinguishes fire, honey restores 6 hunger & cures Poison, milk clears active effects per sip, lava burns as an easter egg).
+- **Full 4/4 Large-Bottle World Placement**: `Shift + RMB` with a full `4/4` Large bottle on non-cauldron blocks places a water source (waterlogs compatible blocks; evaporates in the Nether), a lava source (`Shift + RMB` on water cauldrons hisses safely without mixing), or a Honey Block (checking unobstructed space), returning an empty Large flask. Partial (`1–3/4`) and Small/Medium flasks refuse safely.
+- **Honey Block Custom Recipe & Milk Bottle Recipes**: Added `HoneyBlockBottleRecipe` consuming exact `4` sips (draining lowest-sip bottles first, preserving leftover sips, returning empty flasks/bottles, and rejecting redundant extra bottles) plus shapeless `milk_bucket` + empty flask → `milk_bottle_*` recipes (returning an empty bucket).
+- **Per-Sip Lava Bottle Furnace Fuel**: `lava_bottle_large` smelts `25` items per sip (`5000` ticks in a Furnace, `2500` in a Blast Furnace/Smoker — `100` items total), decrementing `sips_left` per burn cycle and leaving partially used bottles in the fuel slot until depleted.
+- **Temporary Water-Like Cauldron Spills (`aspectalchemy:spilled_potion`)**: Breaking a brewed or dyed cauldron releases a temporary colored spill that falls straight down before spreading horizontally, extinguishes fire/soul fire, campfires, and candles in place, clears fire on entities, and washes fragile blocks (torches, redstone, repeaters, comparators, crops, etc.) with drops while sparing doors, signs, chests, and cauldrons.
+- **Dye-Only Spill Staining**: Dye-only cauldron spills safely stain adjacent stateless dyeable blocks (wool, carpet, terracotta, concrete, glass/panes, candles) while sparing shulker boxes, banners, beds, candle cakes, and glazed terracotta.
+- **6-Sided Dispenser Cauldron Support**: Dispensers now insert aspect ingredients into heated undyed cauldrons, dye plain water cauldrons without heat, fill/scoop water with `WATER_BUCKET` / `BUCKET`, and fill plain `GLASS_BOTTLE` into vanilla potions (enabling the timer-free comparator `1 → 2` trick). Invalid targets or full remainder slots trigger a safe dry click without ejecting items.
+- **Generalized Empty-Container Returns**: Returning empty containers (`milk_bucket` → bucket, `honey_bottle` / `dragon_breath` → `glass_bottle`, vanilla stews/soups → bowl, and modded crafting remainders) now works uniformly across right-click, thrown-item absorption, and dispensers.
+- **Potion Neutralizer Rename & Furnace-Like Hopper Routing**: Renamed `block.minecraft.brewing_stand` to **Potion Neutralizer** (via `assets/minecraft/lang/*` across all 5 locales) with a searchable `Brewing Stand` tooltip alias, and replaced vanilla Brewing Stand hopper rules with furnace-like `WorldlyContainer` routing (`UP` → slot `0`, sides → slots `2`/`4`, `DOWN` → smart extraction of finished recipients and empty neutralizer flasks).
+- **Patchouli Guidebook Updates (All 5 Locales)**: Added dedicated `Multi-Use Fluid Bottles` (`fluid_bottles.json`) and vanilla-only `Automation` (`automation.json`) entries, and updated `intro.json`, `neutralization.json`, `crafting.json`, and `list.json` across `en_us`, `ru_ru`, `de_de`, `es_es`, and `pt_br`.
+
+### Changed
+- **Heat-Free Cauldron Dyeing & Smooth Fade**: Unified right-click and thrown-item `DyeItem` loading on plain water cauldrons without requiring heat, with a smooth 20-tick (~1s) client-side color transition.
+- **Jade Cauldron Tooltip Overhaul**: Replaced the solid bar with an animated, RGB-tinted `water_still` sprite bar showing the dynamic potion name or nearest OKLab dye name (`%s Dyed Water`) and volume, compacted ingredients & effects onto a single horizontal row (`ingredients | effects`) with a live `Boiling · %ds` countdown, and removed the duplicate dye line.
+
+### Fixed
+- **Jade Fluid Bar Scissor Clipping**: Replaced `GuiGraphics.enableScissor` in `WaterFluidBarElement` with pose-transformed UV-clipped quads so the animated bar renders cleanly at any tooltip position and scale.
+- **Blocked Dyed Cauldron `[ Empty 1B ]` Flash**: Returned `0L` capacity on blocked cauldrons in `CreateFabricCompat` and suppressed Jade's default `Water 1B` bar on active brewed/dyed cauldrons.
+- **Missing Dye-Only Cauldron Spill**: Breaking a dye-only `Blocks.WATER_CAULDRON` now properly spawns a colored spill.
+- **Brewing Stand Rename Override Order**: Moved `block.minecraft.brewing_stand` overrides to `assets/minecraft/lang/*.json` so vanilla language files cannot overwrite the **Potion Neutralizer** name.
+- **NeoForge + Amendments Invisible Water Cauldron**: Guarded `RenderTypeRegistry.register(RenderType.translucent(), Blocks.WATER_CAULDRON)` in `AspectAlchemyClient` and merged `ChunkRenderTypeSet.union(cutout, translucent)` in `AspectAlchemyNeoForgeClient` so `Blocks.WATER_CAULDRON` never loses its `cutout` wall pass on NeoForge.
+- **Amendments Dye Hijacking**: Registered early-priority RMB hooks (`EARLY_DYE_PHASE` on Fabric, `EventPriority.HIGH` on NeoForge) so plain `DyeItem` and fluid-bottle cauldron clicks are handled before Amendments intercepts them.
+
+### Mod Compatibility
+- **Create**: Extended `Item Drain` and `Spout` fluid handlers (`250 mB` / `20250` droplets per sip) and `#create:upright_on_belt` to all 16 multi-use bottles (empty flasks, potions, water, honey, milk, and large lava bottles) using soft registry/tag lookup (`c:honey`, `c:milk`, `minecraft:milk`, `create:honey`, `milk:still_milk`).
+- **Supplementaries**: Extended `supplementaries:jar` universal **RMB** (scoop 1 sip) / **Shift + RMB** (pour 1 sip) transfer to water, honey, milk, and lava (when accepted by the jar's tank) across all compatible bottle sizes with zero compile-time dependency.
+- **Amendments**: Added `overrideAmendments` config (`true` by default) with full `BlockColors`, render-layer, and early interaction parity on Fabric and NeoForge while preserving clean yielding when disabled.
+
 ## Aspect Alchemy 2.2.0 (Minecraft 1.21.1)
 
 ### Added

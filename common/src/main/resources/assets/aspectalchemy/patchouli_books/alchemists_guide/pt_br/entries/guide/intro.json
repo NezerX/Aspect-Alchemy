@@ -1,5 +1,5 @@
 {
-  "name": "Fundamentos do Caldeirão",
+  "name": "O Caldeirão",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:cauldron",
   "sortnum": 0,
@@ -10,15 +10,40 @@
     {
       "type": "patchouli:text",
       "title": "A Grande Obra",
-      "text": "Qualquer $(6)caldeirão com água$(0) comum sobre uma fonte de calor (fogueira, fogo, bloco de magma, lava ou queimador de blaze aceso) pode preparar poções.$(br2)I. Adicione até $(6)3 ingredientes únicos$(0) com o botão direito ou jogando-os dentro.$(br)II. Um aspecto só se manifesta se $(6)pelo menos 2 ingredientes$(0) o compartilharem.$(br)III. A cor muda suavemente ao ferver. É necessário um $(6)caldeirão cheio (3/3 de água)$(0) para concluir; pistões preservam o conteúdo."
+      "text": "Qualquer caldeirão de ferro com água sobre fogueira, fogo, magma ou lava torna-se cadinho da Grande Obra.$(br2)Junte até $(6)três ingredientes distintos$(0). Vasos vazios — baldes, frascos e tigelas — retornam limpos às mãos ou ao chão."
     },
     {
       "type": "patchouli:text",
-      "title": "Potência e Banho",
-      "text": "A força do efeito escala com a ressonância:$(br2)• $(6)Nível I$(0): 2 aspectos iguais.$(br)• $(6)Nível II$(0): 3 aspectos (limite para ingredientes comuns).$(br)• $(6)Nível III$(0): Requer um ingrediente raro de duplo aspecto (Fragmento de eco, Rosa do Wither, Flor-tocha ou Planta-jarro).$(br2)• $(6)Jogadores$(0): Banhar-se acumula $(6)+15s/s$(0) (até 3 min), gastando água gradualmente.$(br)• $(6)Criaturas$(0): Recebem efeitos $(6)sem gastar água$(0).$(br)• $(6)Instantâneos$(0): Consomem 1 nível de água em jogadores."
+      "title": "A Fervura",
+      "text": "Um aspecto só desperta quando $(6)dois ou mais$(0) materiais o partilham. Ao ferver, o matiz desliza suavemente até a cor final.$(br2)Apenas um caldeirão $(6)cheio até a borda$(0) conclui o preparo. Água fria atrasa a fervura inacabada sem estragar as ervas."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Potência",
+      "text": "A força nasce da harmonia:$(br2)$(li)$(6)Grau I$(0): dois aspectos iguais.$(li)$(6)Grau II$(0): três encontros, limite das ervas comuns.$(li)$(6)Grau III$(0): pede raro ingrediente duplo como fragmento de eco, rosa do Wither, flor-tocha ou planta-jarro."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "O Banho",
+      "text": "Banhar-se no caldo pronto marca o corpo.$(br2)$(li)$(6)O viajante$(0) prolonga o efeito enquanto a água desce devagar.$(li)$(6)As criaturas$(0) absorvem a bênção sem gastar o caldeirão.$(li)Forças súbitas consomem uma medida a cada pulso."
     },
     {
       "type": "aspectalchemy:cauldron_colouring"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Tingir a Frio",
+      "text": "Corantes dispensam chama. Misture ou jogue o pigmento na água pura e a cor firma-se em cerca de um segundo.$(br2)Águas tingidas vestem tecidos, couro e argila, e nunca se misturam a poções ativas."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Derrames",
+      "text": "Se o caldeirão se partir, o preparo cai direto antes de espalhar-se pela pedra firme.$(br2)A enxurrada apaga fogo, fogueiras e velas no lugar e leva tochas, redstone e plantações, poupando portas, placas, baús e outros caldeirões."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Manchas",
+      "text": "Água só de corante não guarda magia, mas mancha lã, tapetes, terracota, concreto, vidro, vidraças e velas vizinhos.$(br2)Shulkers, estandartes, camas, bolos com vela e azulejos resistem. Sobre engenhos de redstone, veja $(l:guide/automation)Mecanismos$(/l)."
     }
   ]
 }

@@ -10,11 +10,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import nezerx.aspectalchemy.alchemy.AlchemyConstants;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
@@ -40,36 +42,52 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
         CompoundTag data = accessor.getServerData();
         IElementHelper helper = IElementHelper.get();
 
-        // Compact boiling/heating status indicator
+        // Compact tinted fluid bar replacing Jade's suppressed "Water 1B" line on active cauldrons
+        boolean hasFluidBar = data.contains("FluidBarColor", Tag.TAG_INT) && data.contains("FluidBarLevel", Tag.TAG_INT);
+        if (hasFluidBar) {
+            int barColor = data.getInt("FluidBarColor") & 0x00FFFFFF;
+            int barLevel = Math.clamp(data.getInt("FluidBarLevel"), 1, 3);
+            int mB = barLevel * 250;
+            Component label;
+            if (data.contains("FluidBarNameJson", Tag.TAG_STRING)) {
+                Component parsed = Component.Serializer.fromJson(
+                        data.getString("FluidBarNameJson"),
+                        accessor.getLevel().registryAccess()
+                );
+                label = parsed != null ? Component.literal(parsed.getString()) : Component.translatable("block.minecraft.water");
+            } else {
+                label = Component.translatable("block.minecraft.water");
+            }
+            Component barText = Component.empty()
+                    .append(label.copy().withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" · " + mB + " mB").withStyle(ChatFormatting.GRAY));
+            tooltip.add(JadeClientElements.potionFluidBar(
+                    barLevel / 3.0F,
+                    barText,
+                    barColor,
+                    accessor.getLevel(),
+                    accessor.getPosition()
+            ));
+        }
+
+        // Compact boiling/heating status indicator with countdown timer when actively brewing
         if (data.getBoolean("CauldronBoiling")) {
-            tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+            int remainingSeconds = data.contains("RemainingBoilSeconds", Tag.TAG_INT)
+                    ? data.getInt("RemainingBoilSeconds")
+                    : 0;
+            if (remainingSeconds > 0 && !data.getBoolean("NeedsFullCauldron")) {
+                tooltip.add(Component.translatable("jade.aspectalchemy.boiling_timer", remainingSeconds)
+                        .withStyle(ChatFormatting.GOLD));
+            } else {
+                tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+            }
         }
         if (data.getBoolean("NeedsFullCauldron")) {
             tooltip.add(Component.translatable("jade.aspectalchemy.needs_full_cauldron").withStyle(ChatFormatting.YELLOW));
         }
 
-        // Loaded ingredients as a compact horizontal icon row
-        if (data.contains("CauldronContents", Tag.TAG_LIST)) {
-            ListTag items = data.getList("CauldronContents", Tag.TAG_COMPOUND);
-            List<IElement> icons = new ArrayList<>(items.size());
-            for (int i = 0; i < items.size(); i++) {
-                CompoundTag itemTag = items.getCompound(i);
-                ResourceLocation id = ResourceLocation.tryParse(itemTag.getString("id"));
-                int count = itemTag.getInt("count");
-                if (id != null) {
-                    Item item = BuiltInRegistries.ITEM.get(id);
-                    if (item != Items.AIR) {
-                        icons.add(helper.item(new ItemStack(item, count)));
-                    }
-                }
-            }
-            if (!icons.isEmpty()) {
-                tooltip.add(icons);
-            }
-        }
-
-        // Loaded dye with inline icon and blended hex tint indicator
-        if (data.contains("JadeDye", Tag.TAG_COMPOUND)) {
+        // Loaded dye with inline icon and blended hex tint indicator (skip when fluid bar already shows dye)
+        if (!hasFluidBar && data.contains("JadeDye", Tag.TAG_COMPOUND)) {
             CompoundTag dyeTag = data.getCompound("JadeDye");
             ResourceLocation id = ResourceLocation.tryParse(dyeTag.getString("id"));
             int count = dyeTag.getInt("count");
@@ -90,12 +108,37 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
             }
         }
 
-        // Active effects in one compact horizontal row of MobEffect icons + Roman numerals
-        if (data.contains("CauldronEffects", Tag.TAG_LIST)) {
-            ListTag effects = data.getList("CauldronEffects", Tag.TAG_COMPOUND);
+        // Single compact horizontal row: ingredients | effects (no "Effects:" label)
+        List<IElement> ingredientIcons = new ArrayList<>();
+        if (data.contains("CauldronContents", Tag.TAG_LIST)) {
+            ListTag items = data.getList("CauldronContents", Tag.TAG_COMPOUND);
+            for (int i = 0; i < items.size(); i++) {
+                CompoundTag itemTag = items.getCompound(i);
+                ResourceLocation id = ResourceLocation.tryParse(itemTag.getString("id"));
+                int count = itemTag.getInt("count");
+                if (id != null) {
+                    Item item = BuiltInRegistries.ITEM.get(id);
+                    if (item != Items.AIR) {
+                        ingredientIcons.add(helper.item(new ItemStack(item, count)));
+                    }
+                }
+            }
+        }
+
+        ListTag effects = data.contains("CauldronEffects", Tag.TAG_LIST)
+                ? data.getList("CauldronEffects", Tag.TAG_COMPOUND)
+                : new ListTag();
+
+        if (!ingredientIcons.isEmpty() || !effects.isEmpty()) {
+            boolean rowStarted = false;
+            if (!ingredientIcons.isEmpty()) {
+                tooltip.add(ingredientIcons);
+                rowStarted = true;
+            }
             if (!effects.isEmpty()) {
-                tooltip.add(Component.translatable("jade.aspectalchemy.effects").withStyle(ChatFormatting.GOLD));
-                tooltip.append(helper.spacer(4, 0));
+                if (rowStarted) {
+                    tooltip.append(Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY));
+                }
                 for (int i = 0; i < effects.size(); i++) {
                     CompoundTag eff = effects.getCompound(i);
                     ResourceLocation effectId = ResourceLocation.tryParse(eff.getString("id"));
@@ -106,10 +149,15 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
                     Optional<Holder.Reference<MobEffect>> holder = effectId != null
                             ? BuiltInRegistries.MOB_EFFECT.getHolder(effectId)
                             : Optional.empty();
-                    if (holder.isPresent()) {
-                        tooltip.append(JadeClientElements.mobEffect(holder.get(), 10));
+                    IElement iconElement = holder.isPresent()
+                            ? JadeClientElements.mobEffect(holder.get(), 10)
+                            : helper.item(PotionStackAdapter.createColoredIconStack(color), 0.6f);
+
+                    if (!rowStarted) {
+                        tooltip.add(iconElement);
+                        rowStarted = true;
                     } else {
-                        tooltip.append(helper.item(PotionStackAdapter.createColoredIconStack(color), 0.6f));
+                        tooltip.append(iconElement);
                     }
 
                     if (amplifier > 0) {
@@ -142,16 +190,45 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
             return;
         }
 
+        int fillLevel = accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL);
+        boolean hasEffects = !cauldron.getActiveEffects().isEmpty();
+        boolean hasDye = cauldron.hasLoadedDye();
+        if (hasEffects || hasDye || cauldron.getIngredientCount() > 0 || cauldron.hasCustomWaterColor()) {
+            data.putInt("FluidBarColor", cauldron.getWaterColor() & 0x00FFFFFF);
+            data.putInt("FluidBarLevel", fillLevel);
+            Component fluidName;
+            if (hasEffects) {
+                fluidName = cauldron.getBrewResult().buildBrewName(false);
+            } else if (hasDye) {
+                DyeColor dyeColor = cauldron.getLoadedDyeColor();
+                fluidName = dyeColor == null
+                        ? Component.translatable("jade.aspectalchemy.dyed_water_plain")
+                        : Component.translatable(
+                                "jade.aspectalchemy.dyed_water",
+                                Component.translatable("color.minecraft." + dyeColor.getName())
+                        );
+            } else {
+                fluidName = Component.translatable("block.minecraft.water");
+            }
+            data.putString(
+                    "FluidBarNameJson",
+                    Component.Serializer.toJson(fluidName, serverLevel.registryAccess())
+            );
+        }
+
         if (cauldron.isBoiling() || heatedBelow) {
             data.putBoolean("CauldronBoiling", true);
         }
-        if (heatedBelow
+        boolean activelyBrewing = heatedBelow
                 && cauldron.getIngredientCount() > 0
                 && !cauldron.isBrewCompleted()
                 && !cauldron.hasPumpedPotion()
-                && !cauldron.hasLoadedDye()
-                && accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL) < 3) {
+                && !cauldron.hasLoadedDye();
+        if (activelyBrewing && fillLevel < 3) {
             data.putBoolean("NeedsFullCauldron", true);
+        } else if (activelyBrewing) {
+            int remainingTicks = Math.max(0, AlchemyConstants.boilTicks() - cauldron.getHeatTicks());
+            data.putInt("RemainingBoilSeconds", Math.max(1, (int) Math.ceil(remainingTicks / 20.0)));
         }
 
         ListTag list = new ListTag();

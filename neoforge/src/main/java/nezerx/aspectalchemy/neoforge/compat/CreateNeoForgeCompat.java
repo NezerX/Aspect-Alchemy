@@ -15,8 +15,10 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import nezerx.aspectalchemy.compat.create.CreateFluidBottleHelper;
 import nezerx.aspectalchemy.compat.create.CreatePotionHelper;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import org.jetbrains.annotations.Nullable;
@@ -54,7 +56,17 @@ public final class CreateNeoForgeCompat {
                 ModItems.GLASS_BOTTLE_LARGE.get(),
                 ModItems.POTION_SMALL.get(),
                 ModItems.POTION_MEDIUM.get(),
-                ModItems.POTION_LARGE.get()
+                ModItems.POTION_LARGE.get(),
+                ModItems.WATER_BOTTLE_SMALL.get(),
+                ModItems.WATER_BOTTLE_MEDIUM.get(),
+                ModItems.WATER_BOTTLE_LARGE.get(),
+                ModItems.HONEY_BOTTLE_SMALL.get(),
+                ModItems.HONEY_BOTTLE_MEDIUM.get(),
+                ModItems.HONEY_BOTTLE_LARGE.get(),
+                ModItems.MILK_BOTTLE_SMALL.get(),
+                ModItems.MILK_BOTTLE_MEDIUM.get(),
+                ModItems.MILK_BOTTLE_LARGE.get(),
+                ModItems.LAVA_BOTTLE_LARGE.get()
         );
 
         event.registerBlock(
@@ -93,30 +105,54 @@ public final class CreateNeoForgeCompat {
                     return createPotionFluidStack(sips * CreatePotionHelper.MB_PER_LEVEL, contents, displayName);
                 }
             }
+            if (container.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
+                int sips = fluidBottle.getSipsLeft(container);
+                if (sips > 0) {
+                    Optional<Fluid> fluidOpt = CreateFluidBottleHelper.resolveFluid(fluidBottle.getFluidKind());
+                    if (fluidOpt.isPresent()) {
+                        return new FluidStack(fluidOpt.get(), sips * CreatePotionHelper.MB_PER_LEVEL);
+                    }
+                }
+            }
             return FluidStack.EMPTY;
         }
 
         @Override
         public int getTankCapacity(int tank) {
             return tank == 0
-                    ? CreatePotionHelper.getMaxSipsForItem(container.getItem()) * CreatePotionHelper.MB_PER_LEVEL
+                    ? CreateFluidBottleHelper.getMaxSipsForItem(container.getItem()) * CreatePotionHelper.MB_PER_LEVEL
                     : 0;
         }
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            return tank == 0 && CreatePotionHelper.isCreatePotionFluid(stack.getFluid());
+            if (tank != 0 || stack.isEmpty()) {
+                return false;
+            }
+            if (container.getItem() instanceof MultiUsePotionItem) {
+                return CreatePotionHelper.isCreatePotionFluid(stack.getFluid());
+            }
+            if (container.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
+                return CreateFluidBottleHelper.getFluidKind(stack.getFluid()) == fluidBottle.getFluidKind();
+            }
+            if (PotionStackAdapter.isEmptyMultiUseBottle(container)) {
+                return CreateFluidBottleHelper.isFluidSupportedForFlask(stack.getFluid(), container.getItem());
+            }
+            return false;
         }
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty()
-                    || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL
-                    || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+            if (resource.isEmpty() || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL) {
                 return 0;
             }
-            PotionContents incoming = resource.get(DataComponents.POTION_CONTENTS);
-            ItemStack updated = CreatePotionHelper.applyFillToBottle(container, incoming);
+            ItemStack updated;
+            if (CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+                PotionContents incoming = resource.get(DataComponents.POTION_CONTENTS);
+                updated = CreatePotionHelper.applyFillToBottle(container, incoming);
+            } else {
+                updated = CreateFluidBottleHelper.applyFillToFluidBottle(container, resource.getFluid());
+            }
             if (updated.isEmpty()) {
                 return 0;
             }
@@ -128,9 +164,7 @@ public final class CreateNeoForgeCompat {
 
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty()
-                    || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL
-                    || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+            if (resource.isEmpty() || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL) {
                 return FluidStack.EMPTY;
             }
             FluidStack inTank = getFluidInTank(0);
@@ -149,7 +183,9 @@ public final class CreateNeoForgeCompat {
             if (inTank.isEmpty()) {
                 return FluidStack.EMPTY;
             }
-            ItemStack updated = CreatePotionHelper.applyDrainFromBottle(container);
+            ItemStack updated = container.getItem() instanceof MultiUseFluidBottleItem
+                    ? CreateFluidBottleHelper.applyDrainFromFluidBottle(container)
+                    : CreatePotionHelper.applyDrainFromBottle(container);
             if (updated.isEmpty()) {
                 return FluidStack.EMPTY;
             }

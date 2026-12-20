@@ -1,5 +1,5 @@
 {
-  "name": "Infusão de Armadura",
+  "name": "Armaduras",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:leather_chestplate",
   "sortnum": 2,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate[dyed_color=8171462]",
-      "title": "Armadura Infundida",
-      "text": "Armadura de couro do jogador e armaduras tingíveis para animais (como $(6)Armadura de couro para cavalo$(0), $(6)Armadura de lobo$(0) e armaduras compatíveis em versões novas como a de náutilo) podem ser infundidas em um caldeirão com água sem corante.$(br2)Clique com o botão direito ou jogue a peça com o caldeirão $(6)totalmente cheio (3/3 de água)$(0). A infusão $(6)consome todos os 3 níveis$(0), tinge a armadura e fixa os efeitos."
+      "title": "Couro Imbuído",
+      "text": "O couro macio — e arreios tingíveis de cavalo, lobo ou afins — absorve o preparo puro do caldeirão.$(br2)Só um vaso $(6)cheio até a borda$(0) basta: a armadura bebe tudo, adota sua cor e guarda o encanto."
     },
     {
       "type": "patchouli:text",
-      "title": "Ressonância e Limites",
-      "text": "Fixar magia na armadura reduz sua potência. Cada efeito cai em $(6)1 nível (-1 de amplificador)$(0):$(br2)• Apenas efeitos de $(6)Nível II+$(0) são transferidos (II → I, III → II).$(br)• Efeitos de $(6)Nível I$(0) e $(6)instantâneos$(0) (Cura ou Dano Instantâneo) não são infundidos.$(br)• Os efeitos se renovam periodicamente em jogadores e criaturas equipadas.$(br2)Se o caldeirão contiver corante, a armadura será apenas tingida."
+      "title": "Vínculo Suave",
+      "text": "Fio e pele abrandam a magia; cada efeito perde um grau de força.$(br2)$(li)Só $(6)Grau II ou maior$(0) resiste (II vira I, III vira II).$(li)Grau I e forças súbitas se dissipam.$(li)Se houver corante na água, o couro apenas se tinge."
     }
   ]
 }
