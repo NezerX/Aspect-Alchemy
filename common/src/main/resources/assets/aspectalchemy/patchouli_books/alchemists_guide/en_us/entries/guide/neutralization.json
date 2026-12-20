@@ -1,23 +1,28 @@
 {
-  "name": "Effect Neutralization",
+  "name": "Neutralizer",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:brewing_stand",
   "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "The Brewing Stand",
-      "text": "The vanilla $(6)Brewing Stand$(0) (fueled by Blaze Powder) is dedicated exclusively to neutralizing unwanted potion effects at $(6)2x speed$(0) (10 seconds per cycle):$(br2)• $(6)Left slot$(0): Recipient potion.$(br)• $(6)Right slot$(0): Neutralizer potion.$(br)• $(6)Center & top slots$(0): Unused.$(br2)Neutralization subtracts effects $(6)level by level$(0) (e.g., Strength III + Weakness I → Strength II), never adds new effects, and consumes $(6)1 sip$(0) per cycle from multi-use bottles."
+      "title": "The Apparatus",
+      "text": "Though common folk still call it a brewing stand, this blaze-fired apparatus now serves a finer craft: peeling away unwanted powers.$(br2)It works at $(6)twice the pace$(0) of older brewing. Set the potion to cleanse on the $(6)left$(0), and the opposing draught on the $(6)right$(0)."
     },
     {
       "type": "patchouli:text",
-      "title": "Unstable Reactions",
-      "text": "If the neutralizer is $(6)stronger than needed$(0) or carries $(6)unmatched impurity effects$(0), the reaction becomes $(6)unstable$(0):$(br2)• Excess levels and impurity effects add instability.$(br)• Up to $(6)3 random shifts$(0) hit remaining effects, each either raising or lowering a level by 1 (removing it at 0).$(br)• Unstable cycles emit smoke, witch particles, and a deeper sound."
+      "title": "Cleansing",
+      "text": "Only a $(6)single draught$(0) is drawn from the cleansing flask each cycle, returning empty glass when spent. The left flask keeps its remaining sips intact.$(br2)Opposing powers cancel $(6)tier by tier$(0)—Strength III meeting Weakness I leaves Strength II—and never add new effects."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Instability",
+      "text": "Beware careless pairings. An overly fierce cleanser or stray impurity unsettles the mixture, spawning dark smoke and shifting remaining powers upward or down at random.$(br2)For self-tending hoppers beneath this stand, see $(l:guide/automation)Mechanisms$(/l)."
     },
     {
       "type": "patchouli:text",
       "title": "Opposing Pairs",
-      "text": "$(l)Standard pairs:$()$(br)• Speed ↔ Slowness$(br)• Strength ↔ Weakness$(br)• Instant Health ↔ Instant Damage$(br)• Night Vision ↔ Blindness$(br)• Haste ↔ Mining Fatigue$(br)• Luck ↔ Unluck$(br)• Levitation ↔ Slow Falling$(br2)$(l)Soft pairs:$()$(br)• Wither ↔ Regeneration$(br)• Poison ↔ Regeneration"
+      "text": "$(l)True Opposites$()$(br)• Speed ↔ Slowness$(br)• Strength ↔ Weakness$(br)• Health ↔ Damage$(br)• Night Vision ↔ Blindness$(br)• Haste ↔ Fatigue$(br)• Luck ↔ Unluck$(br)• Levitation ↔ Slow Fall$(br2)$(l)Gentle Pairs$()$(br)• Wither ↔ Regen$(br)• Poison ↔ Regen"
     }
   ]
 }

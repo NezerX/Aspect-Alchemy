@@ -1,5 +1,5 @@
 {
-  "name": "Infusión de Armadura",
+  "name": "Armaduras",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:leather_chestplate",
   "sortnum": 2,
@@ -8,12 +8,12 @@
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate{display:{color:8171462}}",
       "title": "Cuero Imbuido",
-      "text": "Cualquier pieza de armadura de cuero (casco, pechera, grebas o botas) puede infundirse en un Caldero de Aspectos con una poción sin tinte.$(br2)Haz clic derecho sobre el caldero con la pieza —o arrójala dentro— para consumir un nivel de agua, teñir el cuero del color del brebaje y fijar sus efectos. Llevarla equipada otorga los efectos de forma continua."
+      "text": "El cuero flexible —y el equipo teñible de caballo o afines— puede empaparse en un caldero de poción pura.$(br2)Solo un recipiente $(6)lleno hasta el borde$(0) basta: la armadura apura todo el caldo, toma su color y ata su bendición."
     },
     {
       "type": "patchouli:text",
-      "title": "Resonancia y Límites",
-      "text": "Fijar la magia en cuero reduce su potencia. Cada efecto infundido pierde $(6)1 nivel (-1 de amplificador)$(0):$(br2)• Solo se transfieren efectos de $(6)Nivel II+$(0) (Nivel II pasa a Nivel I; Nivel III pasa a Nivel II).$(br)• Los efectos de $(6)Nivel I$(0) y los efectos $(6)instantáneos$(0) (como Curación o Daño Instantáneo) no se pueden infundir.$(br2)Si el caldero contiene tinte en lugar de aspectos, la armadura simplemente se teñirá."
+      "title": "Atadura Suave",
+      "text": "El hilo y la piel suavizan la magia; cada efecto pierde un grado de vigor.$(br2)$(li)Solo perdura el $(6)Grado II o mayor$(0) (II pasa a I, III a II).$(li)El Grado I y las fuerzas súbitas se disipan.$(li)Si hay tinte en el agua, el cuero solo se tiñe."
     }
   ]
 }

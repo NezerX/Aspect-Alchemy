@@ -28,6 +28,7 @@ public final class AlchemyConfig {
     public int maxRegularAmplifier = 1;
     public int maxRareAmplifier = 2;
     public boolean enableArmorInfusion = true;
+    public boolean overrideAmendments = true;
     public String cauldronDyeingMode = "AUTO";
 
     public static AlchemyConfig get() {
@@ -38,7 +39,7 @@ public final class AlchemyConfig {
         String mode = instance.cauldronDyeingMode;
         if ("DISABLED".equalsIgnoreCase(mode)) return false;
         if ("ENABLED".equalsIgnoreCase(mode)) return true;
-        return !Platform.isModLoaded("amendments");
+        return instance.overrideAmendments || !Platform.isModLoaded("amendments");
     }
 
     public static void load() {

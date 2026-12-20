@@ -5,13 +5,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
+import nezerx.aspectalchemy.alchemy.DyeMixer;
 import nezerx.aspectalchemy.client.ClientCauldronCache;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import nezerx.aspectalchemy.util.RomanNumerals;
@@ -40,17 +44,66 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
                 accessor.getPosition()
         );
         boolean heatedBelow = CauldronManager.hasHeatSourceBelow(accessor.getLevel(), accessor.getPosition());
+        int fillLevel = accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL);
 
-        // Compact boiling/heating status indicator
-        if ((visual != null && visual.boiling()) || heatedBelow) {
-            tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+        // Compact animated tinted fluid bar replacing Jade's suppressed "Water 1B" / "[ Empty 1B ]" line
+        boolean hasFluidBar = visual != null
+                && (visual.hasBrewedEffects() || visual.hasLoadedDye() || visual.ingredientCount() > 0);
+        if (hasFluidBar) {
+            int barColor = visual.waterColor() & 0x00FFFFFF;
+            int mB = Math.max(1, Math.min(3, fillLevel)) * 250;
+            Component label;
+            if (!visual.effects().isEmpty()) {
+                List<MobEffectInstance> effInstances = new ArrayList<>(visual.effects().size());
+                for (CauldronVisualState.EffectSummary sum : visual.effects()) {
+                    MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT.get(sum.effectId());
+                    if (mobEffect != null) {
+                        effInstances.add(new MobEffectInstance(mobEffect, 200, sum.amplifier()));
+                    }
+                }
+                label = !effInstances.isEmpty()
+                        ? AlchemyEngine.buildBrewResult(effInstances, null).buildBrewName(false)
+                        : Component.translatable("block.minecraft.water");
+            } else if (visual.hasLoadedDye()) {
+                DyeColor dyeColor = DyeMixer.findNearestDyeColor(barColor);
+                label = dyeColor == null
+                        ? Component.translatable("jade.aspectalchemy.dyed_water_plain")
+                        : Component.translatable(
+                                "jade.aspectalchemy.dyed_water",
+                                Component.translatable("color.minecraft." + dyeColor.getName())
+                        );
+            } else {
+                label = Component.translatable("block.minecraft.water");
+            }
+            Component barText = Component.empty()
+                    .append(Component.literal(label.getString()).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" · " + mB + " mB").withStyle(ChatFormatting.GRAY));
+            tooltip.add(JadeClientElements.potionFluidBar(
+                    fillLevel / 3.0F,
+                    barText,
+                    barColor,
+                    accessor.getLevel(),
+                    accessor.getPosition()
+            ));
         }
-        if (heatedBelow
+
+        // Compact boiling/heating status indicator with countdown timer when actively brewing
+        boolean needsFull = heatedBelow
                 && visual != null
                 && visual.ingredientCount() > 0
                 && !visual.hasBrewedEffects()
                 && !visual.hasLoadedDye()
-                && accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL) < 3) {
+                && fillLevel < 3;
+        if ((visual != null && visual.boiling()) || heatedBelow) {
+            int remainingSeconds = visual != null ? visual.getRemainingBoilSeconds() : 0;
+            if (remainingSeconds > 0 && !needsFull && heatedBelow) {
+                tooltip.add(Component.translatable("jade.aspectalchemy.boiling_timer", remainingSeconds)
+                        .withStyle(ChatFormatting.GOLD));
+            } else {
+                tooltip.add(Component.translatable("jade.aspectalchemy.boiling").withStyle(ChatFormatting.GOLD));
+            }
+        }
+        if (needsFull) {
             tooltip.add(Component.translatable("jade.aspectalchemy.needs_full_cauldron").withStyle(ChatFormatting.YELLOW));
         }
 
@@ -58,22 +111,52 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
             return;
         }
 
-        // Loaded ingredients as a compact horizontal icon row
-        if (!visual.ingredients().isEmpty()) {
-            List<IElement> icons = new ArrayList<>(visual.ingredients().size());
-            for (ResourceLocation id : visual.ingredients()) {
-                Item item = BuiltInRegistries.ITEM.get(id);
-                if (item != Items.AIR) {
-                    icons.add(helper.item(new ItemStack(item)));
-                }
-            }
-            if (!icons.isEmpty()) {
-                tooltip.add(icons);
+        // Loaded ingredients + active effects in one compact horizontal row
+        List<IElement> ingredientIcons = new ArrayList<>(visual.ingredients().size());
+        for (ResourceLocation id : visual.ingredients()) {
+            Item item = BuiltInRegistries.ITEM.get(id);
+            if (item != Items.AIR) {
+                ingredientIcons.add(helper.item(new ItemStack(item)));
             }
         }
 
-        // Loaded dye with inline icon and blended hex tint indicator
-        if (visual.hasLoadedDye() && visual.loadedDyeId() != null) {
+        List<CauldronVisualState.EffectSummary> effects = visual.effects();
+        if (!ingredientIcons.isEmpty() || !effects.isEmpty()) {
+            boolean started = false;
+            if (!ingredientIcons.isEmpty()) {
+                tooltip.add(ingredientIcons);
+                started = true;
+            }
+            if (!effects.isEmpty()) {
+                if (started) {
+                    tooltip.append(helper.spacer(3, 0));
+                    tooltip.append(Component.literal("|").withStyle(ChatFormatting.DARK_GRAY));
+                    tooltip.append(helper.spacer(3, 0));
+                } else {
+                    tooltip.add(helper.spacer(0, 0));
+                }
+                for (int i = 0; i < effects.size(); i++) {
+                    CauldronVisualState.EffectSummary eff = effects.get(i);
+                    MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT.get(eff.effectId());
+                    if (mobEffect != null) {
+                        tooltip.append(JadeClientElements.mobEffect(mobEffect, 10));
+                        if (eff.amplifier() > 0) {
+                            tooltip.append(helper.spacer(1, 0));
+                            tooltip.append(Component.literal(RomanNumerals.format(eff.amplifier() + 1))
+                                    .withStyle(mobEffect.isBeneficial() ? ChatFormatting.AQUA : ChatFormatting.RED));
+                        }
+                    } else {
+                        tooltip.append(helper.item(PotionStackAdapter.createColoredIconStack(visual.waterColor()), 0.6f));
+                    }
+                    if (i + 1 < effects.size()) {
+                        tooltip.append(helper.spacer(4, 0));
+                    }
+                }
+            }
+        }
+
+        // Loaded dye line skipped when fluid bar already shows dye name & color
+        if (!hasFluidBar && visual.hasLoadedDye() && visual.loadedDyeId() != null) {
             Item dye = BuiltInRegistries.ITEM.get(visual.loadedDyeId());
             if (dye != Items.AIR) {
                 ItemStack dyeStack = new ItemStack(dye);
@@ -82,30 +165,6 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
                 tooltip.append(helper.item(dyeStack, 0.75f));
                 tooltip.append(Component.literal("■ ").withStyle(s -> s.withColor(color)));
                 tooltip.append(dyeStack.getHoverName());
-            }
-        }
-
-        // Active effects in one compact horizontal row of MobEffect icons + Roman numerals
-        List<CauldronVisualState.EffectSummary> effects = visual.effects();
-        if (!effects.isEmpty()) {
-            tooltip.add(Component.translatable("jade.aspectalchemy.effects").withStyle(ChatFormatting.GOLD));
-            tooltip.append(helper.spacer(4, 0));
-            for (int i = 0; i < effects.size(); i++) {
-                CauldronVisualState.EffectSummary eff = effects.get(i);
-                MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT.get(eff.effectId());
-                if (mobEffect != null) {
-                    tooltip.append(JadeClientElements.mobEffect(mobEffect, 10));
-                    if (eff.amplifier() > 0) {
-                        tooltip.append(helper.spacer(1, 0));
-                        tooltip.append(Component.literal(RomanNumerals.format(eff.amplifier() + 1))
-                                .withStyle(mobEffect.isBeneficial() ? ChatFormatting.AQUA : ChatFormatting.RED));
-                    }
-                } else {
-                    tooltip.append(helper.item(PotionStackAdapter.createColoredIconStack(visual.waterColor()), 0.6f));
-                }
-                if (i + 1 < effects.size()) {
-                    tooltip.append(helper.spacer(4, 0));
-                }
             }
         }
     }

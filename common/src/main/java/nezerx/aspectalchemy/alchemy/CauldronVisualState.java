@@ -26,6 +26,15 @@ public record CauldronVisualState(
 ) {
     public record EffectSummary(ResourceLocation effectId, int amplifier) {}
 
+    public int getRemainingBoilSeconds() {
+        if (hasLoadedDye || hasBrewedEffects || ingredientCount <= 0 || brewProgress >= 1.0f) {
+            return 0;
+        }
+        int boilTicks = Math.max(1, AlchemyConstants.boilTicks());
+        int remainingTicks = Math.round(boilTicks * (1.0f - Math.max(0.0f, Math.min(1.0f, brewProgress))));
+        return Math.max(1, (int) Math.ceil(remainingTicks / 20.0));
+    }
+
     public int resolveWaterColor(int fallbackWaterColor) {
         if (hasLoadedDye || hasBrewedEffects || (previousWaterColor < 0 && targetWaterColor < 0)) {
             return waterColor;
@@ -120,6 +129,8 @@ public record CauldronVisualState(
             Integer prev = state.getPreviousWaterColor();
             previousWaterColor = prev != null ? prev : -1;
             targetWaterColor = state.getTargetWaterColor();
+            brewProgress = state.getBrewProgress();
+        } else if (!hasLoadedDye && !state.hasPumpedPotion() && state.getIngredientCount() > 0 && !state.isBrewCompleted()) {
             brewProgress = state.getBrewProgress();
         }
 

@@ -116,5 +116,20 @@
   "item.aspectalchemy.potion_large.effect.weakness": "Großer Trank der Schwäche",
   "item.aspectalchemy.potion_small.effect.slow_falling": "Kleiner Trank des sanften Falls",
   "item.aspectalchemy.potion_medium.effect.slow_falling": "Mittlerer Trank des sanften Falls",
-  "item.aspectalchemy.potion_large.effect.slow_falling": "Großer Trank des sanften Falls"
+  "item.aspectalchemy.potion_large.effect.slow_falling": "Großer Trank des sanften Falls",
+  "jade.aspectalchemy.dyed_water": "Gefärbtes Wasser (%s)",
+  "jade.aspectalchemy.dyed_water_plain": "Gefärbtes Wasser",
+  "jade.aspectalchemy.boiling_timer": "Kocht · %ds",
+  "tooltip.aspectalchemy.brewing_stand_alias": "Braustand",
+  "item.aspectalchemy.tooltip.lava_warning": "Definitiv nicht zum Trinken...",
+  "item.aspectalchemy.water_bottle_small": "Kleine Wasserflasche",
+  "item.aspectalchemy.water_bottle_medium": "Mittlere Wasserflasche",
+  "item.aspectalchemy.water_bottle_large": "Große Wasserflasche",
+  "item.aspectalchemy.honey_bottle_small": "Kleine Honigflasche",
+  "item.aspectalchemy.honey_bottle_medium": "Mittlere Honigflasche",
+  "item.aspectalchemy.honey_bottle_large": "Große Honigflasche",
+  "item.aspectalchemy.lava_bottle_large": "Große Lavaflasche",
+  "item.aspectalchemy.milk_bottle_small": "Kleine Milchflasche",
+  "item.aspectalchemy.milk_bottle_medium": "Mittlere Milchflasche",
+  "item.aspectalchemy.milk_bottle_large": "Große Milchflasche"
 }

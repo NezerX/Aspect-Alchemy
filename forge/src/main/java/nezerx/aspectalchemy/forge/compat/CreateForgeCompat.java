@@ -14,7 +14,9 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.compat.create.CreateFluidBottleHelper;
 import nezerx.aspectalchemy.compat.create.CreatePotionHelper;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import org.jetbrains.annotations.NotNull;
@@ -45,6 +47,7 @@ public final class CreateForgeCompat {
         ItemStack stack = event.getObject();
         if (stack.isEmpty()) return;
         if (!(stack.getItem() instanceof MultiUsePotionItem)
+                && !(stack.getItem() instanceof MultiUseFluidBottleItem)
                 && CreatePotionHelper.getFilledPotionFor(stack.getItem()) == null) {
             return;
         }
@@ -96,29 +99,53 @@ public final class CreateForgeCompat {
                     return createPotionFluidStack(sips * CreatePotionHelper.MB_PER_LEVEL, tag, displayName);
                 }
             }
+            if (container.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
+                int sips = fluidBottle.getSipsLeft(container);
+                if (sips > 0) {
+                    Optional<Fluid> fluidOpt = CreateFluidBottleHelper.resolveFluid(fluidBottle.getFluidKind());
+                    if (fluidOpt.isPresent()) {
+                        return new FluidStack(fluidOpt.get(), sips * CreatePotionHelper.MB_PER_LEVEL);
+                    }
+                }
+            }
             return FluidStack.EMPTY;
         }
 
         @Override
         public int getTankCapacity(int tank) {
             return tank == 0
-                    ? CreatePotionHelper.getMaxSipsForItem(container.getItem()) * CreatePotionHelper.MB_PER_LEVEL
+                    ? CreateFluidBottleHelper.getMaxSipsForItem(container.getItem()) * CreatePotionHelper.MB_PER_LEVEL
                     : 0;
         }
 
         @Override
         public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
-            return tank == 0 && CreatePotionHelper.isCreatePotionFluid(stack.getFluid());
+            if (tank != 0 || stack.isEmpty()) {
+                return false;
+            }
+            if (container.getItem() instanceof MultiUsePotionItem) {
+                return CreatePotionHelper.isCreatePotionFluid(stack.getFluid());
+            }
+            if (container.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
+                return CreateFluidBottleHelper.getFluidKind(stack.getFluid()) == fluidBottle.getFluidKind();
+            }
+            if (PotionStackAdapter.isEmptyMultiUseBottle(container)) {
+                return CreateFluidBottleHelper.isFluidSupportedForFlask(stack.getFluid(), container.getItem());
+            }
+            return false;
         }
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty()
-                    || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL
-                    || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+            if (resource.isEmpty() || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL) {
                 return 0;
             }
-            ItemStack updated = CreatePotionHelper.applyFillToBottle(container, resource.getTag());
+            ItemStack updated;
+            if (CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+                updated = CreatePotionHelper.applyFillToBottle(container, resource.getTag());
+            } else {
+                updated = CreateFluidBottleHelper.applyFillToFluidBottle(container, resource.getFluid());
+            }
             if (updated.isEmpty()) {
                 return 0;
             }
@@ -130,13 +157,15 @@ public final class CreateForgeCompat {
 
         @Override
         public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty()
-                    || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL
-                    || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+            if (resource.isEmpty() || resource.getAmount() < CreatePotionHelper.MB_PER_LEVEL) {
                 return FluidStack.EMPTY;
             }
             FluidStack inTank = getFluidInTank(0);
-            if (inTank.isEmpty() || !CreatePotionHelper.effectsMatch(inTank.getTag(), resource.getTag())) {
+            if (inTank.isEmpty() || inTank.getFluid() != resource.getFluid()) {
+                return FluidStack.EMPTY;
+            }
+            if (CreatePotionHelper.isCreatePotionFluid(inTank.getFluid())
+                    && !CreatePotionHelper.effectsMatch(inTank.getTag(), resource.getTag())) {
                 return FluidStack.EMPTY;
             }
             return drain(CreatePotionHelper.MB_PER_LEVEL, action);
@@ -151,7 +180,9 @@ public final class CreateForgeCompat {
             if (inTank.isEmpty()) {
                 return FluidStack.EMPTY;
             }
-            ItemStack updated = CreatePotionHelper.applyDrainFromBottle(container);
+            ItemStack updated = container.getItem() instanceof MultiUseFluidBottleItem
+                    ? CreateFluidBottleHelper.applyDrainFromFluidBottle(container)
+                    : CreatePotionHelper.applyDrainFromBottle(container);
             if (updated.isEmpty()) {
                 return FluidStack.EMPTY;
             }

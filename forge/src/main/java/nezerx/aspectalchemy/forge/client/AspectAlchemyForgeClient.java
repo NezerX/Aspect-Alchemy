@@ -1,13 +1,18 @@
 package nezerx.aspectalchemy.forge.client;
 
+import dev.architectury.platform.Platform;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.AspectAlchemyClient;
+import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModItems;
 
@@ -16,13 +21,23 @@ public final class AspectAlchemyForgeClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(AspectAlchemyClient::init);
+        event.enqueueWork(() -> {
+            AspectAlchemyClient.init();
+            if (Platform.isModLoaded("amendments") && AlchemyConfig.get().overrideAmendments) {
+                ChunkRenderTypeSet existing = ItemBlockRenderTypes.getRenderLayers(Blocks.WATER_CAULDRON.defaultBlockState());
+                ItemBlockRenderTypes.setRenderLayer(
+                        Blocks.WATER_CAULDRON,
+                        ChunkRenderTypeSet.union(existing, ChunkRenderTypeSet.of(RenderType.cutout(), RenderType.translucent()))
+                );
+            }
+        });
     }
 
     @SubscribeEvent
     public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register(AspectAlchemyClient::getWaterCauldronColor, Blocks.WATER_CAULDRON);
         event.register(AspectAlchemyClient::getAspectCauldronColor, ModBlocks.ASPECT_CAULDRON.get());
+        event.register(AspectAlchemyClient::getSpilledPotionColor, ModBlocks.SPILLED_POTION.get());
     }
 
     @SubscribeEvent
@@ -32,6 +47,19 @@ public final class AspectAlchemyForgeClient {
                 ModItems.POTION_SMALL.get(),
                 ModItems.POTION_MEDIUM.get(),
                 ModItems.POTION_LARGE.get()
+        );
+        event.register(
+                AspectAlchemyClient::getFluidBottleItemColor,
+                ModItems.WATER_BOTTLE_SMALL.get(),
+                ModItems.WATER_BOTTLE_MEDIUM.get(),
+                ModItems.WATER_BOTTLE_LARGE.get(),
+                ModItems.HONEY_BOTTLE_SMALL.get(),
+                ModItems.HONEY_BOTTLE_MEDIUM.get(),
+                ModItems.HONEY_BOTTLE_LARGE.get(),
+                ModItems.MILK_BOTTLE_SMALL.get(),
+                ModItems.MILK_BOTTLE_MEDIUM.get(),
+                ModItems.MILK_BOTTLE_LARGE.get(),
+                ModItems.LAVA_BOTTLE_LARGE.get()
         );
     }
 }

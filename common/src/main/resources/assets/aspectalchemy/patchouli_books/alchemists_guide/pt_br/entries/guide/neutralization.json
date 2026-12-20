@@ -1,23 +1,28 @@
 {
-  "name": "Neutralização de Efeitos",
+  "name": "Neutralizador",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:brewing_stand",
   "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Suporte de Poções",
-      "text": "O $(6)Suporte de poções$(0) comum (alimentado por Pó de blaze) é dedicado exclusivamente à neutralização de efeitos indesejados com $(6)2x velocidade$(0) (10 segundos por ciclo):$(br2)• $(6)Slot esquerdo$(0): Poção receptora.$(br)• $(6)Slot direito$(0): Neutralizador.$(br)• $(6)Slots central e superior$(0): Não utilizados.$(br2)Os efeitos são subtraídos $(6)nível a nível$(0) (ex.: Força III + Fraqueza I → Força II), sem adicionar novos efeitos, e frascos multiuso consomem $(6)1 gole$(0) por ciclo."
+      "title": "O Aparato",
+      "text": "Embora o povo ainda o chame de suporte de poções, este engenho movido a blaze dedica-se agora a uma arte mais fina: purificar elixires.$(br2)Atua no $(6)dobro do ritmo$(0) antigo. A poção a limpar repousa à $(6)esquerda$(0); o oposto, à $(6)direita$(0)."
     },
     {
       "type": "patchouli:text",
-      "title": "Reações Instáveis",
-      "text": "Se o neutralizador for $(6)mais forte que o necessário$(0) ou tiver $(6)impurezas sem par$(0), a reação se torna $(6)instável$(0):$(br2)• Níveis excedentes e impurezas geram instabilidade.$(br)• Até $(6)3 alterações aleatórias$(0) atingem os efeitos restantes, aumentando ou reduzindo 1 nível (removendo ao chegar a 0).$(br)• Ciclos instáveis emitem fumaça, partículas de bruxa e um som mais grave."
+      "title": "Purificação",
+      "text": "Cada ciclo colhe apenas $(6)um gole$(0) do frasco direito, restando vidro vazio ao findar. O esquerdo preserva seus tragos.$(br2)Forças contrárias abatem-se $(6)grau a grau$(0) — Força III diante de Fraqueza I deixa Força II — sem somar novos efeitos."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Instabilidade",
+      "text": "Cautela com o excesso. Um purificador forte demais ou uma impureza alheia agitam a mistura em fumaça, deslocando ao acaso as forças restantes.$(br2)Sobre funis neste aparato, veja $(l:guide/automation)Mecanismos$(/l)."
     },
     {
       "type": "patchouli:text",
       "title": "Pares Opostos",
-      "text": "$(l)Pares padrão:$()$(br)• Velocidade ↔ Lentidão$(br)• Força ↔ Fraqueza$(br)• Cura instantânea ↔ Dano instantâneo$(br)• Visão noturna ↔ Cegueira$(br)• Pressa ↔ Fadiga ao minerar$(br)• Sorte ↔ Azar$(br)• Levitação ↔ Queda lenta$(br2)$(l)Pares suaves:$()$(br)• Decomposição ↔ Regeneração$(br)• Veneno ↔ Regeneração"
+      "text": "$(l)Opostos Puros$()$(br)• Velocidade ↔ Lentidão$(br)• Força ↔ Fraqueza$(br)• Cura ↔ Dano$(br)• Visão Not. ↔ Cegueira$(br)• Pressa ↔ Fadiga$(br)• Sorte ↔ Azar$(br)• Levitação ↔ Queda L.$(br2)$(l)Pares Suaves$()$(br)• Wither ↔ Regen.$(br)• Veneno ↔ Regen."
     }
   ]
 }

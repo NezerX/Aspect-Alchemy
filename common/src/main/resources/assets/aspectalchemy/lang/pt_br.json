@@ -116,5 +116,20 @@
   "item.aspectalchemy.potion_large.effect.weakness": "Poção grande de fraqueza",
   "item.aspectalchemy.potion_small.effect.slow_falling": "Poção pequena de queda lenta",
   "item.aspectalchemy.potion_medium.effect.slow_falling": "Poção média de queda lenta",
-  "item.aspectalchemy.potion_large.effect.slow_falling": "Poção grande de queda lenta"
+  "item.aspectalchemy.potion_large.effect.slow_falling": "Poção grande de queda lenta",
+  "jade.aspectalchemy.dyed_water": "Água Tingida (%s)",
+  "jade.aspectalchemy.dyed_water_plain": "Água Tingida",
+  "jade.aspectalchemy.boiling_timer": "Fervendo · %ds",
+  "tooltip.aspectalchemy.brewing_stand_alias": "Suporte de poções",
+  "item.aspectalchemy.tooltip.lava_warning": "Definitivamente não é para beber...",
+  "item.aspectalchemy.water_bottle_small": "Frasco de água pequeno",
+  "item.aspectalchemy.water_bottle_medium": "Frasco de água médio",
+  "item.aspectalchemy.water_bottle_large": "Frasco de água grande",
+  "item.aspectalchemy.honey_bottle_small": "Frasco de mel pequeno",
+  "item.aspectalchemy.honey_bottle_medium": "Frasco de mel médio",
+  "item.aspectalchemy.honey_bottle_large": "Frasco de mel grande",
+  "item.aspectalchemy.lava_bottle_large": "Frasco de lava grande",
+  "item.aspectalchemy.milk_bottle_small": "Frasco de leite pequeno",
+  "item.aspectalchemy.milk_bottle_medium": "Frasco de leite médio",
+  "item.aspectalchemy.milk_bottle_large": "Frasco de leite grande"
 }

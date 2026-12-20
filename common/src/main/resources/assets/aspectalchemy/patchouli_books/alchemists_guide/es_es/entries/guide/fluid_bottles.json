@@ -1,0 +1,48 @@
+{
+  "name": "Frascos",
+  "category": "aspectalchemy:guide",
+  "icon": "aspectalchemy:water_bottle_large",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Diez Vasijas",
+      "text": "El vidrio templado sirve mucho más allá de la alquimia. Diez frascos guardan lo cotidiano:$(br2)$(li)$(6)Agua, Miel y Leche$(0): pequeño (2 sorbos), mediano (3) y grande (4).$(li)$(6)Lava$(0): solo grande (4 sorbos). Su vidrio resiste el fuego incluso al caer."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dos Gestos",
+      "text": "Cada frasco responde a los mismos dos gestos:$(br2)$(li)$(6)Usar normalmente$(0) para recoger, beber o aplicar un solo trago.$(li)$(6)Agacharse y usar$(0) para verter en un caldero o vaciar un frasco grande lleno en el mundo."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Recolección",
+      "text": "$(li)$(6)Manantiales$(0): recoge agua o lava hasta colmar el vidrio (la lava exige frasco grande).$(li)$(6)Caldero de agua$(0): saca una medida de agua limpia, o agachado devuelve una.$(li)$(6)Caldero de lava$(0): solo un frasco grande vacío lo apura; solo uno lleno colma un caldero vacío."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Labor de Campo",
+      "text": "$(li)$(6)Colmenas$(0): una colmena llena entrega un sorbo de miel; pon humo de hoguera debajo si temes a las abejas.$(li)$(6)Rebaños$(0): vacas, champivacas y cabras colman el frasco de leche.$(li)$(6)Tierra húmeda$(0): moja tierra, tierra estéril o con raíces para formar barro."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Vaciado Total",
+      "text": "Agachado, un $(6)frasco grande lleno del todo$(0) derrama sus cuatro tragos sobre piedra común y deja el vidrio vacío:$(br2)$(li)$(6)Agua$(0): crea una fuente (se evapora en el Nether).$(li)$(6)Lava$(0): vierte lava; sobre agua en caldero solo sisea.$(li)$(6)Miel$(0): forma un bloque de miel si hay sitio."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Sorbo a Sorbo",
+      "text": "Un frasco empezado —o cualquiera pequeño o mediano— rehúsa derramarse sobre el suelo.$(br2)Al beber, el agua apaga las llamas, la miel calma el hambre y el veneno, la leche despeja encantos trago a trago, y la lava muerde feroz como broma imprudente."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Despensa",
+      "text": "$(li)$(6)Bloque de miel$(0): reúne frascos de miel (o botellas humildes) que sumen $(6)cuatro sorbos$(0). Primero se vacían los más mermados, se guarda el sobrante y se rechaza lo superfluo.$(li)$(6)Leche$(0): cubo de leche más frasco vacío; el cubo sigue siendo tuyo."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ascuas",
+      "text": "Un $(6)frasco grande de lava$(0) arde constante en hornos, altos hornos y ahumadores.$(br2)Cada sorbo funde $(6)veinticinco piezas$(0): un centenar entero antes de quedar vacío."
+    }
+  ]
+}

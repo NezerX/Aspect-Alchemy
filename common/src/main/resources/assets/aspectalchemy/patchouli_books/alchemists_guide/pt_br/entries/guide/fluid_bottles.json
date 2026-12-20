@@ -1,0 +1,48 @@
+{
+  "name": "Frascos",
+  "category": "aspectalchemy:guide",
+  "icon": "aspectalchemy:water_bottle_large",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Dez Vasos",
+      "text": "O vidro reforçado vai bem além da alquimia. Dez frascos guardam líquidos do dia a dia:$(br2)$(li)$(6)Água, Mel e Leite$(0): pequeno (2 goles), médio (3) e grande (4).$(li)$(6)Lava$(0): só grande (4 goles). Seu vidro resiste às chamas mesmo caído."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dois Gestos",
+      "text": "Todo frasco atende aos mesmos dois gestos:$(br2)$(li)$(6)Usar normalmente$(0) para colher, beber ou aplicar um só gole.$(li)$(6)Agachar e usar$(0) para verter no caldeirão ou despejar um frasco grande cheio no mundo."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Coleta",
+      "text": "$(li)$(6)Fontes$(0): colha água ou lava até a boca (lava exige frasco grande).$(li)$(6)Caldeirão de água$(0): tire uma medida de água limpa ou agache para devolver uma.$(li)$(6)Caldeirão de lava$(0): só o frasco grande vazio o esvazia; só um cheio enche um caldeirão vazio."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Lida de Campo",
+      "text": "$(li)$(6)Colmeias$(0): colmeias cheias rendem um gole de mel; mantenha fumaça de fogueira abaixo para acalmar as abelhas.$(li)$(6)Rebanhos$(0): vacas, coguvacas e cabras enchem o frasco de leite até a borda.$(li)$(6)Terra úmida$(0): molhe terra comum, infértil ou com raízes para virar barro."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Despejo Total",
+      "text": "Agachado, um $(6)frasco grande inteiramente cheio$(0) verte os quatro goles sobre bloco comum e devolve o vidro vazio:$(br2)$(li)$(6)Água$(0): cria nascente (evapora no Nether).$(li)$(6)Lava$(0): forma lava; sobre água de caldeirão apenas chia.$(li)$(6)Mel$(0): ergue bloco de mel se houver espaço."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gole a Gole",
+      "text": "Um frasco pela metade — ou qualquer pequeno ou médio — recusa-se a derramar no chão.$(br2)Ao beber, a água apaga o fogo, o mel sacia e cura veneno, o leite limpa efeitos gole a gole, e a lava arde feroz qual gracejo ousado."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Despensa",
+      "text": "$(li)$(6)Bloco de mel$(0): junte frascos de mel (ou garrafas comuns) somando $(6)quatro goles$(0). Consome primeiro os mais vazios, preserva sobras e recusa excessos.$(li)$(6)Leite$(0): balde de leite com frasco vazio — o balde fica com você."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Brasas",
+      "text": "Um $(6)frasco grande de lava$(0) arde firme em fornalhas, altos-fornos e defumadores.$(br2)Cada gole assa $(6)vinte e cinco itens$(0) — cem inteiros antes do vidro esfriar vazio."
+    }
+  ]
+}

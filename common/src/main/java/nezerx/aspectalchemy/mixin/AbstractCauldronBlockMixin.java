@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,7 +28,12 @@ public abstract class AbstractCauldronBlockMixin {
             BlockHitResult hit,
             CallbackInfoReturnable<InteractionResult> cir
     ) {
-        InteractionResult result = CauldronManager.onUse(state, level, pos, player, hand);
+        InteractionResult result = MultiUseFluidBottleItem.tryEarlyCauldronInteraction(
+                level, pos, state, player, hand, player.getItemInHand(hand)
+        );
+        if (result == null) {
+            result = CauldronManager.onUse(state, level, pos, player, hand);
+        }
         if (result != null) {
             cir.setReturnValue(result);
         }

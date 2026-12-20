@@ -1,7 +1,8 @@
 {
-  "name": "Der Kessel: Einführung",
+  "name": "Der Kessel",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:cauldron",
+  "sortnum": 0,
   "pages": [
     {
       "type": "aspectalchemy:cauldron_scheme"
@@ -9,18 +10,40 @@
     {
       "type": "patchouli:text",
       "title": "Das Große Werk",
-      "text": "Der Aspektkessel steht als Herzstück im Zentrum einer Alchemistenwerkstatt. Um seine schlummernde Macht zu erwecken, muss eine konstante Hitzequelle unter seinem Eisenbauch aufrechterhalten werden. Sobald die Flüssigkeit zu wallen und zu sprudeln beginnt, kann die Transmutation beginnen.$(br2)I. Gib vorsichtig bis zu $(6)3 einzigartige Zutaten$(0) in die brodelnde Tiefe.$(br)II. Die verborgenen Essenzen manifestieren sich nur, wenn $(6)mindestens 2 Zutaten$(0) eine gemeinsame Resonanz teilen.$(br)III. Tritt in den Dampf, fülle den Trank in Flaschen ab oder infundiere Lederrüstung."
+      "text": "Jeder eiserne Kessel mit Wasser über Lagerfeuer, Feuer, Magmablock oder Lava taugt als Tiegel für das Große Werk.$(br2)Gib bis zu $(6)drei verschiedene Zutaten$(0) hinein. Leere Gefäße — Eimer, Glasflaschen und Schüsseln — kehren sauber zurück."
     },
     {
       "type": "patchouli:text",
-      "title": "Stärke & Baden",
-      "text": "Die Effektstufe wächst mit der Aspekt-Resonanz:$(br2)• $(6)Stufe I$(0): 2 passende Aspekte.$(br)• $(6)Stufe II$(0): 3 passende Aspekte (Limit für normale Zutaten).$(br)• $(6)Stufe III$(0): Erfordert eine seltene Doppelaspekt-Zutat (Echoscherbe, Witherrose, Fackellilie oder Kannenpflanze).$(br2)• $(6)Spieler$(0): Baden verlängert Effekte um $(6)+15s/s$(0) (bis zu 3 Min.) und verbraucht langsam Wasser.$(br)• $(6)Kreaturen$(0): Erhalten Effekte $(6)ohne Wasserverbrauch$(0).$(br)• $(6)Sofort$(0): Impulse verbrauchen bei Spielern 1 Wasserstufe."
+      "title": "Das Sieden",
+      "text": "Ein Aspekt erwacht erst, wenn ihn $(6)mindestens zwei$(0) Zutaten teilen. Beim Sieden gleitet die Farbe sanft in den fertigen Ton hinüber.$(br2)Nur ein $(6)randvoller Kessel$(0) vollendet den Sud. Kaltes Wasser bremst ein unfertiges Kochen ab, ohne die Kräuter zu verderben."
     },
     {
-      "type": "aspectalchemy:cauldron_arrows"
+      "type": "patchouli:text",
+      "title": "Wirkstärke",
+      "text": "Die Kraft wächst aus dem Einklang:$(br2)$(li)$(6)Stufe I$(0): zwei geteilte Aspekte.$(li)$(6)Stufe II$(0): drei Treffer, die Grenze gewöhnlicher Zutaten.$(li)$(6)Stufe III$(0): verlangt seltene Doppelaspekte wie Echoscherbe, Witherrose, Fackellilie oder Kannenpflanze."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Das Baden",
+      "text": "Wer in den fertigen Sud steigt, trägt seine Kraft in sich.$(br2)$(li)$(6)Reisende$(0) verlängern die Wirkung, während das Wasser langsam schwindet.$(li)$(6)Tiere$(0) empfangen die Gabe, ohne den Kessel zu leeren.$(li)Augenblickliche Kräfte zehren ein Maß je Pulsschlag."
     },
     {
       "type": "aspectalchemy:cauldron_colouring"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Kaltes Färben",
+      "text": "Farben brauchen keine Flamme. Rühre sie ein oder wirf sie hinein — binnen etwa einer Sekunde nimmt das Wasser seinen neuen Ton an.$(br2)Gefärbte Becken dienen Tuch, Leder und Ton, mischen sich aber niemals mit aktiven Tränken."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Verschüttet",
+      "text": "Zerbricht ein Kessel, fällt der Sud erst gerade hinab, bevor er sich auf festem Boden ausbreitet.$(br2)Die Flut löscht Feuer, Lagerfeuer und Kerzen vor Ort und spült Fackeln, Redstone und Saat davon; Türen, Schilder, Truhen und Kessel bleiben verschont."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Farbspuren",
+      "text": "Verschüttetes Farbwasser trägt keine Magie, färbt jedoch Wolle, Teppiche, Keramik, Beton, Glas, Scheiben und Kerzen daneben.$(br2)Shulker, Banner, Betten, Kerzenkuchen und glasierte Keramik bleiben unberührt. Zu Redstone-Helfern siehe $(l:guide/automation)Mechanik$(/l)."
     }
   ]
 }

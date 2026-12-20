@@ -154,8 +154,13 @@ public class CauldronState {
     }
 
     public boolean loadDye(ItemStack stack) {
-        if (getIngredientCount() > 0 || hasPumpedPotion() || !(stack.getItem() instanceof DyeItem dyeItem)) return false;
-        loadedDyes.add(dyeItem.getDyeColor());
+        if (!(stack.getItem() instanceof DyeItem dyeItem)) return false;
+        return loadDye(dyeItem.getDyeColor());
+    }
+
+    public boolean loadDye(DyeColor dyeColor) {
+        if (getIngredientCount() > 0 || hasPumpedPotion() || !getActiveEffects().isEmpty()) return false;
+        loadedDyes.add(dyeColor);
         previousWaterColor = null;
         invalidateCache();
         return true;

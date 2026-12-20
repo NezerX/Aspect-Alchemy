@@ -1,33 +1,36 @@
 {
-  "name": "Alchemical Equipment",
+  "name": "Vessels",
   "category": "aspectalchemy:guide",
   "icon": "aspectalchemy:glass_bottle_medium",
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Before one can begin the Great Work, the proper vessels must be prepared. A vanilla iron Cauldron serves as your brewing vessel, while the glass required for essence storage must be reinforced with precious metals."
+      "text": "Before one can begin the Great Work, proper vessels must be wrought. An ordinary iron cauldron serves as your hearth, while glass meant for living essences demands precious metals.$(br2)These flasks also carry everyday liquids—see $(l:guide/fluid_bottles)Fluid Flasks$(/l) for honey blocks and milk."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "minecraft:cauldron",
-      "title": "The Brewing Cauldron",
-      "text": "The foundation of your laboratory. Fill an ordinary Cauldron with water and place it above a heat source such as a campfire, fire, magma block, or lava to begin aspect transmutation."
+      "title": "Iron Cauldron",
+      "text": "The heart of every workshop. Fill it with water over a campfire, fire, magma block, or lava to awaken aspect transmutation."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_small",
-      "text": "Ordinary glass is too fragile for raw essences. By reinforcing a bottle with copper, you create a vessel capable of holding basic alchemical drafts."
+      "title": "Small Flask",
+      "text": "Ordinary glass fractures beneath raw essence. Banded with copper, it holds humble drafts without cracking."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_medium",
-      "text": "Gilding the glass with gold provides a higher resonance, allowing the bottle to contain more complex mixtures without shattering from the internal energy."
+      "title": "Medium Flask",
+      "text": "Gilded glass resonates steadier than copper, keeping richer mixtures calm inside."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "aspectalchemy:glass_bottle_large",
-      "title": "Large Alchemical Bottle",
-      "text": "The pinnacle of storage. Amethyst and Diamond shards stabilize the largest volumes of liquid magic, creating a near-perfect containment field for the most volatile elixirs."
+      "title": "Large Flask",
+      "text": "The pinnacle of glassware. Amethyst and diamond temper generous volumes of liquid magic—and even endure molten lava."
     }
   ]
 }

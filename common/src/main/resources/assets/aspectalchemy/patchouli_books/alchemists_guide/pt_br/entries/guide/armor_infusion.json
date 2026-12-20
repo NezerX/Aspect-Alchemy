@@ -1,5 +1,5 @@
 {
-  "name": "Infusão de Armadura",
+  "name": "Armaduras",
   "category": "aspectalchemy:guide",
   "icon": "minecraft:leather_chestplate",
   "sortnum": 2,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:leather_chestplate{display:{color:8171462}}",
-      "title": "Couro Infundido",
-      "text": "Qualquer peça de armadura de couro (capacete, peitoral, calças ou botas) pode ser infundida em um Caldeirão de Aspectos preparado sem corante.$(br2)Clique com o botão direito no caldeirão com a peça — ou jogue-a dentro — para consumir um nível de água, tingir o couro na cor da mistura e fixar sua essência. Vestir a armadura concede os efeitos continuamente."
+      "title": "Couro Imbuído",
+      "text": "O couro macio — e arreios tingíveis de cavalo ou afins — absorve o preparo puro do caldeirão.$(br2)Só um vaso $(6)cheio até a borda$(0) basta: a armadura bebe tudo, adota sua cor e guarda o encanto."
     },
     {
       "type": "patchouli:text",
-      "title": "Ressonância e Limites",
-      "text": "Fixar magia no couro reduz sua potência. Cada efeito infundido cai em $(6)1 nível (-1 de amplificador)$(0):$(br2)• Apenas efeitos de $(6)Nível II+$(0) são transferidos (Nível II vira Nível I; Nível III vira Nível II).$(br)• Efeitos de $(6)Nível I$(0) e efeitos $(6)instantâneos$(0) (como Cura ou Dano Instantâneo) não podem ser infundidos.$(br2)Se o caldeirão contiver corante em vez de aspectos, a armadura será apenas tingida."
+      "title": "Vínculo Suave",
+      "text": "Fio e pele abrandam a magia; cada efeito perde um grau de força.$(br2)$(li)Só $(6)Grau II ou maior$(0) resiste (II vira I, III vira II).$(li)Grau I e forças súbitas se dissipam.$(li)Se houver corante na água, o couro apenas se tinge."
     }
   ]
 }

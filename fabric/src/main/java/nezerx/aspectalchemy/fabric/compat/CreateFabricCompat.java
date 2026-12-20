@@ -18,8 +18,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import nezerx.aspectalchemy.compat.create.CreateFluidBottleHelper;
 import nezerx.aspectalchemy.compat.create.CreatePotionHelper;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import org.jetbrains.annotations.Nullable;
@@ -45,7 +47,17 @@ public final class CreateFabricCompat {
                 ModItems.GLASS_BOTTLE_LARGE.get(),
                 ModItems.POTION_SMALL.get(),
                 ModItems.POTION_MEDIUM.get(),
-                ModItems.POTION_LARGE.get()
+                ModItems.POTION_LARGE.get(),
+                ModItems.WATER_BOTTLE_SMALL.get(),
+                ModItems.WATER_BOTTLE_MEDIUM.get(),
+                ModItems.WATER_BOTTLE_LARGE.get(),
+                ModItems.HONEY_BOTTLE_SMALL.get(),
+                ModItems.HONEY_BOTTLE_MEDIUM.get(),
+                ModItems.HONEY_BOTTLE_LARGE.get(),
+                ModItems.MILK_BOTTLE_SMALL.get(),
+                ModItems.MILK_BOTTLE_MEDIUM.get(),
+                ModItems.MILK_BOTTLE_LARGE.get(),
+                ModItems.LAVA_BOTTLE_LARGE.get()
         );
 
         FluidStorage.SIDED.registerForBlocks(
@@ -66,7 +78,10 @@ public final class CreateFabricCompat {
         if (createPotion.isEmpty()) {
             return FluidVariant.blank();
         }
-        CompoundTag safeTag = CreatePotionHelper.copyPotionTag(potionTag, displayName);
+        Component resolvedName = displayName != null
+                ? displayName
+                : CreatePotionHelper.getPotionDisplayName(null, potionTag);
+        CompoundTag safeTag = CreatePotionHelper.copyPotionTag(potionTag, resolvedName);
         return FluidVariant.of(createPotion.get(), safeTag);
     }
 
@@ -87,10 +102,16 @@ public final class CreateFabricCompat {
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount < DROPLETS_PER_LEVEL || !CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+            if (maxAmount < DROPLETS_PER_LEVEL) {
                 return 0;
             }
-            ItemStack updated = CreatePotionHelper.applyFillToBottle(currentStack(), resource.getNbt());
+            ItemStack current = currentStack();
+            ItemStack updated;
+            if (CreatePotionHelper.isCreatePotionFluid(resource.getFluid())) {
+                updated = CreatePotionHelper.applyFillToBottle(current, resource.getNbt());
+            } else {
+                updated = CreateFluidBottleHelper.applyFillToFluidBottle(current, resource.getFluid());
+            }
             if (updated.isEmpty()) {
                 return 0;
             }
@@ -104,13 +125,17 @@ public final class CreateFabricCompat {
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
             FluidVariant current = getResource();
-            if (maxAmount < DROPLETS_PER_LEVEL
-                    || current.isBlank()
-                    || resource.getFluid() != current.getFluid()
-                    || !CreatePotionHelper.effectsMatch(current.getNbt(), resource.getNbt())) {
+            if (maxAmount < DROPLETS_PER_LEVEL || current.isBlank() || resource.getFluid() != current.getFluid()) {
                 return 0;
             }
-            ItemStack updated = CreatePotionHelper.applyDrainFromBottle(currentStack());
+            if (CreatePotionHelper.isCreatePotionFluid(current.getFluid())
+                    && !CreatePotionHelper.effectsMatch(current.getNbt(), resource.getNbt())) {
+                return 0;
+            }
+            ItemStack currentStack = currentStack();
+            ItemStack updated = currentStack.getItem() instanceof MultiUseFluidBottleItem
+                    ? CreateFluidBottleHelper.applyDrainFromFluidBottle(currentStack)
+                    : CreatePotionHelper.applyDrainFromBottle(currentStack);
             if (updated.isEmpty()) {
                 return 0;
             }
@@ -135,6 +160,12 @@ public final class CreateFabricCompat {
                     return createPotionVariant(tag, displayName);
                 }
             }
+            if (stack.getItem() instanceof MultiUseFluidBottleItem fluidBottle && fluidBottle.getSipsLeft(stack) > 0) {
+                Optional<Fluid> fluidOpt = CreateFluidBottleHelper.resolveFluid(fluidBottle.getFluidKind());
+                if (fluidOpt.isPresent()) {
+                    return FluidVariant.of(fluidOpt.get());
+                }
+            }
             return FluidVariant.blank();
         }
 
@@ -144,12 +175,18 @@ public final class CreateFabricCompat {
             if (stack.getItem() instanceof MultiUsePotionItem multi && !PotionStackAdapter.isEmptyPotion(stack)) {
                 return multi.getSipsLeft(stack) * DROPLETS_PER_LEVEL;
             }
+            if (stack.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
+                int sips = fluidBottle.getSipsLeft(stack);
+                if (sips > 0 && CreateFluidBottleHelper.resolveFluid(fluidBottle.getFluidKind()).isPresent()) {
+                    return sips * DROPLETS_PER_LEVEL;
+                }
+            }
             return 0;
         }
 
         @Override
         public long getCapacity() {
-            return CreatePotionHelper.getMaxSipsForItem(currentStack().getItem()) * DROPLETS_PER_LEVEL;
+            return CreateFluidBottleHelper.getMaxSipsForItem(currentStack().getItem()) * DROPLETS_PER_LEVEL;
         }
     }
 
@@ -386,6 +423,9 @@ public final class CreateFabricCompat {
 
         @Override
         public long getCapacity() {
+            if (currentState.level() > 0 && currentState.fluid() == Fluids.EMPTY) {
+                return 0L;
+            }
             return DROPLETS_PER_LEVEL * 3;
         }
     }

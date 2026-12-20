@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "level=1": {
+      "model": "aspectalchemy:block/spilled_potion_level_1"
+    },
+    "level=2": {
+      "model": "aspectalchemy:block/spilled_potion_level_2"
+    },
+    "level=3": {
+      "model": "aspectalchemy:block/spilled_potion_level_3"
+    },
+    "level=4": {
+      "model": "aspectalchemy:block/spilled_potion_level_4"
+    },
+    "level=5": {
+      "model": "aspectalchemy:block/spilled_potion_level_5"
+    },
+    "level=6": {
+      "model": "aspectalchemy:block/spilled_potion_level_6"
+    },
+    "level=7": {
+      "model": "aspectalchemy:block/spilled_potion_level_7"
+    }
+  }
+}

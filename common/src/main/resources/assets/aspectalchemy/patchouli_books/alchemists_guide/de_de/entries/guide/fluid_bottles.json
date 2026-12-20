@@ -1,0 +1,48 @@
+{
+  "name": "Flaschen",
+  "category": "aspectalchemy:guide",
+  "icon": "aspectalchemy:water_bottle_large",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Zehn Gefäße",
+      "text": "Verstärktes Glas dient weit über die Alchemie hinaus. Zehn Flaschen fassen Alltägliches:$(br2)$(li)$(6)Wasser, Honig & Milch$(0): klein (2 Schlucke), mittel (3) und groß (4).$(li)$(6)Lava$(0): nur groß (4 Schlucke). Ihr gehärtetes Glas trotzt selbst fallender Glut."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Zwei Handgriffe",
+      "text": "Jede Flasche folgt denselben zwei Gebärden:$(br2)$(li)$(6)Normal nutzen$(0), um zu schöpfen, zu sammeln, zu trinken oder einen Schluck anzuwenden.$(li)$(6)Geduckt nutzen$(0), um in Kessel zu gießen oder eine volle große Flasche auszukippen."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Schöpfen",
+      "text": "$(li)$(6)Quellen$(0): Wasser und Lava füllen sich bis zum Rand (Lava verlangt eine große Flasche).$(li)$(6)Wasserkessel$(0): hebe ein Maß klares Wasser heraus oder gieße geduckt eines zurück.$(li)$(6)Lavakessel$(0): nur eine leere große Flasche leert ihn ganz; nur eine volle füllt einen leeren Kessel."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Feldarbeit",
+      "text": "$(li)$(6)Bienenstöcke$(0): volle Stöcke geben einen Schluck Honig — halte Rauch eines Lagerfeuers darunter, sonst zürnt der Schwarm.$(li)$(6)Weiden$(0): Kühe, Pilzkühe und Ziegen füllen Milchflaschen randvoll.$(li)$(6)Feuchte Erde$(0): gieße Wasser auf Erde, grobe oder Wurzelerde, bis Schlamm entsteht."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Voller Ausguss",
+      "text": "Geduckt gießt eine $(6)randvolle große Flasche$(0) auf gewöhnlichen Grund all ihre vier Schlucke aus und lässt leeres Glas zurück:$(br2)$(li)$(6)Wasser$(0): schafft eine Quelle (verdampft im Nether).$(li)$(6)Lava$(0): schafft Lava; über Kesselwasser zischt sie nur.$(li)$(6)Honig$(0): setzt einen Honigblock bei freiem Platz."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Schluckweise",
+      "text": "Eine angebrochene Flasche — wie auch kleine oder mittlere — verweigert das Ausgießen auf offenen Stein.$(br2)Getrunken löscht Wasser Flammen, Honig stillt Hunger und tilgt Gift, Milch läutert Schluck für Schluck, und Lava beißt wild wie ein törichter Scherz."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Vorrat",
+      "text": "$(li)$(6)Honigblock$(0): füge Honigflaschen (oder einfache Honiggläser) zu genau $(6)vier Schlucken$(0) zusammen. Zuerst leeren sich angebrochene Gefäße, Reste bleiben gewahrt und Überzähliges wird abgewiesen.$(li)$(6)Milchflaschen$(0): Milcheimer plus leere Flasche — der Eimer bleibt dir."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ofenglut",
+      "text": "Eine $(6)große Lavaflasche$(0) speist Ofen, Schmelzofen und Räucherofen gleichmäßig.$(br2)Jeder Schluck brennt $(6)fünfundzwanzig Stücke$(0) — ein ganzes Hundert, bis das Glas leer in der Asche ruht."
+    }
+  ]
+}
