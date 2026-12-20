@@ -2,6 +2,7 @@ plugins {
     id 'dev.architectury.loom' version '1.11-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.4-SNAPSHOT'
     id 'com.gradleup.shadow' version '8.3.6' apply false
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 architectury {
@@ -80,5 +81,79 @@ subprojects {
             // The repositories here will be used for publishing your artifact, not for
             // retrieving dependencies.
         }
+    }
+}
+
+evaluationDependsOn(':fabric')
+evaluationDependsOn(':forge')
+
+publishMods {
+    def releaseChangelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText
+    def releaseVersion = rootProject.mod_version
+    def mcVersion = rootProject.minecraft_version
+    def fabricJar = project(':fabric').tasks.named('remapJar').flatMap { it.archiveFile }
+    def forgeJar = project(':forge').tasks.named('remapJar').flatMap { it.archiveFile }
+
+    changelog = releaseChangelog
+    type = STABLE
+
+    def modrinthBase = modrinthOptions {
+        projectId = 'VIEeuGIh'
+        accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+        minecraftVersions.add(mcVersion)
+        optional('patchouli')
+        optional('jade')
+    }
+
+    modrinth('modrinthFabric') {
+        from modrinthBase
+        file = fabricJar
+        displayName = "Aspect Alchemy ${releaseVersion} (Fabric ${mcVersion})"
+        version = "${releaseVersion}+fabric-${mcVersion}"
+        modLoaders.add('fabric')
+    }
+
+    modrinth('modrinthForge') {
+        from modrinthBase
+        file = forgeJar
+        displayName = "Aspect Alchemy ${releaseVersion} (Forge ${mcVersion})"
+        version = "${releaseVersion}+forge-${mcVersion}"
+        modLoaders.add('forge')
+    }
+
+    def curseforgeBase = curseforgeOptions {
+        projectId = '1523956'
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        minecraftVersions.add(mcVersion)
+        optional('patchouli')
+        optional('jade')
+    }
+
+    curseforge('curseforgeFabric') {
+        from curseforgeBase
+        file = fabricJar
+        displayName = "Aspect Alchemy ${releaseVersion} (Fabric ${mcVersion})"
+        modLoaders.add('fabric')
+        client = true
+        server = true
+    }
+
+    curseforge('curseforgeForge') {
+        from curseforgeBase
+        file = forgeJar
+        displayName = "Aspect Alchemy ${releaseVersion} (Forge ${mcVersion})"
+        modLoaders.add('forge')
+        client = true
+        server = true
+    }
+
+    github {
+        accessToken = providers.environmentVariable('GITHUB_TOKEN')
+        repository = 'NezerX/Aspect-Alchemy'
+        commitish = mcVersion
+        tagName = "v${releaseVersion}-${mcVersion}"
+        displayName = "Aspect Alchemy ${releaseVersion} (${mcVersion})"
+        file = fabricJar
+        additionalFiles.from(forgeJar)
     }
 }
