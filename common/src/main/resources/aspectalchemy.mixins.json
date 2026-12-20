@@ -6,7 +6,9 @@
   "minVersion": "0.8",
   "client": [
     "BlockClientMixin",
-    "BrewingStandScreenMixin"
+    "BlockColorsMixin",
+    "BrewingStandScreenMixin",
+    "ItemBlockRenderTypesMixin"
   ],
   "mixins": [
     "AbstractCauldronBlockMixin",

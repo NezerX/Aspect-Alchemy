@@ -76,8 +76,11 @@ public final class CreateFabricCompat {
         PotionContents safe = CreatePotionHelper.copyContents(contents);
         DataComponentPatch.Builder patch = DataComponentPatch.builder()
                 .set(DataComponents.POTION_CONTENTS, safe);
-        if (displayName != null) {
-            Component copy = displayName.copy();
+        Component resolvedName = displayName != null
+                ? displayName
+                : CreatePotionHelper.getPotionDisplayName(null, safe);
+        if (resolvedName != null) {
+            Component copy = resolvedName.copy();
             patch.set(DataComponents.CUSTOM_NAME, copy);
             patch.set(DataComponents.ITEM_NAME, copy);
         }

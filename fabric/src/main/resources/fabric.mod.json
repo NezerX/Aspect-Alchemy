@@ -20,10 +20,14 @@
     ],
     "client": [
       "nezerx.aspectalchemy.fabric.client.AspectAlchemyFabricClient"
+    ],
+    "jade": [
+      "nezerx.aspectalchemy.compat.jade.AspectAlchemyJadePlugin"
     ]
   },
   "mixins": [
-    "aspectalchemy.mixins.json"
+    "aspectalchemy.mixins.json",
+    "aspectalchemy.fabric.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",

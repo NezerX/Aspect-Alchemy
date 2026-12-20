@@ -2,6 +2,7 @@ package nezerx.aspectalchemy.alchemy;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -16,6 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -26,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -36,6 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.ClientCauldronCache;
+import nezerx.aspectalchemy.compat.create.CreatePotionHelper;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
@@ -51,6 +55,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 public final class CauldronManager {
@@ -127,10 +132,10 @@ public final class CauldronManager {
             InteractionHand hand,
             BlockHitResult hit
     ) {
-        if (!state.is(Blocks.WATER_CAULDRON)) return null;
+        if (!state.is(Blocks.WATER_CAULDRON) && !state.is(Blocks.CAULDRON)) return null;
 
         if (level.isClientSide) {
-            return handleClientUse(stack, state, level, pos);
+            return handleClientUse(stack, state, level, pos, player);
         }
         if (!(level instanceof ServerLevel serverLevel)) {
             return null;
@@ -138,11 +143,43 @@ public final class CauldronManager {
         return handleServerUse(stack, state, serverLevel, pos, player, hand);
     }
 
-    private static @Nullable ItemInteractionResult handleClientUse(ItemStack stack, BlockState state, Level level, BlockPos pos) {
-        CauldronVisualState visual = ClientCauldronCache.get(level.dimension().location(), pos);
+    private static boolean isFilledMultiUsePotion(ItemStack stack) {
+        return stack.getItem() instanceof MultiUsePotionItem multiItem
+                && !PotionStackAdapter.isEmptyPotion(stack)
+                && multiItem.getSipsLeft(stack) > 0;
+    }
+
+    private static @Nullable ItemInteractionResult handleClientUse(
+            ItemStack stack,
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player
+    ) {
         Item item = stack.getItem();
 
+        if (state.is(Blocks.CAULDRON)) {
+            if (player.isShiftKeyDown() && isFilledMultiUsePotion(stack)) {
+                PotionContents contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+                return !CreatePotionHelper.extractEffects(contents).isEmpty()
+                        ? ItemInteractionResult.sidedSuccess(true)
+                        : ItemInteractionResult.SUCCESS;
+            }
+            return null;
+        }
+
+        CauldronVisualState visual = ClientCauldronCache.get(level.dimension().location(), pos);
+
         if (item instanceof MultiUsePotionItem) {
+            if (player.isShiftKeyDown() && isFilledMultiUsePotion(stack)) {
+                PotionContents contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+                boolean canMaybePour = state.getValue(LayeredCauldronBlock.LEVEL) < 3
+                        && !CreatePotionHelper.extractEffects(contents).isEmpty()
+                        && (visual == null || (!visual.hasLoadedDye() && visual.hasBrewedEffects()));
+                return canMaybePour
+                        ? ItemInteractionResult.sidedSuccess(true)
+                        : ItemInteractionResult.SUCCESS;
+            }
             if (visual == null) return null;
             return visual.hasBrewedEffects()
                     ? ItemInteractionResult.sidedSuccess(true)
@@ -219,9 +256,16 @@ public final class CauldronManager {
             Player player,
             InteractionHand hand
     ) {
+        Item item = stack.getItem();
+        if (state.is(Blocks.CAULDRON)) {
+            if (player.isShiftKeyDown() && item instanceof MultiUsePotionItem multiItem) {
+                return handlePourPotionIntoCauldron(stack, multiItem, level, pos, player, hand);
+            }
+            return null;
+        }
+
         CauldronWorldSavedData data = CauldronWorldSavedData.get(level);
         CauldronState cauldron = data.getValid(level, pos);
-        Item item = stack.getItem();
         int currentLevel = state.getValue(LayeredCauldronBlock.LEVEL);
 
         // 0. Cold water cooling when adding water via bucket or water bottle
@@ -265,6 +309,9 @@ public final class CauldronManager {
 
         // 1. Multi-use bottles
         if (item instanceof MultiUsePotionItem multiItem) {
+            if (player.isShiftKeyDown() && isFilledMultiUsePotion(stack)) {
+                return handlePourPotionIntoCauldron(stack, multiItem, level, pos, player, hand);
+            }
             if (cauldron == null) return null;
             if (cauldron.getActiveEffects().isEmpty()) {
                 player.displayClientMessage(MSG_EMPTY, true);
@@ -752,6 +799,100 @@ public final class CauldronManager {
         ItemEntity output = new ItemEntity(level, source.getX(), source.getY(), source.getZ(), result);
         output.setDeltaMovement(0, 0.1, 0);
         level.addFreshEntity(output);
+    }
+
+    private static ItemInteractionResult handlePourPotionIntoCauldron(
+            ItemStack stack,
+            MultiUsePotionItem multiItem,
+            ServerLevel level,
+            BlockPos pos,
+            Player player,
+            InteractionHand hand
+    ) {
+        if (PotionStackAdapter.isEmptyPotion(stack) || multiItem.getSipsLeft(stack) <= 0) {
+            return ItemInteractionResult.SUCCESS;
+        }
+        PotionContents contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        if (CreatePotionHelper.getFillablePotionCauldronLevels(level, pos, contents) <= 0) {
+            BlockState targetState = level.getBlockState(pos);
+            if (targetState.is(Blocks.WATER_CAULDRON) && targetState.getValue(LayeredCauldronBlock.LEVEL) >= 3) {
+                player.displayClientMessage(MSG_FULL, true);
+            } else {
+                player.displayClientMessage(MSG_POTION_MISMATCH, true);
+            }
+            return ItemInteractionResult.SUCCESS;
+        }
+        if (contents != null) {
+            CreatePotionHelper.fillPotionCauldronLevels(level, pos, contents, 1);
+        }
+        if (!player.getAbilities().instabuild) {
+            ItemStack updated = CreatePotionHelper.applyDrainFromBottle(stack);
+            if (!updated.isEmpty()) {
+                player.setItemInHand(hand, updated);
+            }
+        }
+        level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        return ItemInteractionResult.sidedSuccess(false);
+    }
+
+    public static void spawnSpillEffect(ServerLevel level, BlockPos pos, CauldronState cauldron) {
+        int argb = 0xFF000000 | (cauldron.getWaterColor() & 0x00FFFFFF);
+        double cx = pos.getX() + 0.5;
+        double cy = pos.getY() + 0.05;
+        double cz = pos.getZ() + 0.5;
+
+        level.playSound(
+                null,
+                pos,
+                SoundEvents.SPLASH_POTION_BREAK,
+                SoundSource.BLOCKS,
+                0.85F,
+                0.9F + level.random.nextFloat() * 0.2F
+        );
+
+        ColorParticleOption splashParticle = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, argb);
+        level.sendParticles(splashParticle, cx, pos.getY() + 0.2, cz, 28, 0.75, 0.12, 0.75, 0.02);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                level.sendParticles(
+                        splashParticle,
+                        cx + dx * 0.85,
+                        pos.getY() + 0.08,
+                        cz + dz * 0.85,
+                        4,
+                        0.25,
+                        0.04,
+                        0.25,
+                        0.01
+                );
+            }
+        }
+
+        List<MobEffectInstance> activeEffects = cauldron.getActiveEffects();
+        if (activeEffects.isEmpty()) {
+            return;
+        }
+
+        List<MobEffectInstance> diluted = new ArrayList<>(activeEffects.size());
+        for (MobEffectInstance effect : activeEffects) {
+            if (effect.getEffect().value().isInstantenous()) {
+                diluted.add(new MobEffectInstance(effect.getEffect(), 1, 0, false, true, true));
+            } else {
+                int shortenedDuration = Math.max(40, Math.min(200, effect.getDuration() / 4));
+                int reducedAmplifier = Math.max(0, effect.getAmplifier() - 1);
+                diluted.add(new MobEffectInstance(effect.getEffect(), shortenedDuration, reducedAmplifier, false, true, true));
+            }
+        }
+
+        AreaEffectCloud cloud = new AreaEffectCloud(level, cx, cy, cz);
+        cloud.setRadius(1.8F);
+        cloud.setDuration(140);
+        cloud.setWaitTime(0);
+        cloud.setRadiusOnUse(-0.25F);
+        cloud.setRadiusPerTick(-cloud.getRadius() / (float) cloud.getDuration());
+        cloud.setPotionContents(new PotionContents(Optional.empty(), Optional.of(argb), diluted));
+        level.addFreshEntity(cloud);
     }
 
     public static void emptyCauldron(ServerLevel level, BlockPos pos, CauldronWorldSavedData data) {

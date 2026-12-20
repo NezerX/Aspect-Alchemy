@@ -1,5 +1,6 @@
 package nezerx.aspectalchemy;
 
+import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.command.AspectAlchemyCommands;
+import nezerx.aspectalchemy.compat.supplementaries.SupplementariesCompat;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.AspectReloadListener;
@@ -57,6 +59,7 @@ public class AspectAlchemyMod {
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "aspects")
         );
         LifecycleEvent.SERVER_STARTED.register(AspectReloadListener::onTagsBoundAndReloaded);
+        InteractionEvent.RIGHT_CLICK_BLOCK.register(SupplementariesCompat::onRightClickBlock);
         TickEvent.SERVER_LEVEL_POST.register(CauldronManager::tickServerLevel);
         AspectAlchemyCommands.register();
         PlayerEvent.PLAYER_JOIN.register(player -> {

@@ -8,6 +8,7 @@ import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import dev.architectury.registry.item.ItemPropertiesRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -23,6 +24,7 @@ import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.AlchemyConstants;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
+import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModItems;
@@ -33,25 +35,27 @@ import nezerx.aspectalchemy.util.RomanNumerals;
 import java.util.List;
 
 public final class AspectAlchemyClient {
+    public static final BlockColor WATER_CAULDRON_COLOR = (state, world, pos, tintIndex) -> {
+        var mc = Minecraft.getInstance();
+        int biomeColor = world != null && pos != null ? BiomeColors.getAverageWaterColor(world, pos) : -1;
+        if (mc.level != null && pos != null) {
+            CauldronVisualState visual = ClientCauldronCache.get(mc.level.dimension().location(), pos);
+            if (visual != null && visual.hasCustomColor()) {
+                return visual.resolveWaterColor(biomeColor >= 0 ? biomeColor : AlchemyConstants.DEFAULT_WATER_COLOR);
+            }
+        }
+        return biomeColor;
+    };
+
     private AspectAlchemyClient() {}
 
     public static void init() {
         RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.ASPECT_CAULDRON.get());
-        if (!Platform.isModLoaded("amendments")) {
+        if (AlchemyConfig.get().overrideAmendments || !Platform.isModLoaded("amendments")) {
             RenderTypeRegistry.register(RenderType.translucent(), Blocks.WATER_CAULDRON);
         }
 
-        ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
-            var mc = Minecraft.getInstance();
-            int biomeColor = world != null && pos != null ? BiomeColors.getAverageWaterColor(world, pos) : -1;
-            if (mc.level != null && pos != null) {
-                CauldronVisualState visual = ClientCauldronCache.get(mc.level.dimension().location(), pos);
-                if (visual != null && visual.hasCustomColor()) {
-                    return visual.resolveWaterColor(biomeColor >= 0 ? biomeColor : AlchemyConstants.DEFAULT_WATER_COLOR);
-                }
-            }
-            return biomeColor;
-        }, Blocks.WATER_CAULDRON);
+        ColorHandlerRegistry.registerBlockColors(WATER_CAULDRON_COLOR, Blocks.WATER_CAULDRON);
 
         ColorHandlerRegistry.registerBlockColors((state, world, pos, tintIndex) -> {
             if (world != null && pos != null) {

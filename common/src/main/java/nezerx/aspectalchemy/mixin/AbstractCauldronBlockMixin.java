@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(AbstractCauldronBlock.class)
+@Mixin(value = AbstractCauldronBlock.class, priority = 500)
 public abstract class AbstractCauldronBlockMixin {
 
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
