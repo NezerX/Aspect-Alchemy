@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.4.0 (Minecraft 26.4)
+
+### Added
+- **Modonomicon Guidebook Migration (`2.29.0`)**: Rebuilt the *Alchemist's Field Guide* (`aspectalchemy:alchemists_guide`) on **Modonomicon** as an optional runtime dependency across Fabric and NeoForge, preserving the existing item ID and crafting recipe.
+- **Starry Constellation Overview (10 Entries)**: Organized all 10 entries (`intro`, `discovery`, `list`, `tipped_arrows`, `armor_infusion`, `flask_craft`, `fluid_flasks`, `bathing_dyeing`, `neutralization`, `automation`) on a midnight starry-sky parallax canvas with custom node frames (`star`, `circle`, `octagon`), 3 detached left-column nodes (`tipped_arrows`, `armor_infusion`, `bathing_dyeing`), and an optional client twinkling-stars mixin (`require = 0`, pure-Java guard, scoped strictly to `aspectalchemy:alchemists_guide`).
+- **Progressive Silent Unlocks**: Added 3 hidden advancements (`aspectalchemy:guide/picked_ingredient`, `aspectalchemy:guide/brewed_potion`, `aspectalchemy:guide/found_neutralizer`) wired through custom `aspectalchemy:advancement` book condition (`BookConditionTypeRegistry`, restoring advancement gating after Modonomicon `2.29.0` removed `modonomicon:advancement`). `intro`, `automation`, and `bathing_dyeing` start unlocked; `discovery`/`list` unlock on picking up or holding any `AspectAlchemyData` ingredient (never from `DiscoverGuideExamplePayload`), `flask_craft`/`fluid_flasks`/`tipped_arrows`/`armor_infusion` unlock on brewing a potion, and `neutralization` unlocks on holding a blaze rod or obtaining/opening a brewing stand.
+- **Custom Visual Guide Pages & Native 3D Previews (`GuiMultiblockRenderState`)**: Ported all 16 custom codec-backed pages and `GuiGraphicsExtractor` renderers: live Tier I–III brewing examples (unlocking Tier I aspects on view via allowlisted `DiscoverGuideExamplePayload`), icon-only opposing pairs, bathing/dyeing, arrow tipping, armor infusion, real glass-bottle comparison, cycling honey-block crafting, and dispenser/hopper setups.
+- **Interactive 3D Multiblocks**: Added 3 in-world multiblock previews (`boiling_cauldron`, `neutralizer_hoppers`, and `dispenser_cauldron`) with visualization support.
+- **Full-Spread `5×5` + `5×5` Aspect Catalog**: Native Modonomicon custom page spanning 50 reagents per spread with synchronized `< / >` pagination only when needed, one-time sorting on screen open, discovery-state cell tinting (dimmed / parchment / gold), golden `!` unseen badges (cleared on hover), `/reload` generation safety, and undiscovered aspects in Standard Galactic Alphabet (`minecraft:alt`).
+- **Heat-Based Brewing Speed & Lava Cauldron Support**: Cauldron boiling speed scales with the heat source below (`1×` fire / lit campfire / magma block / active blaze burner; `2×` soul fire / lit soul campfire; `3×` lava / `minecraft:lava_cauldron`), reflected with `1×/2×/3×` guide badges, scaled boiling particles, and adjusted Jade boil-time estimates.
+- **Optional Dependency Actionbar Fallback**: Using `aspectalchemy:alchemists_guide` without Modonomicon installed displays a localized overlay message (`message.aspectalchemy.modonomicon_missing`) across all 5 locales.
+
+### Changed
+- **5-Locale Guidebook Sync**: Synchronized all `103` guidebook and fallback keys (`102` `book.aspectalchemy.*` + `message.aspectalchemy.modonomicon_missing`) across `en_us`, `ru_ru`, `de_de`, `es_es`, and `pt_br`, preserving every `26.4`-native aspect, recipe, and lang key untouched.
+- **CI & Publishing**: Updated `publishMods` to mark `modonomicon` optional (replacing `patchouli`), aligned `build.yml` (`java-version: '25'`, `tags-ignore: ["v*"]`, Fabric/NeoForge JAR artifacts), and added Gradle caching to `release.yml`.
+
+### Removed
+- **Patchouli Integration**: Removed Patchouli dependencies, `PatchouliCompat`, `AspectCatalogComponent`, `AspectTooltipComponent`, `IngredientProcessor`, and `patchouli_books/` assets.
+
 ## 2.3.0 (Minecraft 26.4)
 
 ### Added

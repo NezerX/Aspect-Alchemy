@@ -41,7 +41,7 @@ The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (searchable a
 
 | Mod | Integration |
 |---|---|
-| **Patchouli** | *Alchemist's Guide* (5 locales) covering brewing, arrows, armor infusion, neutralization, crafting, fluid flasks, automation, and the dynamic aspect catalog. |
+| **Modonomicon** | *Alchemist's Field Guide* (5 locales) — starry constellation overview with progressive unlocks, 3D multiblocks, custom visual pages, and full-spread `5×5` aspect catalog (optional dependency). |
 | **Jade** | Animated tinted `block/water_still` sprite bar with potion/OKLab dye name, volume, and `Boiling · %ds` countdown. |
 | **Create** | `Item Drain` / `Spout` (`250 mB` / `20250` droplets per sip) and `#create:upright_on_belt` for all 16 bottles, plus cauldron fluid handling. |
 | **Supplementaries / Amendments** | Universal `supplementaries:jar` RMB / `Shift + RMB` transfers (potions, water, honey, milk, lava), faucet potion support, and `overrideAmendments` / `cauldronDyeingMode` config parity. |

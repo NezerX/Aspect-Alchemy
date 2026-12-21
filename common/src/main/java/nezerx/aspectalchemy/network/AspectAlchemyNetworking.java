@@ -53,6 +53,12 @@ public final class AspectAlchemyNetworking {
                     CauldronSyncPayload.STREAM_CODEC
             );
         }
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                DiscoverGuideExamplePayload.TYPE,
+                DiscoverGuideExamplePayload.STREAM_CODEC,
+                DiscoverGuideExamplePayload::handleServer
+        );
     }
 
     public static void sendToPlayer(ServerPlayer player) {

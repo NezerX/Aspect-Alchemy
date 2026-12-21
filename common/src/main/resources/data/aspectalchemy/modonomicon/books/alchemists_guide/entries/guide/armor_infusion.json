@@ -1,0 +1,30 @@
+{
+  "type": "modonomicon:content",
+  "id": "aspectalchemy:guide/armor_infusion",
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.armor_infusion.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.armor_infusion.description",
+  "icon": "minecraft:leather_chestplate",
+  "x": -3,
+  "y": 0,
+  "sort_number": 3,
+  "parents": [],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "aspectalchemy:advancement",
+    "advancement_id": "aspectalchemy:guide/brewed_potion"
+  },
+  "pages": [
+    {
+      "id": "flow",
+      "type": "aspectalchemy:armor_infusion_flow_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.armor_infusion.flow.title"
+    },
+    {
+      "id": "rules",
+      "type": "aspectalchemy:armor_infusion_rules_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.armor_infusion.rules.title"
+    }
+  ],
+  "background": "aspectalchemy:book/node/circle_gold"
+}

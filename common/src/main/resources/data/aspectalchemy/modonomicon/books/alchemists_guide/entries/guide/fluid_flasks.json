@@ -1,0 +1,49 @@
+{
+  "type": "modonomicon:content",
+  "id": "aspectalchemy:guide/fluid_flasks",
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.description",
+  "icon": "aspectalchemy:water_bottle_large",
+  "x": 5,
+  "y": -2,
+  "sort_number": 9,
+  "parents": [
+    {
+      "entry": "aspectalchemy:guide/flask_craft",
+      "draw_arrow": true,
+      "line_enabled": true
+    }
+  ],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "aspectalchemy:advancement",
+    "advancement_id": "aspectalchemy:guide/brewed_potion"
+  },
+  "pages": [
+    {
+      "id": "uses",
+      "type": "aspectalchemy:fluid_uses_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.uses.title"
+    },
+    {
+      "id": "controls",
+      "type": "modonomicon:text",
+      "title": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.controls.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.controls.text"
+    },
+    {
+      "id": "bottled_milk",
+      "type": "modonomicon:crafting_recipe",
+      "recipe_id_1": "aspectalchemy:milk_bottle_large_from_bucket",
+      "title1": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.bottled_milk.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.bottled_milk.text"
+    },
+    {
+      "id": "honey_block",
+      "type": "aspectalchemy:honey_block_craft_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.honey_block.title"
+    }
+  ],
+  "background": "aspectalchemy:book/node/circle_gold"
+}

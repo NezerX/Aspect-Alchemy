@@ -1,0 +1,9 @@
+{
+  "name": "book.aspectalchemy.alchemists_guide.name",
+  "tooltip": "book.aspectalchemy.alchemists_guide.tooltip",
+  "generate_book_item": false,
+  "custom_book_item": "aspectalchemy:alchemists_guide",
+  "display_mode": "node",
+  "page_display_mode": "double_page",
+  "allow_open_book_with_invalid_links": false
+}

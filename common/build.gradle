@@ -11,6 +11,8 @@ dependencies {
     // Architectury API.
     implementation "dev.architectury:architectury:$rootProject.architectury_api_version"
 
-    compileOnly "vazkii.patchouli:patchouli-xplat:${rootProject.patchouli_version}"
+    compileOnly("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-fabric:${rootProject.modonomicon_version}") {
+        transitive = false
+    }
     compileOnly "maven.modrinth:jade:${rootProject.jade_version}+fabric"
 }

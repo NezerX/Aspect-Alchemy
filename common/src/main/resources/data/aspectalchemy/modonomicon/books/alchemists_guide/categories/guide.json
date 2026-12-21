@@ -1,0 +1,32 @@
+{
+  "name": "book.aspectalchemy.alchemists_guide.guide.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.description",
+  "icon": "aspectalchemy:alchemists_guide",
+  "sort_number": 0,
+  "display_mode": "node",
+  "show_category_button": true,
+  "background": "aspectalchemy:textures/gui/book/sky_background.png",
+  "background_width": 512,
+  "background_height": 512,
+  "background_texture_zoom_multiplier": 1.0,
+  "background_parallax_layers": [
+    {
+      "background": "aspectalchemy:textures/gui/book/sky_background.png",
+      "speed": 0.35,
+      "vanishZoom": -1.0
+    },
+    {
+      "background": "aspectalchemy:textures/gui/book/sky_stars_far.png",
+      "speed": 0.65,
+      "vanishZoom": -1.0
+    },
+    {
+      "background": "aspectalchemy:textures/gui/book/sky_stars_near.png",
+      "speed": 1.0,
+      "vanishZoom": -1.0
+    }
+  ],
+  "condition": {
+    "type": "modonomicon:none"
+  }
+}

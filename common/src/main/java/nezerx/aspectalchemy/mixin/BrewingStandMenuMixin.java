@@ -1,5 +1,6 @@
 package nezerx.aspectalchemy.mixin;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -50,6 +51,10 @@ public abstract class BrewingStandMenuMixin extends AbstractContainerMenu {
         DisabledBrewingSlot topSlot = new DisabledBrewingSlot(this.slots.get(3));
         this.slots.set(3, topSlot);
         this.ingredientSlot = topSlot;
+
+        if (playerInventory.player instanceof ServerPlayer serverPlayer) {
+            nezerx.aspectalchemy.data.GuideAdvancements.grantFoundNeutralizer(serverPlayer);
+        }
     }
 
     @Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)

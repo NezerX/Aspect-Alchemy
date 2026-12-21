@@ -10,6 +10,7 @@ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
+import nezerx.aspectalchemy.compat.modonomicon.ModonomiconCompat;
 import nezerx.aspectalchemy.data.AspectReloadListener;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.neoforge.compat.CreateNeoForgeCompat;
@@ -46,6 +47,9 @@ public final class AspectAlchemyNeoForge {
 
         if (Platform.isModLoaded("create")) {
             modEventBus.addListener(CreateNeoForgeCompat::registerCapabilities);
+        }
+        if (Platform.isModLoaded("modonomicon")) {
+            ModonomiconCompat.registerLoaders();
         }
 
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {

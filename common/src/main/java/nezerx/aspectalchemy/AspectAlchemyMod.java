@@ -25,6 +25,7 @@ import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.AspectReloadListener;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import nezerx.aspectalchemy.data.DiscoverySavedData;
+import nezerx.aspectalchemy.data.GuideAdvancements;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModDataComponents;
@@ -74,6 +75,9 @@ public class AspectAlchemyMod {
             DiscoverySavedData data = DiscoverySavedData.get(player.level().getServer());
             data.migrateLegacyAdvancements(player);
             data.unlockFirstForInventory(player);
+            if (!GuideAdvancements.hasPickedIngredient(player) && GuideAdvancements.hasAnyIngredientInInventory(player)) {
+                GuideAdvancements.grantPickedIngredient(player);
+            }
             AspectAlchemyNetworking.sendFullDiscoverySync(player);
             CauldronWorldSavedData.get(player.level()).sendAllToPlayer(player, player.level());
         });
@@ -87,6 +91,7 @@ public class AspectAlchemyMod {
                 CauldronWorldSavedData.get(player.level()).sendAllToPlayer(player, player.level()));
         PlayerEvent.PICKUP_ITEM_POST.register((player, entity, stack) -> {
             if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty() && AspectAlchemyData.hasAspects(stack.getItem())) {
+                GuideAdvancements.grantPickedIngredient(serverPlayer);
                 DiscoverySavedData.get(serverPlayer.level().getServer())
                         .unlockFirst(serverPlayer, stack.getItem())
                         .ifPresent(key -> AspectAlchemyNetworking.sendIncrementalDiscoverySync(serverPlayer, List.of(key)));
@@ -104,6 +109,10 @@ public class AspectAlchemyMod {
             if (player.level().isClientSide()) return;
 
             if (player.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
+                if (!GuideAdvancements.hasPickedIngredient(serverPlayer)
+                        && GuideAdvancements.hasAnyIngredientInInventory(serverPlayer)) {
+                    GuideAdvancements.grantPickedIngredient(serverPlayer);
+                }
                 List<DiscoverySavedData.DiscoveryKey> newlyUnlocked =
                         DiscoverySavedData.get(serverPlayer.level().getServer()).unlockFirstForInventory(serverPlayer);
                 if (!newlyUnlocked.isEmpty()) {

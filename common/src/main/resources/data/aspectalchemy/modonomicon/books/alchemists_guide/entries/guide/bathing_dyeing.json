@@ -1,0 +1,28 @@
+{
+  "type": "modonomicon:content",
+  "id": "aspectalchemy:guide/bathing_dyeing",
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.bathing_dyeing.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.bathing_dyeing.description",
+  "icon": "minecraft:cyan_dye",
+  "x": -3,
+  "y": 2,
+  "sort_number": 7,
+  "parents": [],
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "pages": [
+    {
+      "id": "bathing",
+      "type": "aspectalchemy:bathing_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.bathing_dyeing.bathing.title"
+    },
+    {
+      "id": "dyeing",
+      "type": "aspectalchemy:dyeing_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.bathing_dyeing.dyeing.title"
+    }
+  ],
+  "background": "aspectalchemy:book/node/circle_gold"
+}

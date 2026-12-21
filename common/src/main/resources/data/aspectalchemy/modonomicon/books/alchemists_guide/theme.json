@@ -1,0 +1,15 @@
+{
+  "id": "aspectalchemy:alchemists_guide",
+  "node": {
+    "connection_renderer": "direct",
+    "direct_connections": {
+      "width": 1.8,
+      "opacity": 0.92,
+      "brightness": 1.25,
+      "oscillation": false,
+      "connected_color": -2838428,
+      "available_color": -1520508,
+      "discovered_color": -663650
+    }
+  }
+}

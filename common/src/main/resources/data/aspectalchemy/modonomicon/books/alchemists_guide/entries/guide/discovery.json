@@ -1,0 +1,37 @@
+{
+  "type": "modonomicon:content",
+  "id": "aspectalchemy:guide/discovery",
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.discovery.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.discovery.description",
+  "icon": "minecraft:spyglass",
+  "x": 1,
+  "y": -2,
+  "sort_number": 1,
+  "parents": [
+    {
+      "entry": "aspectalchemy:guide/intro",
+      "draw_arrow": true,
+      "line_enabled": true
+    }
+  ],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "aspectalchemy:advancement",
+    "advancement_id": "aspectalchemy:guide/picked_ingredient"
+  },
+  "pages": [
+    {
+      "id": "overview",
+      "type": "aspectalchemy:discovery_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.discovery.page.title"
+    },
+    {
+      "id": "notes",
+      "type": "modonomicon:text",
+      "title": "book.aspectalchemy.alchemists_guide.guide.discovery.notes.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.discovery.notes.text"
+    }
+  ],
+  "background": "aspectalchemy:book/node/octagon_gold"
+}

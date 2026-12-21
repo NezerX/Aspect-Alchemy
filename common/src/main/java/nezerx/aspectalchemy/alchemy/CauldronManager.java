@@ -51,6 +51,7 @@ import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import nezerx.aspectalchemy.data.DiscoverySavedData;
+import nezerx.aspectalchemy.data.GuideAdvancements;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModItems;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
@@ -95,17 +96,32 @@ public final class CauldronManager {
     private static final Map<ServerLevel, List<PendingSpill>> PENDING_SPILLS = new WeakHashMap<>();
 
     public static boolean hasHeatSourceBelow(Level level, BlockPos pos) {
-        BlockState below = level.getBlockState(pos.below());
-        if (below.is(Blocks.CAMPFIRE) || below.is(Blocks.SOUL_CAMPFIRE)) {
-            return below.getOptionalValue(CampfireBlock.LIT).orElse(false);
+        return getHeatMultiplier(level, pos) > 0;
+    }
+
+    public static int getHeatMultiplier(Level level, BlockPos pos) {
+        return getHeatMultiplier(level.getBlockState(pos.below()));
+    }
+
+    public static int getHeatMultiplier(BlockState below) {
+        if (below.is(Blocks.LAVA) || below.is(Blocks.LAVA_CAULDRON)) {
+            return 3;
+        }
+        if (below.is(Blocks.SOUL_FIRE)) {
+            return 2;
+        }
+        if (below.is(Blocks.SOUL_CAMPFIRE)) {
+            return below.getOptionalValue(CampfireBlock.LIT).orElse(false) ? 2 : 0;
+        }
+        if (below.is(Blocks.CAMPFIRE)) {
+            return below.getOptionalValue(CampfireBlock.LIT).orElse(false) ? 1 : 0;
         }
         if (below.is(Blocks.FIRE)
-                || below.is(Blocks.SOUL_FIRE)
-                || below.is(Blocks.LAVA)
-                || below.is(Blocks.MAGMA_BLOCK)) {
-            return true;
+                || below.is(Blocks.MAGMA_BLOCK)
+                || isActiveBlazeBurner(below)) {
+            return 1;
         }
-        return isActiveBlazeBurner(below);
+        return 0;
     }
 
     private static boolean isActiveBlazeBurner(BlockState state) {
@@ -684,9 +700,16 @@ public final class CauldronManager {
                 // Cauldron is currently moving via piston (Blocks.MOVING_PISTON); preserve state until it lands.
                 continue;
             }
-            boolean hasHeat = hasHeatSourceBelow(level, pos);
+            int heatMultiplier = getHeatMultiplier(level, pos);
+            boolean hasHeat = heatMultiplier > 0;
             int cauldronLevel = blockState.getValue(LayeredCauldronBlock.LEVEL);
-            CauldronState.HeatUpdate heatUpdate = cauldron.tickHeat(hasHeat, cauldronLevel);
+            boolean wasCompleted = cauldron.isBrewCompleted();
+            CauldronState.HeatUpdate heatUpdate = cauldron.tickHeat(heatMultiplier, cauldronLevel);
+            if (!wasCompleted && cauldron.isBrewCompleted() && !cauldron.getActiveEffects().isEmpty()) {
+                for (ServerPlayer nearby : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(12.0))) {
+                    GuideAdvancements.grantBrewedPotion(nearby);
+                }
+            }
             if (!hasHeat
                     && cauldron.getIngredientCount() == 0
                     && !cauldron.hasLoadedDye()
@@ -1195,6 +1218,7 @@ public final class CauldronManager {
         if (!(player instanceof ServerPlayer serverPlayer) || resultEffects.isEmpty() || serverPlayer.level().getServer() == null) {
             return;
         }
+        GuideAdvancements.grantBrewedPotion(serverPlayer);
 
         Set<MobEffect> manifested = new HashSet<>();
         for (MobEffectInstance effect : resultEffects) {

@@ -1,0 +1,41 @@
+{
+  "type": "modonomicon:content",
+  "id": "aspectalchemy:guide/flask_craft",
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.flask_craft.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.flask_craft.description",
+  "icon": "aspectalchemy:glass_bottle_large",
+  "x": 3,
+  "y": -1,
+  "sort_number": 4,
+  "parents": [
+    {
+      "entry": "aspectalchemy:guide/intro",
+      "draw_arrow": true,
+      "line_enabled": true
+    }
+  ],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "aspectalchemy:advancement",
+    "advancement_id": "aspectalchemy:guide/brewed_potion"
+  },
+  "pages": [
+    {
+      "id": "small_medium",
+      "type": "modonomicon:crafting_recipe",
+      "recipe_id_1": "aspectalchemy:glass_bottle_small",
+      "recipe_id_2": "aspectalchemy:glass_bottle_medium",
+      "title1": "book.aspectalchemy.alchemists_guide.guide.flask_craft.small.title",
+      "title2": "book.aspectalchemy.alchemists_guide.guide.flask_craft.medium.title"
+    },
+    {
+      "id": "large",
+      "type": "modonomicon:crafting_recipe",
+      "recipe_id_1": "aspectalchemy:glass_bottle_large",
+      "title1": "book.aspectalchemy.alchemists_guide.guide.flask_craft.large.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.flask_craft.large.text"
+    }
+  ],
+  "background": "aspectalchemy:book/node/octagon_gold"
+}

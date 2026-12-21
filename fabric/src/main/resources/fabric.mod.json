@@ -26,7 +26,8 @@
     ]
   },
   "mixins": [
-    "aspectalchemy.mixins.json"
+    "aspectalchemy.mixins.json",
+    "aspectalchemy.modonomicon.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
@@ -36,7 +37,7 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "patchouli": "*",
+    "modonomicon": "*",
     "jade": "*"
   }
 }

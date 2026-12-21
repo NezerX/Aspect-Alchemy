@@ -32,7 +32,13 @@ subprojects {
                 includeGroup 'maven.modrinth'
             }
         }
-        maven { url "https://maven.blamejared.com" }
+        maven {
+            name = 'Klikli-Dev Cloudsmith'
+            url = 'https://dl.cloudsmith.io/public/klikli-dev/mods/maven/'
+            content {
+                includeGroup 'com.klikli_dev'
+            }
+        }
     }
 
     loom {
@@ -90,7 +96,7 @@ publishMods {
         projectId = 'VIEeuGIh'
         accessToken = providers.environmentVariable('MODRINTH_TOKEN')
         minecraftVersions.add(mcVersion)
-        optional('patchouli')
+        optional('modonomicon')
         optional('jade')
     }
 
@@ -114,7 +120,7 @@ publishMods {
         projectId = '1523956'
         accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
         minecraftVersions.add(mcVersion)
-        optional('patchouli')
+        optional('modonomicon')
         optional('jade')
     }
 

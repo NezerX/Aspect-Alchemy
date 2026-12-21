@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:dense",
+  "pattern": [
+    [
+      " ",
+      "0",
+      " "
+    ],
+    [
+      " ",
+      "F",
+      " "
+    ]
+  ],
+  "mapping": {
+    "0": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:water_cauldron[level=3]"
+    },
+    "F": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:campfire[lit=true]"
+    }
+  }
+}

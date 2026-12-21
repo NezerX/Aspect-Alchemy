@@ -36,10 +36,10 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.aspectalchemy]]
-modId = "patchouli"
+modId = "modonomicon"
 type = "optional"
-versionRange = "[0,)"
-ordering = "NONE"
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.aspectalchemy]]
@@ -54,3 +54,6 @@ config = "aspectalchemy.mixins.json"
 
 [[mixins]]
 config = "aspectalchemy.neoforge.mixins.json"
+
+[[mixins]]
+config = "aspectalchemy.modonomicon.mixins.json"

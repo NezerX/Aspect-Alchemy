@@ -1,0 +1,27 @@
+{
+  "type": "modonomicon:content",
+  "id": "aspectalchemy:guide/intro",
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.intro.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.intro.description",
+  "icon": "minecraft:cauldron",
+  "x": 0,
+  "y": 0,
+  "background": "aspectalchemy:book/node/star_gold",
+  "sort_number": 0,
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "pages": [
+    {
+      "id": "basics",
+      "type": "aspectalchemy:cauldron_basics_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.intro.basics.title"
+    },
+    {
+      "id": "examples",
+      "type": "aspectalchemy:resonance_examples_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.intro.examples.title"
+    }
+  ]
+}
