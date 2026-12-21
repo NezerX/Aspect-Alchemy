@@ -1,0 +1,27 @@
+{
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.description",
+  "icon": "minecraft:tipped_arrow",
+  "x": -3,
+  "y": -2,
+  "sort_number": 2,
+  "parents": [],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "modonomicon:advancement",
+    "advancement_id": "aspectalchemy:guide/brewed_potion"
+  },
+  "pages": [
+    {
+      "type": "aspectalchemy:tipped_arrows_flow_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.flow.title"
+    },
+    {
+      "type": "aspectalchemy:tipped_arrows_rules_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.rules.title"
+    }
+  ],
+  "background_u_index": 0,
+  "background_v_index": 2
+}

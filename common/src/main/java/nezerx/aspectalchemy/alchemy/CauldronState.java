@@ -45,8 +45,12 @@ public class CauldronState {
     }
 
     public HeatUpdate tickHeat(boolean hasHeatBelow, int cauldronLevel) {
+        return tickHeat(hasHeatBelow ? 1 : 0, cauldronLevel);
+    }
+
+    public HeatUpdate tickHeat(int heatMultiplier, int cauldronLevel) {
         int boilTicks = AlchemyConstants.boilTicks();
-        if (hasHeatBelow) {
+        if (heatMultiplier > 0) {
             if (hasLoadedDye() || hasPumpedPotion() || getIngredientCount() == 0) {
                 if (heatTicks != 0 || previousWaterColor != null) {
                     heatTicks = 0;
@@ -61,7 +65,8 @@ public class CauldronState {
             }
             int targetCap = cauldronLevel >= 3 ? boilTicks : Math.max(0, boilTicks - 1);
             if (heatTicks < targetCap) {
-                heatTicks = Math.min(targetCap, heatTicks + AlchemyConstants.HEAT_CHECK_INTERVAL);
+                int step = AlchemyConstants.HEAT_CHECK_INTERVAL * heatMultiplier;
+                heatTicks = Math.min(targetCap, heatTicks + step);
                 if (cauldronLevel >= 3 && heatTicks >= boilTicks) {
                     brewCompleted = true;
                     previousWaterColor = null;

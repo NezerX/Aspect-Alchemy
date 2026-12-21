@@ -1,0 +1,33 @@
+{
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.neutralization.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.neutralization.description",
+  "icon": "minecraft:brewing_stand",
+  "x": 2,
+  "y": 2,
+  "sort_number": 5,
+  "parents": [
+    {
+      "entry": "aspectalchemy:guide/intro",
+      "draw_arrow": true,
+      "line_enabled": true
+    }
+  ],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "modonomicon:advancement",
+    "advancement_id": "aspectalchemy:guide/found_neutralizer"
+  },
+  "pages": [
+    {
+      "type": "aspectalchemy:neutralizer_rules_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.neutralization.rules.title"
+    },
+    {
+      "type": "aspectalchemy:opposing_pairs_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.neutralization.pairs.title"
+    }
+  ],
+  "background_u_index": 0,
+  "background_v_index": 2
+}

@@ -35,8 +35,18 @@ versionRange = "[${architectury_api_version},)"
 ordering = "AFTER"
 side = "BOTH"
 
+[[dependencies.aspectalchemy]]
+modId = "modonomicon"
+type = "optional"
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
 [[mixins]]
 config = "aspectalchemy.mixins.json"
 
 [[mixins]]
 config = "aspectalchemy.neoforge.mixins.json"
+
+[[mixins]]
+config = "aspectalchemy.modonomicon.mixins.json"

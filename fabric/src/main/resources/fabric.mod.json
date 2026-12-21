@@ -27,17 +27,18 @@
   },
   "mixins": [
     "aspectalchemy.mixins.json",
-    "aspectalchemy.fabric.mixins.json"
+    "aspectalchemy.fabric.mixins.json",
+    "aspectalchemy.modonomicon.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "architectury": ">=${architectury_api_version}",
-    "fabric-api": "*",
-    "patchouli": "*"
+    "fabric-api": "*"
   },
   "suggests": {
-    "jade": "*"
+    "jade": "*",
+    "modonomicon": "*"
   }
 }

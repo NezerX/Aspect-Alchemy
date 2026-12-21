@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "brewed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

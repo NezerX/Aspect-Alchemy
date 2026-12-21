@@ -59,7 +59,7 @@ The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (still search
 - **Datapack Aspects:** Define or override ingredient aspects via `data/<namespace>/aspects/*.json` (supporting item tags), reload live with `/reload`, and sync automatically S2C to clients.
 - **Unified Discovery Storage:** Stored in `DiscoverySavedData` (overworld `SavedData`) with automatic legacy advancement migration.
 - **Unlock Progression:** First aspect unlocks on item pickup. Brewing unlocks effects manifested in the final potion directly, or unlocks the next unknown aspect from top to bottom when the last (or a matched) aspect is already known.
-- **Feedback:** Advancement-style toast notifications on new unlocks and gold `!` badges on unseen entries in the Patchouli guidebook catalog (cleared when hovered).
+- **Feedback:** Advancement-style toast notifications on new unlocks and gold `!` badges on unseen entries in the Modonomicon guidebook catalog (cleared when hovered).
 - **Admin Commands:** `/aspectalchemy discovery grant|revoke|reset`.
 
 ---
@@ -68,7 +68,7 @@ The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (still search
 
 | Mod | Integration |
 |---|---|
-| **Patchouli** | *Alchemist's Guide* (5 locales) covering cauldron basics, tipped arrows, armor infusion, effect neutralization, equipment crafting, multi-use fluid bottles, vanilla automation, and a dynamic ingredient catalog with `!` unseen badges. |
+| **Modonomicon** | *Alchemist's Field Guide* (5 locales) with a 2D research tree (all nodes unlocked, list-view toggle enabled), 4 interactive 3D multiblocks, crafting/spotlight pages, and a custom dynamic 4×5 aspect catalog with `!` unseen badges. |
 | **Jade** | Animated RGB-tinted `water_still` fluid bar with dynamic potion/dye name & volume, single-row `ingredients \| effects` layout, and a live `Boiling · Xs` countdown timer. |
 | **Create** | Heated Blaze Burners as cauldron heat sources, cauldron pipe/tank integration, `#create:upright_on_belt`, and `Item Drain` / `Spout` support (`250 mB` / `20250` droplets per sip) for all 16 multi-use bottles. |
 | **Supplementaries / Amendments** | Universal `supplementaries:jar` RMB / Shift+RMB transfer for potions, water, honey, milk, and lava; faucet potion draining/filling; soap cleaning; and configurable Amendments override/yield parity (`overrideAmendments` & `cauldronDyeingMode` in `config/aspectalchemy.json`). |

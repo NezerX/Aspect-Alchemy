@@ -1,5 +1,20 @@
 # Changelog
 
+## Aspect Alchemy 2.4.0 (Minecraft 1.21.1)
+
+### Added
+- **Modonomicon Guidebook Migration**: Rebuilt the *Alchemist's Field Guide* (`aspectalchemy:alchemists_guide`) on **Modonomicon** as an optional dependency across Fabric and NeoForge, preserving the existing item ID and crafting recipe.
+- **2D Research Tree & List Toggle**: Organized all 8 guidebook entries (`intro`, `tipped_arrows`, `armor_infusion`, `fluid_bottles`, `neutralization`, `crafting`, `automation`, `list`) into a symmetric 2D node layout unlocked by default with Modonomicon's built-in index/list view toggle.
+- **Interactive 3D Multiblocks**: Added 4 in-world multiblock previews (`boiling_cauldron`, `calm_beehive`, `neutralizer_hoppers`, and `dispenser_cauldron`) with visualization support.
+- **Custom Dynamic 4×5 Aspect Catalog Page**: Ported the aspect catalog to a native Modonomicon custom page (`aspectalchemy:aspect_catalog`) and client `PageRenderer` featuring dynamic pagination tied to `AspectAlchemyData`, `/reload` generation safety, discovery fog (`???`), and golden `!` badges for unseen items (cleared on hover).
+- **Optional Dependency Actionbar Fallback**: Using `aspectalchemy:alchemists_guide` without Modonomicon installed now displays a localized actionbar message (`message.aspectalchemy.modonomicon_missing`) across all 5 locales.
+
+### Changed
+- **Localized Modonomicon Markdown Prose (All 5 Locales)**: Migrated all 8 guidebook entries into Modonomicon Markdown across `en_us`, `ru_ru`, `de_de`, `es_es`, and `pt_br` in `assets/aspectalchemy/lang/*.json`, keeping the in-universe alchemist's journal voice intact.
+
+### Removed
+- **Patchouli Integration**: Removed Patchouli dependencies, `PatchouliCompat`, `AspectCatalogComponent`, `AspectTooltipComponent`, `IngredientProcessor`, and `patchouli_books/` assets.
+
 ## Aspect Alchemy 2.3.0 (Minecraft 1.21.1)
 
 ### Added

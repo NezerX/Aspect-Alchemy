@@ -40,7 +40,9 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
 
-    modImplementation "vazkii.patchouli:Patchouli:${rootProject.patchouli_version}-NEOFORGE"
+    modCompileOnly("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-neoforge:${rootProject.modonomicon_version}") {
+        transitive = false
+    }
     modImplementation "maven.modrinth:jade:yd8FKCmx"
 }
 

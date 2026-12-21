@@ -11,6 +11,8 @@ dependencies {
     // Architectury API. This is optional, and you can comment it out if you don't need it.
     modImplementation "dev.architectury:architectury:$rootProject.architectury_api_version"
 
-    modCompileOnly "vazkii.patchouli:Patchouli:${rootProject.patchouli_version}-FABRIC"
+    modCompileOnly("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-fabric:${rootProject.modonomicon_version}") {
+        transitive = false
+    }
     modCompileOnly "maven.modrinth:jade:15.10.5+fabric"
 }

@@ -11,6 +11,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.AspectAlchemyClient;
+import nezerx.aspectalchemy.compat.modonomicon.ModonomiconClientCompat;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 
 @EventBusSubscriber(modid = AspectAlchemyMod.MOD_ID, value = Dist.CLIENT)
@@ -20,6 +21,9 @@ public final class AspectAlchemyNeoForgeClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             AspectAlchemyClient.init();
+            if (Platform.isModLoaded("modonomicon")) {
+                ModonomiconClientCompat.registerPageRenderers();
+            }
             if (Platform.isModLoaded("amendments") && AlchemyConfig.get().overrideAmendments) {
                 // Keep both cutout (cauldron walls) and translucent (water) passes on NeoForge
                 ChunkRenderTypeSet required = ChunkRenderTypeSet.of(RenderType.cutout(), RenderType.translucent());

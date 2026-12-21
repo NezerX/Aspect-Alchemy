@@ -182,7 +182,8 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
             return;
         }
         CauldronState cauldron = CauldronWorldSavedData.get(serverLevel).getValid(serverLevel, accessor.getPosition());
-        boolean heatedBelow = CauldronManager.hasHeatSourceBelow(serverLevel, accessor.getPosition());
+        int heatMultiplier = CauldronManager.getHeatMultiplier(serverLevel, accessor.getPosition());
+        boolean heatedBelow = heatMultiplier > 0;
         if (cauldron == null) {
             if (heatedBelow) {
                 data.putBoolean("CauldronBoiling", true);
@@ -228,7 +229,8 @@ public enum AspectCauldronProvider implements IBlockComponentProvider, IServerDa
             data.putBoolean("NeedsFullCauldron", true);
         } else if (activelyBrewing) {
             int remainingTicks = Math.max(0, AlchemyConstants.boilTicks() - cauldron.getHeatTicks());
-            data.putInt("RemainingBoilSeconds", Math.max(1, (int) Math.ceil(remainingTicks / 20.0)));
+            double effectiveTicksPerSecond = 20.0 * Math.max(1, heatMultiplier);
+            data.putInt("RemainingBoilSeconds", Math.max(1, (int) Math.ceil(remainingTicks / effectiveTicksPerSecond)));
         }
 
         ListTag list = new ListTag();

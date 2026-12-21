@@ -53,6 +53,14 @@ public final class AspectAlchemyNetworking {
                     CauldronSyncPayload.STREAM_CODEC
             );
         }
+
+        // Register C2S receiver on both integrated (client) and dedicated servers
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                DiscoverGuideExamplePayload.TYPE,
+                DiscoverGuideExamplePayload.STREAM_CODEC,
+                DiscoverGuideExamplePayload::handleServer
+        );
     }
 
     public static void sendToPlayer(ServerPlayer player) {

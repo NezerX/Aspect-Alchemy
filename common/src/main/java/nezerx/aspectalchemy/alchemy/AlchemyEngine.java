@@ -37,37 +37,40 @@ public final class AlchemyEngine {
             boolean changed
     ) {}
 
+    public record OpposingPair(ResourceLocation first, ResourceLocation second) {}
+
     private static final int MAX_INSTABILITY_ROLLS = 3;
+    private static final List<OpposingPair> OPPOSING_PAIRS = List.of(
+            new OpposingPair(ResourceLocation.withDefaultNamespace("speed"), ResourceLocation.withDefaultNamespace("slowness")),
+            new OpposingPair(ResourceLocation.withDefaultNamespace("strength"), ResourceLocation.withDefaultNamespace("weakness")),
+            new OpposingPair(ResourceLocation.withDefaultNamespace("instant_health"), ResourceLocation.withDefaultNamespace("instant_damage")),
+            new OpposingPair(ResourceLocation.withDefaultNamespace("night_vision"), ResourceLocation.withDefaultNamespace("blindness")),
+            new OpposingPair(ResourceLocation.withDefaultNamespace("haste"), ResourceLocation.withDefaultNamespace("mining_fatigue")),
+            new OpposingPair(ResourceLocation.withDefaultNamespace("luck"), ResourceLocation.withDefaultNamespace("unluck")),
+            new OpposingPair(ResourceLocation.withDefaultNamespace("levitation"), ResourceLocation.withDefaultNamespace("slow_falling")),
+            new OpposingPair(ResourceLocation.withDefaultNamespace("wither"), ResourceLocation.withDefaultNamespace("regeneration")),
+            new OpposingPair(ResourceLocation.withDefaultNamespace("poison"), ResourceLocation.withDefaultNamespace("regeneration"))
+    );
     private static final Map<ResourceLocation, Set<ResourceLocation>> OPPOSING_EFFECTS = buildOpposingEffects();
 
     private AlchemyEngine() {}
 
+    public static List<OpposingPair> getOpposingPairs() {
+        return OPPOSING_PAIRS;
+    }
+
     private static Map<ResourceLocation, Set<ResourceLocation>> buildOpposingEffects() {
         Map<ResourceLocation, Set<ResourceLocation>> map = new HashMap<>();
-        // Standard pairs
-        addOpposingPair(map, "speed", "slowness");
-        addOpposingPair(map, "strength", "weakness");
-        addOpposingPair(map, "instant_health", "instant_damage");
-        addOpposingPair(map, "night_vision", "blindness");
-        addOpposingPair(map, "haste", "mining_fatigue");
-        addOpposingPair(map, "luck", "unluck");
-        addOpposingPair(map, "levitation", "slow_falling");
-        // Intentional soft pairs
-        addOpposingPair(map, "wither", "regeneration");
-        addOpposingPair(map, "poison", "regeneration");
+        for (OpposingPair pair : OPPOSING_PAIRS) {
+            map.computeIfAbsent(pair.first(), k -> new HashSet<>()).add(pair.second());
+            map.computeIfAbsent(pair.second(), k -> new HashSet<>()).add(pair.first());
+        }
 
         Map<ResourceLocation, Set<ResourceLocation>> immutable = new HashMap<>(map.size());
         for (Map.Entry<ResourceLocation, Set<ResourceLocation>> entry : map.entrySet()) {
             immutable.put(entry.getKey(), Set.copyOf(entry.getValue()));
         }
         return Map.copyOf(immutable);
-    }
-
-    private static void addOpposingPair(Map<ResourceLocation, Set<ResourceLocation>> map, String a, String b) {
-        ResourceLocation idA = ResourceLocation.withDefaultNamespace(a);
-        ResourceLocation idB = ResourceLocation.withDefaultNamespace(b);
-        map.computeIfAbsent(idA, k -> new HashSet<>()).add(idB);
-        map.computeIfAbsent(idB, k -> new HashSet<>()).add(idA);
     }
 
     public static NeutralizeResult neutralizeEffects(

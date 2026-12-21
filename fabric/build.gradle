@@ -36,7 +36,9 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
-    modImplementation "vazkii.patchouli:Patchouli:${rootProject.patchouli_version}-FABRIC"
+    modCompileOnly("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-fabric:${rootProject.modonomicon_version}") {
+        transitive = false
+    }
     modImplementation "maven.modrinth:jade:5Sbkzz4O"
 }
 

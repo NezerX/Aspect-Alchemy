@@ -1,0 +1,35 @@
+{
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.list.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.list.description",
+  "icon": "minecraft:sugar",
+  "x": 0,
+  "y": -4,
+  "sort_number": 10,
+  "parents": [
+    {
+      "entry": "aspectalchemy:guide/discovery",
+      "draw_arrow": true,
+      "line_enabled": true
+    }
+  ],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "modonomicon:advancement",
+    "advancement_id": "aspectalchemy:guide/picked_ingredient"
+  },
+  "pages": [
+    {
+      "type": "aspectalchemy:aspect_catalog",
+      "side": "left",
+      "title": "book.aspectalchemy.alchemists_guide.guide.list.catalog.title"
+    },
+    {
+      "type": "aspectalchemy:aspect_catalog",
+      "side": "right",
+      "title": "book.aspectalchemy.alchemists_guide.guide.list.catalog_right.title"
+    }
+  ],
+  "background_u_index": 0,
+  "background_v_index": 0
+}

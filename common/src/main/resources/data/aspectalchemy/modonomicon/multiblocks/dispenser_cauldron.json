@@ -1,0 +1,33 @@
+{
+  "type": "modonomicon:dense",
+  "pattern": [
+    [
+      "C",
+      "D",
+      "0"
+    ],
+    [
+      " ",
+      " ",
+      "F"
+    ]
+  ],
+  "mapping": {
+    "C": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:comparator[facing=east,mode=compare]"
+    },
+    "D": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:dispenser[facing=east]"
+    },
+    "0": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:water_cauldron[level=3]"
+    },
+    "F": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:campfire[lit=true]"
+    }
+  }
+}
