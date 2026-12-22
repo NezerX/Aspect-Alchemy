@@ -11,6 +11,7 @@ loom {
     forge {
         mixinConfig "aspectalchemy.mixins.json"
         mixinConfig "aspectalchemy.forge.mixins.json"
+        mixinConfig "aspectalchemy.modonomicon.mixins.json"
     }
 }
 
@@ -40,7 +41,9 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionForge')
 
-    modImplementation "vazkii.patchouli:Patchouli:${rootProject.patchouli_version}-FORGE"
+    modCompileOnly("com.klikli_dev:modonomicon-1.20.1-forge:${rootProject.modonomicon_version}") {
+        transitive = false
+    }
     modCompileOnly "maven.modrinth:jade:${rootProject.jade_forge_version}"
 }
 

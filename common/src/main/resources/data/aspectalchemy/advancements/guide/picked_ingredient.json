@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "picked": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

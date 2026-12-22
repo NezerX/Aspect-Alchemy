@@ -1,0 +1,41 @@
+{
+  "type": "modonomicon:dense",
+  "pattern": [
+    [
+      " ",
+      "T",
+      " ",
+      " "
+    ],
+    [
+      " ",
+      "0",
+      "S",
+      " "
+    ],
+    [
+      " ",
+      "D",
+      " ",
+      " "
+    ]
+  ],
+  "mapping": {
+    "T": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:hopper[facing=down]"
+    },
+    "0": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:brewing_stand"
+    },
+    "S": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:hopper[facing=west]"
+    },
+    "D": {
+      "type": "modonomicon:blockstate",
+      "block": "minecraft:hopper[facing=down]"
+    }
+  }
+}

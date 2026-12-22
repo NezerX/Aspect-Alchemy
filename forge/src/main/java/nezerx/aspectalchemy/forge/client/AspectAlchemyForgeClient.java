@@ -12,6 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.AspectAlchemyClient;
+import nezerx.aspectalchemy.compat.modonomicon.ModonomiconClientCompat;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModItems;
@@ -23,6 +24,9 @@ public final class AspectAlchemyForgeClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             AspectAlchemyClient.init();
+            if (Platform.isModLoaded("modonomicon")) {
+                ModonomiconClientCompat.registerPageRenderers();
+            }
             if (Platform.isModLoaded("amendments") && AlchemyConfig.get().overrideAmendments) {
                 ChunkRenderTypeSet existing = ItemBlockRenderTypes.getRenderLayers(Blocks.WATER_CAULDRON.defaultBlockState());
                 ItemBlockRenderTypes.setRenderLayer(

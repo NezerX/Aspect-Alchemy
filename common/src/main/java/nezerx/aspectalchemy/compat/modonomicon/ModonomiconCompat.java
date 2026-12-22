@@ -1,0 +1,50 @@
+package nezerx.aspectalchemy.compat.modonomicon;
+
+import com.klikli_dev.modonomicon.data.LoaderRegistry;
+import dev.architectury.utils.Env;
+import dev.architectury.utils.EnvExecutor;
+import net.minecraft.resources.ResourceLocation;
+import nezerx.aspectalchemy.AspectAlchemyMod;
+
+/**
+ * Server-safe isolated wrapper for Modonomicon 1.79.3 (Minecraft 1.20.1) constants,
+ * page loaders, and client entry hooks so no Modonomicon classes are loaded when
+ * Modonomicon is absent at runtime.
+ */
+public final class ModonomiconCompat {
+    public static final ResourceLocation GUIDE_BOOK_ID =
+            new ResourceLocation(AspectAlchemyMod.MOD_ID, "alchemists_guide");
+
+    private ModonomiconCompat() {}
+
+    /**
+     * Registers all custom Modonomicon page loaders.
+     * Must only be called when {@code Platform.isModLoaded("modonomicon")} is true.
+     */
+    public static void registerLoaders() {
+        LoaderRegistry.registerPageLoader(AspectCatalogPage.TYPE, AspectCatalogPage::fromJson, AspectCatalogPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(CauldronBasicsPage.TYPE, CauldronBasicsPage::fromJson, CauldronBasicsPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(ResonanceExamplesPage.TYPE, ResonanceExamplesPage::fromJson, ResonanceExamplesPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(DiscoveryPage.TYPE, DiscoveryPage::fromJson, DiscoveryPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(TippedArrowsFlowPage.TYPE, TippedArrowsFlowPage::fromJson, TippedArrowsFlowPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(TippedArrowsRulesPage.TYPE, TippedArrowsRulesPage::fromJson, TippedArrowsRulesPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(ArmorInfusionFlowPage.TYPE, ArmorInfusionFlowPage::fromJson, ArmorInfusionFlowPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(ArmorInfusionRulesPage.TYPE, ArmorInfusionRulesPage::fromJson, ArmorInfusionRulesPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(HoneyBlockCraftPage.TYPE, HoneyBlockCraftPage::fromJson, HoneyBlockCraftPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(FluidUsesPage.TYPE, FluidUsesPage::fromJson, FluidUsesPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(BathingPage.TYPE, BathingPage::fromJson, BathingPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(DyeingPage.TYPE, DyeingPage::fromJson, DyeingPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(NeutralizerRulesPage.TYPE, NeutralizerRulesPage::fromJson, NeutralizerRulesPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(OpposingPairsPage.TYPE, OpposingPairsPage::fromJson, OpposingPairsPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(DispenserRulesPage.TYPE, DispenserRulesPage::fromJson, DispenserRulesPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(HoppersPistonsPage.TYPE, HoppersPistonsPage::fromJson, HoppersPistonsPage::fromNetwork);
+    }
+
+    /**
+     * Opens the Alchemist's Guide on the client. Safe to call from common item code on
+     * {@code level.isClientSide} when {@code Platform.isModLoaded("modonomicon")} is true.
+     */
+    public static void openGuideClient() {
+        EnvExecutor.runInEnv(Env.CLIENT, () -> ModonomiconClientCompat::openGuide);
+    }
+}

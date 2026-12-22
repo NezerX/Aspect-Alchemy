@@ -9,9 +9,11 @@ import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
+import nezerx.aspectalchemy.compat.modonomicon.ModonomiconCompat;
 import nezerx.aspectalchemy.data.AspectReloadListener;
 import nezerx.aspectalchemy.forge.compat.CreateForgeCompat;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
@@ -49,6 +51,10 @@ public final class AspectAlchemyForge {
 
         if (Platform.isModLoaded("create")) {
             MinecraftForge.EVENT_BUS.addGenericListener(ItemStack.class, CreateForgeCompat::onAttachItemCapabilities);
+        }
+        if (Platform.isModLoaded("modonomicon")) {
+            FMLJavaModLoadingContext.get().getModEventBus().addListener((FMLCommonSetupEvent event) ->
+                    event.enqueueWork(ModonomiconCompat::registerLoaders));
         }
 
         MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {

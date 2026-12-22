@@ -34,3 +34,10 @@ mandatory = true
 versionRange = "[${architectury_api_version},)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.aspectalchemy]]
+modId = "modonomicon"
+mandatory = false
+versionRange = "[1.0,)"
+ordering = "AFTER"
+side = "BOTH"

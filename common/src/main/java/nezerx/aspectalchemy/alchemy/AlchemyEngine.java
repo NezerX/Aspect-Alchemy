@@ -38,10 +38,27 @@ public final class AlchemyEngine {
             boolean changed
     ) {}
 
+    public record OpposingPair(ResourceLocation first, ResourceLocation second) {}
+
     private static final int MAX_INSTABILITY_ROLLS = 3;
+    private static final List<OpposingPair> OPPOSING_PAIRS = List.of(
+            new OpposingPair(new ResourceLocation("minecraft", "speed"), new ResourceLocation("minecraft", "slowness")),
+            new OpposingPair(new ResourceLocation("minecraft", "strength"), new ResourceLocation("minecraft", "weakness")),
+            new OpposingPair(new ResourceLocation("minecraft", "instant_health"), new ResourceLocation("minecraft", "instant_damage")),
+            new OpposingPair(new ResourceLocation("minecraft", "night_vision"), new ResourceLocation("minecraft", "blindness")),
+            new OpposingPair(new ResourceLocation("minecraft", "haste"), new ResourceLocation("minecraft", "mining_fatigue")),
+            new OpposingPair(new ResourceLocation("minecraft", "luck"), new ResourceLocation("minecraft", "unluck")),
+            new OpposingPair(new ResourceLocation("minecraft", "levitation"), new ResourceLocation("minecraft", "slow_falling")),
+            new OpposingPair(new ResourceLocation("minecraft", "wither"), new ResourceLocation("minecraft", "regeneration")),
+            new OpposingPair(new ResourceLocation("minecraft", "poison"), new ResourceLocation("minecraft", "regeneration"))
+    );
     private static final Map<MobEffect, Set<MobEffect>> OPPOSING_EFFECTS = buildOpposingEffects();
 
     private AlchemyEngine() {}
+
+    public static List<OpposingPair> getOpposingPairs() {
+        return OPPOSING_PAIRS;
+    }
 
     private static Map<MobEffect, Set<MobEffect>> buildOpposingEffects() {
         Map<MobEffect, Set<MobEffect>> map = new HashMap<>();

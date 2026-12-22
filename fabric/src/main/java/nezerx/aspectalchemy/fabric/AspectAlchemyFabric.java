@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
+import nezerx.aspectalchemy.compat.modonomicon.ModonomiconCompat;
 import nezerx.aspectalchemy.data.AspectReloadListener;
 import nezerx.aspectalchemy.fabric.compat.CreateFabricCompat;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
@@ -46,6 +47,9 @@ public final class AspectAlchemyFabric implements ModInitializer {
 
         if (Platform.isModLoaded("create")) {
             CreateFabricCompat.register();
+        }
+        if (Platform.isModLoaded("modonomicon")) {
+            ModonomiconCompat.registerLoaders();
         }
 
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> {

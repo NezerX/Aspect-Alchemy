@@ -1,0 +1,45 @@
+{
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.automation.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.automation.description",
+  "icon": "minecraft:dispenser",
+  "x": -1,
+  "y": 3,
+  "sort_number": 6,
+  "parents": [
+    {
+      "entry": "aspectalchemy:guide/intro",
+      "draw_arrow": true,
+      "line_enabled": true
+    }
+  ],
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "pages": [
+    {
+      "type": "modonomicon:multiblock",
+      "multiblock_id": "aspectalchemy:dispenser_cauldron",
+      "multiblock_name": "book.aspectalchemy.alchemists_guide.guide.automation.multiblock.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.automation.multiblock.text",
+      "show_visualize_button": true
+    },
+    {
+      "type": "aspectalchemy:dispenser_rules_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.automation.dispensers.title"
+    },
+    {
+      "type": "modonomicon:multiblock",
+      "multiblock_id": "aspectalchemy:neutralizer_hoppers",
+      "multiblock_name": "book.aspectalchemy.alchemists_guide.guide.automation.hoppers_multiblock.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.automation.hoppers_multiblock.text",
+      "show_visualize_button": true
+    },
+    {
+      "type": "aspectalchemy:hoppers_pistons_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.automation.hp.title"
+    }
+  ],
+  "background_u_index": 0,
+  "background_v_index": 0
+}

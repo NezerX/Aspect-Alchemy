@@ -17,7 +17,8 @@ public final class CauldronClientEffects {
         if (!state.is(Blocks.WATER_CAULDRON)) return;
 
         CauldronVisualState visual = ClientCauldronCache.get(level.dimension().location(), pos);
-        boolean boiling = CauldronManager.hasHeatSourceBelow(level, pos);
+        int heatMultiplier = CauldronManager.getHeatMultiplier(level, pos);
+        boolean boiling = heatMultiplier > 0;
         boolean hasBrewedEffects = visual != null && visual.hasBrewedEffects();
         if (!boiling && !hasBrewedEffects) return;
 
@@ -25,12 +26,14 @@ public final class CauldronClientEffects {
         double surfaceY = pos.getY() + (6.0 + fillLevel * 3.0) / 16.0;
 
         if (boiling) {
-            for (int i = 0; i < 2; i++) {
+            int bubbleCount = 1 + heatMultiplier;
+            double popSpeed = 0.03 + heatMultiplier * 0.01;
+            for (int i = 0; i < bubbleCount; i++) {
                 double bx = pos.getX() + 0.25 + random.nextDouble() * 0.5;
                 double bz = pos.getZ() + 0.25 + random.nextDouble() * 0.5;
-                level.addParticle(ParticleTypes.BUBBLE_POP, bx, surfaceY, bz, 0.0, 0.04, 0.0);
+                level.addParticle(ParticleTypes.BUBBLE_POP, bx, surfaceY, bz, 0.0, popSpeed, 0.0);
             }
-            if (random.nextInt(2) == 0) {
+            if (random.nextInt(heatMultiplier >= 3 ? 1 : 2) == 0) {
                 double sx = pos.getX() + 0.3 + random.nextDouble() * 0.4;
                 double sz = pos.getZ() + 0.3 + random.nextDouble() * 0.4;
                 level.addParticle(ParticleTypes.SMOKE, sx, surfaceY + 0.05, sz, 0.0, 0.03, 0.0);

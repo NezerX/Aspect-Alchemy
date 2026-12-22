@@ -1,5 +1,20 @@
 # Changelog
 
+## Aspect Alchemy 2.4.0 (Minecraft 1.20.1)
+
+### Added
+- **Modonomicon Guidebook Migration**: Replaced Patchouli with **Modonomicon** (`1.79.3`, strictly optional at runtime across Fabric & Forge). Preserved `aspectalchemy:alchemists_guide` item ID and recipe; added localized actionbar fallback (`message.aspectalchemy.modonomicon_missing`) when Modonomicon is not installed.
+- **Starry Constellation Tree & Custom Visual Pages**: Rebuilt the guide with 10 entries (`intro`, `discovery`, `list`, `tipped_arrows`, `armor_infusion`, `flask_craft`, `fluid_flasks`, `bathing_dyeing`, `neutralization`, `automation`) on a midnight starry-sky parallax canvas with custom node frames, 3 detached left-column nodes (`tipped_arrows`, `armor_infusion`, `bathing_dyeing` at `x = -3`), and an optional twinkling-stars mixin (`@Pseudo`, `require = 0`, `JAVA_17`, scoped strictly to `aspectalchemy:alchemists_guide`).
+- **16 Custom Visual Pages & 3 Interactive Multiblocks**: Added live 3D tinted cauldron previews (`drawTintedCauldron3D`), Tier I–III brewing examples (unlocking Tier I aspects on view via allowlisted C2S packet `aspectalchemy:discover_guide_example`), full-spread `5×5` + `5×5` Aspect Catalog (frozen open-time sort, 3 discovery states, golden unseen `!` badges, Standard Galactic Alphabet `minecraft:alt` cipher tooltips), icon-only opposing pairs, bathing/dyeing, arrow tipping, armor infusion (leather armor and `minecraft:leather_horse_armor` only — no wolf armor on `1.20.1`), bottle crafting, honey-block crafting, and dispenser/hopper setups, plus 3 multiblocks (`boiling_cauldron`, `dispenser_cauldron`, `neutralizer_hoppers`).
+- **Progressive Silent Unlocks**: Added 3 hidden advancements under `data/aspectalchemy/advancements/guide/` (`picked_ingredient`, `brewed_potion`, `found_neutralizer`) that silently reveal guide nodes as players progress.
+- **Heat Speed Multipliers & Lava Cauldron**: Brewing speed beneath a water cauldron now scales by heat source: **`1×`** (Fire, lit Campfire, Magma Block, active Create blaze burner), **`2×`** (Soul Fire, lit Soul Campfire), and **`3×`** (Lava, **Lava Cauldron**). Updated `CauldronBasicsPageRenderer`, `CauldronClientEffects`, and Jade 11 `AspectCauldronProvider` countdowns to reflect live heat speed.
+- **5-Locale Synchronization**: Updated `en_us`, `ru_ru`, `de_de`, `es_es`, and `pt_br` with all 103 finalized guidebook & fallback message keys.
+
+### Changed
+- Removed Patchouli dependencies, metadata, Java compatibility classes, and book assets completely across `:common`, `:fabric`, and `:forge`.
+- Scoped external Maven repositories cleanly and updated `publishMods` dependencies to optional `modonomicon` and `jade`.
+- **CI Workflows**: Added Gradle caching to `.github/workflows/build.yml` and `release.yml` while keeping JDK 17 + 21 (`--release 17` compilation on Gradle 8.14), and ignored release tags in `build.yml` to avoid duplicate runs.
+
 ## Aspect Alchemy 2.3.0 (Minecraft 1.20.1 — Fabric & Forge)
 
 ### Added

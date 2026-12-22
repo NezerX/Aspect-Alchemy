@@ -30,10 +30,10 @@ Every ingredient possesses hidden status effects known as **"aspects."** Players
 
 | Feature | Description |
 |---|---|
-| **Boiling** | The cauldron must be placed over a heat source (Fire, Campfire, Lava, or Magma) to function. |
+| **Boiling** | Place a water cauldron over a heat source: `1×` (Fire, Campfire, Magma), `2×` (Soul Fire, Soul Campfire), or `3×` (Lava, Lava Cauldron). |
 | **Visuals** | Water color dynamically blends based on the status effects of added ingredients. |
 | **Absorption** | Players can stand inside the cauldron to apply effects instantly — no bottles needed. |
-| **Compatibility** | Full support for Glass Bottles, Buckets, 6-sided Dispensers, and soft integrations for Jade, Patchouli, Amendments, Create 0.5.1, and Supplementaries. |
+| **Compatibility** | Full support for Glass Bottles, Buckets, 6-sided Dispensers, and optional integrations for Modonomicon, Jade, Amendments, Create 0.5.1, and Supplementaries. |
 | **Multi-Use Fluid Flasks** | 10 reusable flasks for Water, Honey, Milk, and Lava (`2`/`3`/`4` sips; Lava large-only, `5000` ticks/sip furnace fuel). `RMB` scoops/uses/drinks; `Shift+RMB` pours or places full `4/4` blocks. |
 | **Potion Neutralizer** | Dedicated Brewing Stand workflow for level-by-level effect neutralization at `2×` speed with furnace-like hopper routing. |
 | **Heat-Free Dyeing & Spills** | Dye water cauldrons without heat, smoothly fading colors, plus temporary `spilled_potion` physics and dye staining. |
@@ -44,11 +44,11 @@ Every ingredient possesses hidden status effects known as **"aspects."** Players
 
 | Property | Value |
 |---|---|
-| Mod Version | `2.3.0` |
+| Mod Version | `2.4.0` |
 | Minecraft Version | 1.20.1 |
 | Mod Loaders | Fabric & Forge |
 | Dependencies | Fabric API (Fabric) / Forge 47.3.0+ (Forge), Architectury API |
-| Optional Integrations | Patchouli, Jade, Amendments, Create, Supplementaries |
+| Optional Integrations | Modonomicon, Jade, Amendments, Create, Supplementaries |
 | Environment | Required on both Client and Server |
 
 ---
@@ -56,7 +56,7 @@ Every ingredient possesses hidden status effects known as **"aspects."** Players
 ## Installation
 
 1. Ensure you have **Fabric Loader** or **Forge (47.3.0+)** installed for Minecraft **1.20.1**.
-2. Download the matching **Aspect Alchemy `2.3.0`** `.jar` file from [Releases](https://github.com/NezerX/Aspect-Alchemy/releases).
+2. Download the matching **Aspect Alchemy `2.4.0`** `.jar` file from [Releases](https://github.com/NezerX/Aspect-Alchemy/releases).
 3. Place the `.jar` file (plus **Architectury API**, and **Fabric API** on Fabric) into your `mods` folder.
 
 ---
@@ -69,7 +69,7 @@ Clone the repository and run:
 ./gradlew build
 ```
 
-The compiled `.jar` will be located in `build/libs`.
+The compiled `.jar` files will be located in `fabric/build/libs` and `forge/build/libs`.
 
 ---
 

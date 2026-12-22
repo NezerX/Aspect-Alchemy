@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "nezerx.aspectalchemy.compat.modonomicon.mixin",
+  "plugin": "nezerx.aspectalchemy.compat.modonomicon.mixin.ModonomiconMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "client": [
+    "BookCategoryNodeScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

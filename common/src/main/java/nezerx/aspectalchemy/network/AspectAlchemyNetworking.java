@@ -41,6 +41,11 @@ public final class AspectAlchemyNetworking {
                     CauldronSyncPayload::handleClient
             );
         });
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                DiscoverGuideExamplePayload.ID,
+                DiscoverGuideExamplePayload::handleServer
+        );
     }
 
     public static void sendToPlayer(ServerPlayer player) {

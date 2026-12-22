@@ -27,12 +27,17 @@ public record CauldronVisualState(
     public record EffectSummary(ResourceLocation effectId, int amplifier) {}
 
     public int getRemainingBoilSeconds() {
+        return getRemainingBoilSeconds(1);
+    }
+
+    public int getRemainingBoilSeconds(int heatMultiplier) {
         if (hasLoadedDye || hasBrewedEffects || ingredientCount <= 0 || brewProgress >= 1.0f) {
             return 0;
         }
+        int speed = Math.max(1, heatMultiplier);
         int boilTicks = Math.max(1, AlchemyConstants.boilTicks());
         int remainingTicks = Math.round(boilTicks * (1.0f - Math.max(0.0f, Math.min(1.0f, brewProgress))));
-        return Math.max(1, (int) Math.ceil(remainingTicks / 20.0));
+        return Math.max(1, (int) Math.ceil(remainingTicks / (20.0 * speed)));
     }
 
     public int resolveWaterColor(int fallbackWaterColor) {

@@ -43,7 +43,8 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
                 accessor.getLevel().dimension().location(),
                 accessor.getPosition()
         );
-        boolean heatedBelow = CauldronManager.hasHeatSourceBelow(accessor.getLevel(), accessor.getPosition());
+        int heatMultiplier = CauldronManager.getHeatMultiplier(accessor.getLevel(), accessor.getPosition());
+        boolean heatedBelow = heatMultiplier > 0;
         int fillLevel = accessor.getBlockState().getValue(LayeredCauldronBlock.LEVEL);
 
         // Compact animated tinted fluid bar replacing Jade's suppressed "Water 1B" / "[ Empty 1B ]" line
@@ -95,7 +96,7 @@ public enum AspectCauldronProvider implements IBlockComponentProvider {
                 && !visual.hasLoadedDye()
                 && fillLevel < 3;
         if ((visual != null && visual.boiling()) || heatedBelow) {
-            int remainingSeconds = visual != null ? visual.getRemainingBoilSeconds() : 0;
+            int remainingSeconds = visual != null ? visual.getRemainingBoilSeconds(heatMultiplier) : 0;
             if (remainingSeconds > 0 && !needsFull && heatedBelow) {
                 tooltip.add(Component.translatable("jade.aspectalchemy.boiling_timer", remainingSeconds)
                         .withStyle(ChatFormatting.GOLD));
