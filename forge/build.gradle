@@ -30,6 +30,12 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
+
+    // Dev-only GAMELIBRARY jars loaded through Forge's mods folder in userdev.
+    devModLibs {
+        canBeResolved = true
+        canBeConsumed = false
+    }
 }
 
 dependencies {
@@ -45,6 +51,45 @@ dependencies {
         transitive = false
     }
     modCompileOnly "maven.modrinth:jade:${rootProject.jade_forge_version}"
+
+    // Dev-only runtime test mods (Forge 1.20.1)
+    modLocalRuntime("com.klikli_dev:modonomicon-1.20.1-forge:${rootProject.modonomicon_version}") {
+        transitive = false
+    }
+    modLocalRuntime("maven.modrinth:moonlight:${rootProject.dev_moonlight_version}") {
+        transitive = false
+    }
+    modLocalRuntime("maven.modrinth:supplementaries:${rootProject.dev_supplementaries_version}") {
+        transitive = false
+    }
+    modLocalRuntime("maven.modrinth:amendments:${rootProject.dev_amendments_version}") {
+        transitive = false
+    }
+
+    // Unwrapped Jar-in-Jar libs skipped by Forge JarInJarDependencyLocator in dev.
+    // MixinExtras carries FMLModType=GAMELIBRARY + MixinConfigs, so it must be
+    // discovered via run/mods/ rather than legacyClassPath.
+    devModLibs("io.github.llamalad7:mixinextras-forge:0.4.1") {
+        transitive = false
+    }
+    forgeRuntimeLibrary("org.commonmark:commonmark:0.27.0") {
+        transitive = false
+    }
+    forgeRuntimeLibrary("org.commonmark:commonmark-ext-gfm-strikethrough:0.27.0") {
+        transitive = false
+    }
+    forgeRuntimeLibrary("org.commonmark:commonmark-ext-ins:0.27.0") {
+        transitive = false
+    }
+}
+
+def copyDevModLibs = tasks.register('copyDevModLibs', Copy) {
+    from configurations.devModLibs
+    into layout.projectDirectory.dir('run/mods')
+}
+
+tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEach {
+    dependsOn copyDevModLibs
 }
 
 processResources {
