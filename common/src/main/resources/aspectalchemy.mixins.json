@@ -8,21 +8,31 @@
     "BlockClientMixin",
     "BlockColorsMixin",
     "BrewingStandScreenMixin",
-    "ItemBlockRenderTypesMixin"
+    "CreativeModeInventoryScreenMixin",
+    "EnchantmentScreenMixin",
+    "GuiGraphicsMixin",
+    "ItemBlockRenderTypesMixin",
+    "ItemRendererMixin",
+    "KeyMappingAccessor",
+    "LevelRendererMixin"
   ],
   "mixins": [
     "AbstractCauldronBlockMixin",
     "AbstractFurnaceBlockEntityMixin",
     "BlockBehaviourMixin",
+    "BlockBreakMixin",
     "BrewingStandBlockEntityMixin",
     "BrewingStandMenuMixin",
     "BrewingStandMenuPotionSlotMixin",
     "DispenserBlockMixin",
+    "EnchantmentMenuMixin",
     "FurnaceFuelSlotMixin",
     "LayeredCauldronBlockMixin",
     "LivingEntityMixin",
     "PistonBaseBlockMixin",
+    "PlayerMixin",
     "PotionFluidHandlerMixin",
+    "ServerPlayerGameModeMixin",
     "WaterCauldronInteractionMixin"
   ],
   "injectors": {

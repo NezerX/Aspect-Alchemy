@@ -60,6 +60,7 @@ import nezerx.aspectalchemy.init.ModBlocks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -70,6 +71,13 @@ import java.util.UUID;
 
 public class SpilledPotionBlockEntity extends BlockEntity {
     public static final int MAX_FALL_DEPTH = 6;
+    public static final int SLOPE_FIND_DISTANCE = 4;
+    public static final int SPREAD_INTERVAL_TICKS = 4;
+    public static final int PEAK_HOLD_TICKS = 22;
+    public static final int DRAIN_INTERVAL_TICKS = 4;
+    public static final int MAX_LIFETIME_TICKS = 120;
+
+    private static final int NO_SLOPE_FOUND = SLOPE_FIND_DISTANCE + 1;
     private static final Codec<List<MobEffectInstance>> EFFECTS_CODEC = MobEffectInstance.CODEC.listOf();
     private static final String[] DYEABLE_SUFFIXES = new String[]{
             "_wool",
@@ -85,6 +93,8 @@ public class SpilledPotionBlockEntity extends BlockEntity {
     private int color = AlchemyConstants.DEFAULT_WATER_COLOR;
     private List<MobEffectInstance> effects = List.of();
     private int age = 0;
+    private int recedeTick = 0;
+    private boolean isSource = false;
     private boolean receding = false;
     private boolean hasSpread = false;
     private int spreadDepth = 0;
@@ -98,6 +108,20 @@ public class SpilledPotionBlockEntity extends BlockEntity {
 
     public SpilledPotionBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SPILLED_POTION.get(), pos, state);
+    }
+
+    public void initializeAsSource(
+            int color,
+            List<MobEffectInstance> effects,
+            int spreadDepth,
+            int fallDepth,
+            boolean falling,
+            boolean dyeSpill,
+            int initialAge
+    ) {
+        initialize(color, effects, spreadDepth, fallDepth, falling, dyeSpill, initialAge);
+        this.isSource = true;
+        syncToClients();
     }
 
     public void initialize(int color, List<MobEffectInstance> effects, int spreadDepth, int initialAge) {
@@ -139,7 +163,9 @@ public class SpilledPotionBlockEntity extends BlockEntity {
         this.falling = falling;
         this.dyeSpill = dyeSpill;
         this.hasStained = false;
+        this.isSource = false;
         this.age = Math.max(0, initialAge);
+        this.recedeTick = 0;
         this.receding = false;
         this.hasSpread = false;
         syncToClients();
@@ -188,6 +214,8 @@ public class SpilledPotionBlockEntity extends BlockEntity {
 
         be.age++;
         int currentLevel = state.getValue(SpilledPotionBlock.LEVEL);
+        boolean isFalling = state.getValue(SpilledPotionBlock.FALLING);
+        be.falling = isFalling;
 
         // Dye-only spill: stain adjacent stateless dyeable blocks once
         if (be.dyeSpill && !be.hasStained) {
@@ -196,77 +224,250 @@ public class SpilledPotionBlockEntity extends BlockEntity {
             be.setChanged();
         }
 
-        // Gravity-first fall / spread phase
-        if (!be.receding && !be.hasSpread && be.age >= 2) {
+        // Priority flow phase (vanilla-like cadence)
+        if (!be.receding && !be.hasSpread && be.age >= SPREAD_INTERVAL_TICKS) {
             be.hasSpread = true;
-            be.flowDownOrSpread(serverLevel, pos, currentLevel);
+            be.flowDownOrSpread(serverLevel, pos, currentLevel, isFalling);
             be.setChanged();
         }
 
-        // Recede phase (~1s after spawning), draining vertical columns strictly top-down
-        if (be.age >= 20) {
-            if (!be.receding) {
-                be.receding = true;
-                be.setChanged();
+        // Recede / drying phase
+        boolean shouldRecede;
+        if (be.age >= MAX_LIFETIME_TICKS) {
+            shouldRecede = true;
+        } else if (be.isSource) {
+            shouldRecede = be.age >= PEAK_HOLD_TICKS;
+        } else if (isFalling) {
+            BlockPos above = pos.above();
+            shouldRecede = serverLevel.isLoaded(above)
+                    && !serverLevel.getBlockState(above).is(ModBlocks.SPILLED_POTION.get());
+        } else {
+            shouldRecede = (be.hasSpread || be.age >= PEAK_HOLD_TICKS)
+                    && !isBeingFed(serverLevel, pos, currentLevel);
+        }
+
+        if (!shouldRecede) {
+            return;
+        }
+        if (!be.receding) {
+            be.receding = true;
+            be.recedeTick = 0;
+            be.setChanged();
+        }
+
+        // Step down smoothly on DRAIN_INTERVAL_TICKS; falling columns drain faster top-down
+        boolean doDrainStep = (be.recedeTick % DRAIN_INTERVAL_TICKS) == 0;
+        be.recedeTick++;
+        if (!doDrainStep) {
+            return;
+        }
+
+        if (isFalling && be.age < MAX_LIFETIME_TICKS) {
+            BlockPos above = pos.above();
+            if (serverLevel.isLoaded(above) && serverLevel.getBlockState(above).is(ModBlocks.SPILLED_POTION.get())) {
+                return;
             }
-            if (be.falling) {
-                boolean hasStreamAbove = serverLevel.getBlockState(pos.above()).is(ModBlocks.SPILLED_POTION.get());
-                if (hasStreamAbove) {
-                    return;
-                }
-                if (currentLevel <= 2) {
-                    serverLevel.removeBlock(pos, false);
-                } else {
-                    serverLevel.setBlock(
-                            pos,
-                            state.setValue(SpilledPotionBlock.LEVEL, currentLevel - 2),
-                            Block.UPDATE_ALL
-                    );
+            if (currentLevel <= 2) {
+                serverLevel.removeBlock(pos, false);
+            } else {
+                serverLevel.setBlock(
+                        pos,
+                        state.setValue(SpilledPotionBlock.LEVEL, currentLevel - 2),
+                        Block.UPDATE_ALL
+                );
+            }
+            return;
+        }
+
+        if (currentLevel <= 1) {
+            serverLevel.removeBlock(pos, false);
+        } else {
+            serverLevel.setBlock(
+                    pos,
+                    state.setValue(SpilledPotionBlock.LEVEL, currentLevel - 1),
+                    Block.UPDATE_ALL
+            );
+        }
+    }
+
+    private static boolean isBeingFed(ServerLevel level, BlockPos pos, int currentLevel) {
+        BlockPos above = pos.above();
+        if (level.isLoaded(above) && level.getBlockState(above).is(ModBlocks.SPILLED_POTION.get())) {
+            return true;
+        }
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbor = pos.relative(dir);
+            if (!level.isLoaded(neighbor)) {
+                continue;
+            }
+            BlockState ns = level.getBlockState(neighbor);
+            if (!ns.is(ModBlocks.SPILLED_POTION.get())) {
+                continue;
+            }
+            int nLevel = ns.getValue(SpilledPotionBlock.LEVEL);
+            boolean nFalling = ns.getValue(SpilledPotionBlock.FALLING);
+            if (nLevel > currentLevel || (nFalling && nLevel >= currentLevel)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void flowDownOrSpread(ServerLevel level, BlockPos origin, int parentLevel, boolean isFalling) {
+        boolean[] playedExtinguish = new boolean[]{false};
+
+        // 1. Priority 1 — Downward: flow straight down into air/passable blocks (never fan out mid-air)
+        BlockPos below = origin.below();
+        if (level.isLoaded(below)) {
+            BlockState belowState = level.getBlockState(below);
+            if (belowState.is(ModBlocks.SPILLED_POTION.get()) && belowState.getValue(SpilledPotionBlock.FALLING)) {
+                return;
+            }
+            if (tryPrepareSpillTarget(level, below, belowState, playedExtinguish)) {
+                if (fallDepth > 0) {
+                    placeChild(level, below, SpilledPotionBlock.MAX_LEVEL, spreadDepth, fallDepth - 1, true, 0);
                 }
                 return;
             }
-            if ((be.age - 20) % 3 == 0) {
-                if (currentLevel <= 1) {
-                    serverLevel.removeBlock(pos, false);
-                } else {
-                    serverLevel.setBlock(
-                            pos,
-                            state.setValue(SpilledPotionBlock.LEVEL, currentLevel - 1),
-                            Block.UPDATE_ALL
-                    );
-                }
+        }
+
+        // 2. Priority 2 — Resting on a non-passable surface: spread via nearest-slope pathfinding
+        if (spreadDepth <= 0 || parentLevel <= 1) {
+            return;
+        }
+        int childLevel = isFalling
+                ? SpilledPotionBlock.MAX_LEVEL - 1
+                : Math.max(1, parentLevel - 1);
+        int childDepth = spreadDepth - 1;
+
+        List<Direction> spreadDirs = getSpreadDirections(level, origin);
+        for (Direction dir : spreadDirs) {
+            BlockPos neighbor = origin.relative(dir);
+            if (!level.isLoaded(neighbor)) {
+                continue;
+            }
+            if (tryPrepareSpillTarget(level, neighbor, level.getBlockState(neighbor), playedExtinguish)) {
+                placeChild(level, neighbor, childLevel, childDepth, MAX_FALL_DEPTH, false, 0);
             }
         }
     }
 
-    private void flowDownOrSpread(ServerLevel level, BlockPos origin, int parentLevel) {
-        boolean[] playedExtinguish = new boolean[]{false};
+    /**
+     * Vanilla {@code FlowingFluid#getSpread}-style direction selection:
+     * picks the horizontal direction(s) with the shortest distance (up to {@link #SLOPE_FIND_DISTANCE})
+     * to a drop-off hole; if no drop-off exists within range, spreads evenly to all passable sides.
+     */
+    private static List<Direction> getSpreadDirections(ServerLevel level, BlockPos origin) {
+        int minDistance = NO_SLOPE_FOUND;
+        Map<Direction, Integer> distances = new EnumMap<>(Direction.class);
 
-        // 1. Fall straight down first if unsupported (never spread sideways in mid-air)
-        BlockPos below = origin.below();
-        BlockState belowState = level.getBlockState(below);
-        if (tryPrepareSpillTarget(level, below, belowState, playedExtinguish)) {
-            if (fallDepth > 0) {
-                // Full-height falling column stream (LEVEL = 7), keeping spread budget for landing
-                placeChild(level, below, 7, spreadDepth, fallDepth - 1, true, 0);
-            }
-            return;
-        }
-
-        // 2. Supported underneath: spread horizontally over solid surfaces
-        if (spreadDepth <= 0 || parentLevel <= 1) {
-            return;
-        }
-        int childLevel = falling ? 5 : Math.max(1, parentLevel - 2);
-        int childDepth = spreadDepth - 1;
-        int offset = 0;
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos neighbor = origin.relative(dir);
-            if (tryPrepareSpillTarget(level, neighbor, level.getBlockState(neighbor), playedExtinguish)) {
-                placeChild(level, neighbor, childLevel, childDepth, MAX_FALL_DEPTH, false, offset % 2);
-                offset++;
+            if (!level.isLoaded(neighbor)) {
+                continue;
+            }
+            BlockState neighborState = level.getBlockState(neighbor);
+            if (!canFlowIntoReadOnly(neighborState)) {
+                continue;
+            }
+            BlockPos neighborBelow = neighbor.below();
+            int dist;
+            if (level.isLoaded(neighborBelow) && canFlowIntoReadOnly(level.getBlockState(neighborBelow))) {
+                dist = 0;
+            } else {
+                dist = getSlopeDistance(level, neighbor, 1, dir.getOpposite());
+            }
+            distances.put(dir, dist);
+            if (dist < minDistance) {
+                minDistance = dist;
             }
         }
+
+        List<Direction> result = new ArrayList<>(4);
+        for (Map.Entry<Direction, Integer> entry : distances.entrySet()) {
+            if (entry.getValue() == minDistance) {
+                result.add(entry.getKey());
+            }
+        }
+        return result;
+    }
+
+    private static int getSlopeDistance(ServerLevel level, BlockPos pos, int depth, Direction excludeDir) {
+        int best = NO_SLOPE_FOUND;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (dir == excludeDir) {
+                continue;
+            }
+            BlockPos next = pos.relative(dir);
+            if (!level.isLoaded(next)) {
+                continue;
+            }
+            BlockState nextState = level.getBlockState(next);
+            if (!canFlowIntoReadOnly(nextState)) {
+                continue;
+            }
+            BlockPos nextBelow = next.below();
+            if (level.isLoaded(nextBelow) && canFlowIntoReadOnly(level.getBlockState(nextBelow))) {
+                return depth;
+            }
+            if (depth < SLOPE_FIND_DISTANCE) {
+                int candidate = getSlopeDistance(level, next, depth + 1, dir.getOpposite());
+                if (candidate < best) {
+                    best = candidate;
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Read-only passability check matching {@link #tryPrepareSpillTarget} rules so pathfinding
+     * never washes, breaks, or extinguishes blocks speculatively.
+     */
+    private static boolean canFlowIntoReadOnly(BlockState targetState) {
+        if (targetState.isAir()) {
+            return true;
+        }
+        if (isProtectedTarget(targetState)) {
+            return false;
+        }
+        if (targetState.is(BlockTags.FIRE)) {
+            return true;
+        }
+        Block block = targetState.getBlock();
+        if (block instanceof CampfireBlock || block instanceof CandleBlock || block instanceof CandleCakeBlock) {
+            return false;
+        }
+        return isWaterWashable(targetState, block);
+    }
+
+    private static boolean isProtectedTarget(BlockState targetState) {
+        Block block = targetState.getBlock();
+        // Never overwrite cauldrons, placed bottles, fluids, waterlogged blocks, or existing spills
+        if (targetState.is(Blocks.CAULDRON)
+                || targetState.is(Blocks.WATER_CAULDRON)
+                || targetState.is(Blocks.LAVA_CAULDRON)
+                || targetState.is(Blocks.POWDER_SNOW_CAULDRON)
+                || targetState.is(ModBlocks.SPILLED_POTION.get())
+                || targetState.is(ModBlocks.ASPECT_CAULDRON.get())
+                || targetState.is(ModBlocks.ASPECT_EMPTY_CAULDRON.get())
+                || targetState.is(ModBlocks.PLACED_BOTTLES.get())
+                || !targetState.getFluidState().isEmpty()) {
+            return true;
+        }
+        // Protect doors, signs, ladders, portals
+        if (block instanceof DoorBlock
+                || block instanceof TrapDoorBlock
+                || block instanceof SignBlock
+                || block instanceof LadderBlock
+                || block instanceof NetherPortalBlock
+                || block instanceof EndPortalBlock
+                || block instanceof EndGatewayBlock) {
+            return true;
+        }
+        // Protect arbitrary storage/machine BlockEntities except comparators/diodes and skulls/heads
+        boolean isAllowedBlockEntity = block instanceof DiodeBlock || block instanceof AbstractSkullBlock;
+        return targetState.hasBlockEntity() && !isAllowedBlockEntity;
     }
 
     public static boolean tryPrepareSpillTarget(ServerLevel level, BlockPos targetPos, BlockState targetState) {
@@ -282,19 +483,10 @@ public class SpilledPotionBlockEntity extends BlockEntity {
         if (targetState.isAir()) {
             return true;
         }
-        Block block = targetState.getBlock();
-
-        // Never overwrite cauldrons, fluids, waterlogged blocks, or existing spills
-        if (targetState.is(Blocks.CAULDRON)
-                || targetState.is(Blocks.WATER_CAULDRON)
-                || targetState.is(Blocks.LAVA_CAULDRON)
-                || targetState.is(Blocks.POWDER_SNOW_CAULDRON)
-                || targetState.is(ModBlocks.SPILLED_POTION.get())
-                || targetState.is(ModBlocks.ASPECT_CAULDRON.get())
-                || targetState.is(ModBlocks.ASPECT_EMPTY_CAULDRON.get())
-                || !targetState.getFluidState().isEmpty()) {
+        if (isProtectedTarget(targetState)) {
             return false;
         }
+        Block block = targetState.getBlock();
 
         // Fire & Soul Fire: remove without drops, play extinguish + smoke puff
         if (targetState.is(BlockTags.FIRE)) {
@@ -316,23 +508,6 @@ public class SpilledPotionBlockEntity extends BlockEntity {
                         5, 0.2, 0.15, 0.2, 0.01
                 );
             }
-            return false;
-        }
-
-        // Protect doors, signs, ladders, portals
-        if (block instanceof DoorBlock
-                || block instanceof TrapDoorBlock
-                || block instanceof SignBlock
-                || block instanceof LadderBlock
-                || block instanceof NetherPortalBlock
-                || block instanceof EndPortalBlock
-                || block instanceof EndGatewayBlock) {
-            return false;
-        }
-
-        // Protect arbitrary storage/machine BlockEntities except comparators/diodes and skulls/heads
-        boolean isAllowedBlockEntity = block instanceof DiodeBlock || block instanceof AbstractSkullBlock;
-        if (targetState.hasBlockEntity() && !isAllowedBlockEntity) {
             return false;
         }
 
@@ -397,7 +572,8 @@ public class SpilledPotionBlockEntity extends BlockEntity {
             int initialAge
     ) {
         BlockState childState = ModBlocks.SPILLED_POTION.get().defaultBlockState()
-                .setValue(SpilledPotionBlock.LEVEL, childLevel);
+                .setValue(SpilledPotionBlock.LEVEL, Math.clamp(childLevel, 1, SpilledPotionBlock.MAX_LEVEL))
+                .setValue(SpilledPotionBlock.FALLING, childFalling);
         if (level.setBlock(targetPos, childState, Block.UPDATE_ALL)) {
             if (level.getBlockEntity(targetPos) instanceof SpilledPotionBlockEntity childBe) {
                 childBe.initialize(color, effects, childSpreadDepth, childFallDepth, childFalling, dyeSpill, initialAge);
@@ -413,6 +589,9 @@ public class SpilledPotionBlockEntity extends BlockEntity {
 
         for (Direction dir : Direction.values()) {
             BlockPos adj = origin.relative(dir);
+            if (!level.isLoaded(adj)) {
+                continue;
+            }
             BlockState adjState = level.getBlockState(adj);
             if (adjState.isAir() || adjState.hasBlockEntity() || adjState.getBlock() instanceof CandleCakeBlock) {
                 continue;
@@ -516,6 +695,8 @@ public class SpilledPotionBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.putInt("Color", color);
         tag.putInt("Age", age);
+        tag.putInt("RecedeTick", recedeTick);
+        tag.putBoolean("IsSource", isSource);
         tag.putBoolean("Receding", receding);
         tag.putBoolean("HasSpread", hasSpread);
         tag.putInt("SpreadDepth", spreadDepth);
@@ -535,6 +716,8 @@ public class SpilledPotionBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         color = tag.contains("Color") ? (tag.getInt("Color") & 0x00FFFFFF) : AlchemyConstants.DEFAULT_WATER_COLOR;
         age = tag.getInt("Age");
+        recedeTick = tag.getInt("RecedeTick");
+        isSource = tag.getBoolean("IsSource");
         receding = tag.getBoolean("Receding");
         hasSpread = tag.getBoolean("HasSpread");
         spreadDepth = tag.getInt("SpreadDepth");

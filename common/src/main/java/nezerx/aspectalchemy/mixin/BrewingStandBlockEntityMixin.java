@@ -17,6 +17,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import org.jetbrains.annotations.Nullable;
@@ -275,7 +276,7 @@ public abstract class BrewingStandBlockEntityMixin {
                 multiUse.setSipsLeft(updated, remainingSips);
                 return updated;
             }
-            return new ItemStack(multiUse.getEmptyBottle());
+            return BottleEnchantmentHelper.copyPreservedComponents(stack, new ItemStack(multiUse.getEmptyBottle()));
         }
         return new ItemStack(Items.GLASS_BOTTLE);
     }

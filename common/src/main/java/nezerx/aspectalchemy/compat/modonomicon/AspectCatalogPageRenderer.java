@@ -4,6 +4,7 @@ import com.klikli_dev.modonomicon.client.gui.book.entry.BookEntryScreen;
 import com.klikli_dev.modonomicon.client.render.page.BookPageRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,8 +13,10 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.client.ClientDiscoveryCache;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
+import nezerx.aspectalchemy.init.ModEffects;
 import nezerx.aspectalchemy.util.RomanNumerals;
 
 import java.lang.ref.WeakReference;
@@ -46,6 +49,7 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
 
     private static final ResourceLocation ALT_FONT = ResourceLocation.withDefaultNamespace("alt");
     private static final Style GALACTIC_STYLE = Style.EMPTY.withFont(ALT_FONT).withColor(0x9A8CB8);
+    private static final Style INSIGHT_STYLE = Style.EMPTY.withItalic(true).withColor(0x7AD7F0);
 
     // Synchronized spread state and frozen sort snapshot shared across left & right page renderers.
     private static WeakReference<BookEntryScreen> activeScreen = new WeakReference<>(null);
@@ -105,6 +109,7 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
         int halfOffset = this.page.isRightHalf() ? ITEMS_PER_HALF : 0;
         int start = sharedSpread * ITEMS_PER_SPREAD + halfOffset;
         int end = Math.min(start + ITEMS_PER_HALF, cachedItems.size());
+        boolean hoveredAny = false;
 
         for (int i = start; i < end; i++) {
             CatalogItem entry = cachedItems.get(i);
@@ -133,11 +138,25 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
             }
 
             if (hovered) {
+                hoveredAny = true;
                 ClientDiscoveryCache.markSeen(entry.itemId());
+                CatalogHoverState.setHovered(
+                        this.parentScreen,
+                        this.page.isRightHalf(),
+                        entry.stack(),
+                        this.left + frameX,
+                        this.top + frameY,
+                        SLOT_SIZE,
+                        SLOT_SIZE
+                );
                 this.parentScreen.setTooltip(buildItemTooltip(entry));
             } else if (ClientDiscoveryCache.isUnseen(entry.itemId())) {
                 drawUnseenBadge(graphics, itemX, itemY);
             }
+        }
+
+        if (!hoveredAny) {
+            CatalogHoverState.clearHalf(this.parentScreen, this.page.isRightHalf());
         }
 
         int totalSpreads = getTotalSpreads();
@@ -253,8 +272,25 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
         List<Component> lines = new ArrayList<>();
         lines.add(entry.stack().getHoverName().copy().withStyle(s -> s.withColor(0xFFAA00)));
 
+        int insightLevel = ModEffects.getInsightLevel(Minecraft.getInstance().player);
         List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(entry.item());
-        for (AspectAlchemyData.AspectEntry aspect : aspects) {
+
+        // Decipher only the last insightLevel undiscovered aspects (bottom-up), complementing top-down discovery.
+        List<Integer> undiscoveredIndices = new ArrayList<>();
+        for (int i = 0; i < aspects.size(); i++) {
+            ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspects.get(i).effect().value());
+            if (effectId == null || !ClientDiscoveryCache.isDiscovered(entry.itemId(), effectId)) {
+                undiscoveredIndices.add(i);
+            }
+        }
+        int revealStart = Math.max(0, undiscoveredIndices.size() - insightLevel);
+        java.util.Set<Integer> decipheredIndices = new java.util.HashSet<>();
+        for (int k = revealStart; k < undiscoveredIndices.size(); k++) {
+            decipheredIndices.add(undiscoveredIndices.get(k));
+        }
+
+        for (int i = 0; i < aspects.size(); i++) {
+            AspectAlchemyData.AspectEntry aspect = aspects.get(i);
             ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspect.effect().value());
             if (effectId != null && ClientDiscoveryCache.isDiscovered(entry.itemId(), effectId)) {
                 String power = aspect.power() > 1 ? " (" + RomanNumerals.format(aspect.power()) + ")" : "";
@@ -262,6 +298,11 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
                         .append(aspect.effect().value().getDisplayName())
                         .append(power)
                         .withStyle(ChatFormatting.GRAY));
+            } else if (decipheredIndices.contains(i)) {
+                String power = aspect.power() > 1 ? " (" + RomanNumerals.format(aspect.power()) + ")" : "";
+                lines.add(Component.literal("- ")
+                        .withStyle(ChatFormatting.DARK_AQUA)
+                        .append(aspect.effect().value().getDisplayName().copy().append(power).withStyle(INSIGHT_STYLE)));
             } else {
                 String hiddenName = effectId != null ? toAsciiEffectName(effectId) : "unknown";
                 lines.add(Component.literal("- ")

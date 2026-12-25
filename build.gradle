@@ -35,6 +35,29 @@ subprojects {
         }
         maven { url "https://maven.blamejared.com" }
         maven {
+            name = 'EMI'
+            url = 'https://repo.sleeping.town/'
+            content {
+                includeGroup 'dev.emi'
+            }
+        }
+        maven {
+            name = 'Shedaniel'
+            url = 'https://maven.shedaniel.me/'
+            content {
+                includeGroup 'me.shedaniel'
+                includeGroup 'me.shedaniel.cloth'
+            }
+        }
+        maven {
+            name = 'Latvian'
+            url = 'https://maven.latvian.dev/releases'
+            content {
+                includeGroup 'dev.latvian.mods'
+                includeGroup 'dev.latvian.apps'
+            }
+        }
+        maven {
             name = 'KliKli'
             url = 'https://dl.cloudsmith.io/public/klikli-dev/mods/maven/'
             content {

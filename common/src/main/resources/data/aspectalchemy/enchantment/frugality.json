@@ -1,0 +1,21 @@
+{
+  "anvil_cost": 4,
+  "description": {
+    "translate": "enchantment.aspectalchemy.frugality"
+  },
+  "effects": {},
+  "max_cost": {
+    "base": 68,
+    "per_level_above_first": 15
+  },
+  "max_level": 2,
+  "min_cost": {
+    "base": 18,
+    "per_level_above_first": 15
+  },
+  "slots": [
+    "any"
+  ],
+  "supported_items": "#aspectalchemy:enchantable/bottles",
+  "weight": 1
+}

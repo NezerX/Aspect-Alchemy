@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
@@ -39,6 +40,12 @@ public final class AspectAlchemyNetworking {
                     CauldronSyncPayload.STREAM_CODEC,
                     CauldronSyncPayload::handleClient
             );
+            NetworkManager.registerReceiver(
+                    NetworkManager.Side.S2C,
+                    EnchantmentPreviewPayload.TYPE,
+                    EnchantmentPreviewPayload.STREAM_CODEC,
+                    EnchantmentPreviewPayload::handleClient
+            );
         } else {
             NetworkManager.registerS2CPayloadType(
                     AspectSyncPayload.TYPE,
@@ -52,14 +59,24 @@ public final class AspectAlchemyNetworking {
                     CauldronSyncPayload.TYPE,
                     CauldronSyncPayload.STREAM_CODEC
             );
+            NetworkManager.registerS2CPayloadType(
+                    EnchantmentPreviewPayload.TYPE,
+                    EnchantmentPreviewPayload.STREAM_CODEC
+            );
         }
 
-        // Register C2S receiver on both integrated (client) and dedicated servers
+        // Register C2S receivers on both integrated (client) and dedicated servers
         NetworkManager.registerReceiver(
                 NetworkManager.Side.C2S,
                 DiscoverGuideExamplePayload.TYPE,
                 DiscoverGuideExamplePayload.STREAM_CODEC,
                 DiscoverGuideExamplePayload::handleServer
+        );
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                PlaceBottlePayload.TYPE,
+                PlaceBottlePayload.STREAM_CODEC,
+                PlaceBottlePayload::handleServer
         );
     }
 
@@ -154,10 +171,15 @@ public final class AspectAlchemyNetworking {
         NetworkManager.sendToPlayer(player, new DiscoverySyncPayload(false, List.copyOf(newlyUnlocked)));
     }
 
+    public static void sendEnchantmentPreview(ServerPlayer player, EnchantmentPreviewPayload payload) {
+        NetworkManager.sendToPlayer(player, payload);
+    }
+
     private static AspectSyncPayload createPayload() {
         return new AspectSyncPayload(
                 AspectAlchemyData.getAspectMap(),
-                AspectAlchemyData.getNamingWeights()
+                AspectAlchemyData.getNamingWeights(),
+                AlchemyEngine.getOpposingPairs()
         );
     }
 }

@@ -103,6 +103,41 @@ public final class ModonomiconCompat {
                 (BookPageJsonLoader<DiscoveryPage>) DiscoveryPage::fromJson,
                 DiscoveryPage::fromNetwork
         );
+        LoaderRegistry.registerPageLoader(
+                BattleOilFlowPage.TYPE,
+                (BookPageJsonLoader<BattleOilFlowPage>) BattleOilFlowPage::fromJson,
+                BattleOilFlowPage::fromNetwork
+        );
+        LoaderRegistry.registerPageLoader(
+                BattleOilRulesPage.TYPE,
+                (BookPageJsonLoader<BattleOilRulesPage>) BattleOilRulesPage::fromJson,
+                BattleOilRulesPage::fromNetwork
+        );
+        LoaderRegistry.registerPageLoader(
+                WorldHeatPage.TYPE,
+                (BookPageJsonLoader<WorldHeatPage>) WorldHeatPage::fromJson,
+                WorldHeatPage::fromNetwork
+        );
+        LoaderRegistry.registerPageLoader(
+                InsightPage.TYPE,
+                (BookPageJsonLoader<InsightPage>) InsightPage::fromJson,
+                InsightPage::fromNetwork
+        );
+        LoaderRegistry.registerPageLoader(
+                TippedArrowsMeleePage.TYPE,
+                (BookPageJsonLoader<TippedArrowsMeleePage>) TippedArrowsMeleePage::fromJson,
+                TippedArrowsMeleePage::fromNetwork
+        );
+        LoaderRegistry.registerPageLoader(
+                BottleEnchantsPage.TYPE,
+                (BookPageJsonLoader<BottleEnchantsPage>) BottleEnchantsPage::fromJson,
+                BottleEnchantsPage::fromNetwork
+        );
+        LoaderRegistry.registerPageLoader(
+                PlacedBottlesPage.TYPE,
+                (BookPageJsonLoader<PlacedBottlesPage>) PlacedBottlesPage::fromJson,
+                PlacedBottlesPage::fromNetwork
+        );
     }
 
     /**

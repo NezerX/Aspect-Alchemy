@@ -27,6 +27,15 @@
       "type": "modonomicon:text",
       "title": "book.aspectalchemy.alchemists_guide.guide.discovery.notes.title",
       "text": "book.aspectalchemy.alchemists_guide.guide.discovery.notes.text"
+    },
+    {
+      "type": "aspectalchemy:insight_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.discovery.insight.title"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text"
     }
   ],
   "background_u_index": 0,

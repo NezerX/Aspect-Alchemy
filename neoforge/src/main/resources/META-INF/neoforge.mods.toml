@@ -42,6 +42,34 @@ versionRange = "[1.0.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
+[[dependencies.aspectalchemy]]
+modId = "emi"
+type = "optional"
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.aspectalchemy]]
+modId = "jei"
+type = "optional"
+versionRange = "[19.0.0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.aspectalchemy]]
+modId = "roughlyenoughitems"
+type = "optional"
+versionRange = "[16.0.0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.aspectalchemy]]
+modId = "kubejs"
+type = "optional"
+versionRange = "[2101.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
 [[mixins]]
 config = "aspectalchemy.mixins.json"
 

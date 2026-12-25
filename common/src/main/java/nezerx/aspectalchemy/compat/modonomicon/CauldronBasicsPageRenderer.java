@@ -25,7 +25,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import nezerx.aspectalchemy.AspectAlchemyMod;
@@ -154,32 +153,7 @@ public class CauldronBasicsPageRenderer extends BookPageRenderer<CauldronBasicsP
     }
 
     private void renderMiniLavaCauldron(GuiGraphics graphics, int centerX, int centerY, int sizePx) {
-        Minecraft mc = Minecraft.getInstance();
-        float scale = sizePx / 1.55f;
-
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        PoseStack ps = graphics.pose();
-        ps.pushPose();
-        ps.translate(centerX, centerY, 120.0f);
-        ps.scale(-scale, -scale, -scale);
-        ps.mulPose(Axis.XP.rotationDegrees(-28.0f));
-        ps.mulPose(Axis.YP.rotationDegrees(40.0f));
-        ps.translate(-0.5f, -0.5f, -0.5f);
-
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        mc.getBlockRenderer().renderSingleBlock(
-                Blocks.LAVA_CAULDRON.defaultBlockState(),
-                ps, buffers, 0xF000F0, OverlayTexture.NO_OVERLAY
-        );
-        buffers.endBatch();
-        ps.popPose();
-
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
+        GuidePageRenderUtils.drawLavaCauldron3D(graphics, centerX, centerY, sizePx, 40.0f, -28.0f);
     }
 
     private void renderMultiblock(GuiGraphics guiGraphics) {

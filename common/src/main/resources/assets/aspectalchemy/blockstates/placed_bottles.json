@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aspectalchemy:block/placed_bottles"
+    }
+  }
+}

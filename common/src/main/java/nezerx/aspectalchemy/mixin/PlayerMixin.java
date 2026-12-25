@@ -1,0 +1,259 @@
+package nezerx.aspectalchemy.mixin;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import nezerx.aspectalchemy.alchemy.BattleOilHelper;
+import nezerx.aspectalchemy.alchemy.CoatedOilData;
+import nezerx.aspectalchemy.alchemy.OilAttackContext;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Handles melee combat hooks on {@link Player#attack(Entity)}:
+ * <ul>
+ *   <li>Stage 2B: melee {@code minecraft:tipped_arrow} pokes.</li>
+ *   <li>Stage 2C: battle oil weapon coating (direct hit &amp; Sweeping Edge drain).</li>
+ * </ul>
+ */
+@Mixin(Player.class)
+public abstract class PlayerMixin {
+
+    @Unique
+    private static final ThreadLocal<OilAttackContext> ASPECTALCHEMY$OIL_CTX = new ThreadLocal<>();
+
+    @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
+    private void aspectalchemy$attackHead(Entity target, CallbackInfo ci) {
+        Player player = (Player) (Object) this;
+        ItemStack held = player.getMainHandItem();
+
+        // Stage 2B: melee tipped arrow attack
+        if (held.is(Items.TIPPED_ARROW)) {
+            if (!(target instanceof LivingEntity livingTarget)
+                    || !livingTarget.isAttackable()
+                    || livingTarget.skipAttackInteraction(player)) {
+                return;
+            }
+            if (!player.level().isClientSide) {
+                livingTarget.hurt(player.damageSources().playerAttack(player), 2.0F);
+                if (!livingTarget.isDeadOrDying()) {
+                    PotionContents contents = held.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+                    aspectalchemy$applyTippedArrowEffects(player, livingTarget, contents);
+                }
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                    if (player.getRandom().nextBoolean()) {
+                        aspectalchemy$returnPlainArrow(player);
+                    }
+                }
+            }
+            ci.cancel();
+            return;
+        }
+
+        // Stage 2C: capture battle oil attack context on server
+        if (!player.level().isClientSide && target instanceof LivingEntity) {
+            CoatedOilData oil = BattleOilHelper.getOil(held);
+            if (oil != null) {
+                ASPECTALCHEMY$OIL_CTX.set(new OilAttackContext(player, held, target, oil));
+            } else {
+                ASPECTALCHEMY$OIL_CTX.remove();
+            }
+        } else {
+            ASPECTALCHEMY$OIL_CTX.remove();
+        }
+    }
+
+    @Redirect(
+            method = "attack",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"
+            )
+    )
+    private boolean aspectalchemy$onDirectHurt(Entity target, DamageSource source, float amount) {
+        boolean hurt = target.hurt(source, amount);
+        OilAttackContext ctx = ASPECTALCHEMY$OIL_CTX.get();
+        if (ctx != null && ctx.chargesRemaining > 0 && target instanceof LivingEntity living && target == ctx.directTarget) {
+            if (!living.isDeadOrDying()) {
+                aspectalchemy$applyOilHit(ctx, living, false);
+            }
+        }
+        return hurt;
+    }
+
+    @Redirect(
+            method = "attack",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"
+            )
+    )
+    private boolean aspectalchemy$onSweepHurt(LivingEntity sweepTarget, DamageSource source, float amount) {
+        boolean hurt = sweepTarget.hurt(source, amount);
+        OilAttackContext ctx = ASPECTALCHEMY$OIL_CTX.get();
+        if (ctx != null && ctx.chargesRemaining > 0 && sweepTarget != ctx.directTarget && !sweepTarget.isDeadOrDying()) {
+            aspectalchemy$applyOilHit(ctx, sweepTarget, true);
+        }
+        return hurt;
+    }
+
+    @Inject(method = "attack", at = @At("RETURN"))
+    private void aspectalchemy$attackReturn(Entity target, CallbackInfo ci) {
+        OilAttackContext ctx = ASPECTALCHEMY$OIL_CTX.get();
+        ASPECTALCHEMY$OIL_CTX.remove();
+        if (ctx == null || !ctx.changed) {
+            return;
+        }
+        if (ctx.chargesRemaining <= 0) {
+            BattleOilHelper.setOil(ctx.weapon, null);
+            ctx.attacker.level().playSound(
+                    null,
+                    ctx.attacker.getX(), ctx.attacker.getY(), ctx.attacker.getZ(),
+                    SoundEvents.BRUSH_GENERIC,
+                    SoundSource.PLAYERS,
+                    0.45F,
+                    1.3F
+            );
+        } else {
+            BattleOilHelper.setOil(ctx.weapon, ctx.oil.withCharges(ctx.chargesRemaining));
+        }
+    }
+
+    @Unique
+    private static void aspectalchemy$applyOilHit(OilAttackContext ctx, LivingEntity target, boolean sweep) {
+        if (ctx.chargesRemaining <= 0) {
+            return;
+        }
+        CoatedOilData oil = ctx.oil;
+        boolean hasInstant = oil.hasInstantEffect();
+        boolean missingNonInstant = false;
+        for (MobEffectInstance eff : oil.effects()) {
+            if (!eff.getEffect().value().isInstantenous() && !target.hasEffect(eff.getEffect())) {
+                missingNonInstant = true;
+                break;
+            }
+        }
+
+        // Sweep only affects targets lacking a non-instant oil effect (or when oil has instant effects)
+        if (sweep && !hasInstant && !missingNonInstant) {
+            return;
+        }
+
+        for (MobEffectInstance eff : oil.effects()) {
+            if (eff.getEffect().value().isInstantenous()) {
+                eff.getEffect().value().applyInstantenousEffect(ctx.attacker, ctx.attacker, target, eff.getAmplifier(), 1.0D);
+            } else {
+                target.addEffect(new MobEffectInstance(
+                        eff.getEffect(),
+                        BattleOilHelper.STRIKE_DURATION_TICKS,
+                        eff.getAmplifier(),
+                        eff.isAmbient(),
+                        eff.isVisible(),
+                        eff.showIcon()
+                ), ctx.attacker);
+            }
+        }
+
+        // Particle burst on afflicted target
+        if (target.level() instanceof ServerLevel serverLevel) {
+            ColorParticleOption particle = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | oil.color());
+            serverLevel.sendParticles(
+                    particle,
+                    target.getX(), target.getY() + target.getBbHeight() * 0.55, target.getZ(),
+                    sweep ? 4 : 7,
+                    0.25, 0.25, 0.25, 0.02
+            );
+        }
+
+        boolean shouldDrain;
+        if (sweep) {
+            shouldDrain = ctx.attacker.getRandom().nextFloat() < BattleOilHelper.SWEEP_DRAIN_CHANCE;
+        } else if (hasInstant || missingNonInstant) {
+            shouldDrain = true;
+        } else {
+            // Direct hit refresh on already-afflicted target: 33% drain
+            shouldDrain = ctx.attacker.getRandom().nextFloat() < BattleOilHelper.DIRECT_REFRESH_DRAIN_CHANCE;
+        }
+
+        if (shouldDrain) {
+            ctx.chargesRemaining = Math.max(0, ctx.chargesRemaining - 1);
+            ctx.changed = true;
+        }
+    }
+
+    @Unique
+    private static void aspectalchemy$applyTippedArrowEffects(
+            Player attacker,
+            LivingEntity target,
+            PotionContents contents
+    ) {
+        if (contents.potion().isPresent()) {
+            for (MobEffectInstance eff : contents.potion().get().value().getEffects()) {
+                if (eff.getEffect().value().isInstantenous()) {
+                    eff.getEffect().value().applyInstantenousEffect(attacker, attacker, target, eff.getAmplifier(), 0.125D);
+                } else {
+                    int duration = Math.max(eff.mapDuration(d -> d / 8), 1);
+                    target.addEffect(new MobEffectInstance(
+                            eff.getEffect(),
+                            duration,
+                            eff.getAmplifier(),
+                            eff.isAmbient(),
+                            eff.isVisible(),
+                            eff.showIcon()
+                    ), attacker);
+                }
+            }
+        }
+        for (MobEffectInstance eff : contents.customEffects()) {
+            if (eff.getEffect().value().isInstantenous()) {
+                eff.getEffect().value().applyInstantenousEffect(attacker, attacker, target, eff.getAmplifier(), 1.0D);
+            } else {
+                target.addEffect(new MobEffectInstance(eff), attacker);
+            }
+        }
+    }
+
+    @Unique
+    private static void aspectalchemy$returnPlainArrow(Player player) {
+        ItemStack arrow = new ItemStack(Items.ARROW);
+        Inventory inv = player.getInventory();
+
+        for (ItemStack slot : inv.items) {
+            if (!slot.isEmpty()
+                    && ItemStack.isSameItemSameComponents(slot, arrow)
+                    && slot.getCount() < slot.getMaxStackSize()) {
+                slot.grow(1);
+                return;
+            }
+        }
+        for (ItemStack slot : inv.offhand) {
+            if (!slot.isEmpty()
+                    && ItemStack.isSameItemSameComponents(slot, arrow)
+                    && slot.getCount() < slot.getMaxStackSize()) {
+                slot.grow(1);
+                return;
+            }
+        }
+
+        if (!inv.add(arrow)) {
+            player.drop(arrow, false);
+        }
+    }
+}

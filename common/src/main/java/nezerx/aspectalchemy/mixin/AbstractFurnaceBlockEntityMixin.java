@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.init.ModItems;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import org.spongepowered.asm.mixin.Mixin;
@@ -119,7 +120,7 @@ public abstract class AbstractFurnaceBlockEntityMixin {
                 bottle.setSipsLeft(pending, remaining);
                 self.items.set(1, pending);
             } else {
-                self.items.set(1, new ItemStack(ModItems.GLASS_BOTTLE_LARGE.get()));
+                self.items.set(1, BottleEnchantmentHelper.copyPreservedComponents(pending, new ItemStack(ModItems.GLASS_BOTTLE_LARGE.get())));
             }
             blockEntity.setChanged();
         }

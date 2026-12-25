@@ -18,6 +18,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.init.ModDataComponents;
 import nezerx.aspectalchemy.init.ModItems;
 import org.jetbrains.annotations.Nullable;
@@ -38,11 +39,16 @@ public final class PotionStackAdapter {
     private PotionStackAdapter() {}
 
     public static ItemStack createPotionStack(Item targetPotionItem, AlchemyEngine.BrewResult brew) {
+        return createPotionStack(ItemStack.EMPTY, targetPotionItem, brew);
+    }
+
+    public static ItemStack createPotionStack(ItemStack source, Item targetPotionItem, AlchemyEngine.BrewResult brew) {
         ItemStack bottle = new ItemStack(targetPotionItem);
+        BottleEnchantmentHelper.copyPreservedComponents(source, bottle);
         if (brew.isEmpty()) return bottle;
 
         if (targetPotionItem instanceof MultiUsePotionItem multiPotion) {
-            setSipsLeft(bottle, 1, multiPotion.getMaxSips());
+            setSipsLeft(bottle, 1, multiPotion.getMaxSips(bottle));
         }
 
         PotionContents contents = new PotionContents(

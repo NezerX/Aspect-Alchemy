@@ -17,6 +17,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
+import nezerx.aspectalchemy.alchemy.EnchantmentPreviewMenuAccess;
+import nezerx.aspectalchemy.block.PlacedBottleLayout;
 import nezerx.aspectalchemy.command.AspectAlchemyCommands;
 import nezerx.aspectalchemy.compat.supplementaries.SupplementariesCompat;
 import nezerx.aspectalchemy.config.AlchemyConfig;
@@ -28,6 +30,7 @@ import nezerx.aspectalchemy.data.GuideAdvancements;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModDataComponents;
+import nezerx.aspectalchemy.init.ModEffects;
 import nezerx.aspectalchemy.init.ModItems;
 import nezerx.aspectalchemy.init.ModRecipes;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
@@ -52,6 +55,7 @@ public class AspectAlchemyMod {
         AlchemyConfig.load();
         AspectAlchemyNetworking.register();
         ModDataComponents.register();
+        ModEffects.register();
         ModBlocks.register();
         ModBlockEntities.register();
         ModItems.register();
@@ -88,6 +92,7 @@ public class AspectAlchemyMod {
         });
         PlayerEvent.PLAYER_RESPAWN.register((player, conqueredEnd, removalReason) ->
                 CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel()));
+        PlayerEvent.PLAYER_QUIT.register(player -> PlacedBottleLayout.clearServerCooldown(player.getUUID()));
         PlayerEvent.PICKUP_ITEM_POST.register((player, entity, stack) -> {
             if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty() && AspectAlchemyData.hasAspects(stack.getItem())) {
                 GuideAdvancements.grantPickedIngredient(serverPlayer);
@@ -102,6 +107,10 @@ public class AspectAlchemyMod {
     private static void registerPlayerTick() {
         TickEvent.PLAYER_POST.register(player -> {
             if (player.level().isClientSide) return;
+
+            if (player.containerMenu instanceof EnchantmentPreviewMenuAccess previewMenu) {
+                previewMenu.aspectalchemy$syncEnchantmentPreviewIfChanged();
+            }
 
             if (player.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
                 if (!GuideAdvancements.hasPickedIngredient(serverPlayer)

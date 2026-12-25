@@ -74,5 +74,33 @@ public final class ModonomiconClientCompat {
                 DiscoveryPage.TYPE,
                 page -> new DiscoveryPageRenderer((DiscoveryPage) page)
         );
+        PageRendererRegistry.registerPageRenderer(
+                BattleOilFlowPage.TYPE,
+                page -> new BattleOilFlowPageRenderer((BattleOilFlowPage) page)
+        );
+        PageRendererRegistry.registerPageRenderer(
+                BattleOilRulesPage.TYPE,
+                page -> new BattleOilRulesPageRenderer((BattleOilRulesPage) page)
+        );
+        PageRendererRegistry.registerPageRenderer(
+                WorldHeatPage.TYPE,
+                page -> new WorldHeatPageRenderer((WorldHeatPage) page)
+        );
+        PageRendererRegistry.registerPageRenderer(
+                InsightPage.TYPE,
+                page -> new InsightPageRenderer((InsightPage) page)
+        );
+        PageRendererRegistry.registerPageRenderer(
+                TippedArrowsMeleePage.TYPE,
+                page -> new TippedArrowsMeleePageRenderer((TippedArrowsMeleePage) page)
+        );
+        PageRendererRegistry.registerPageRenderer(
+                BottleEnchantsPage.TYPE,
+                page -> new BottleEnchantsPageRenderer((BottleEnchantsPage) page)
+        );
+        PageRendererRegistry.registerPageRenderer(
+                PlacedBottlesPage.TYPE,
+                page -> new PlacedBottlesPageRenderer((PlacedBottlesPage) page)
+        );
     }
 }

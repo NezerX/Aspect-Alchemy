@@ -38,12 +38,9 @@
     {
       "item": "minecraft:experience_bottle",
       "effects": [
-        "minecraft:speed",
-        "minecraft:speed",
-        "minecraft:luck",
-        "minecraft:luck",
-        "minecraft:hero_of_the_village",
-        "minecraft:hero_of_the_village"
+        "aspectalchemy:insight",
+        "aspectalchemy:insight",
+        "minecraft:poison"
       ]
     },
     {

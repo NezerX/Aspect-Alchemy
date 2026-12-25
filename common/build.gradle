@@ -15,4 +15,19 @@ dependencies {
         transitive = false
     }
     modCompileOnly "maven.modrinth:jade:15.10.5+fabric"
+
+    modCompileOnly("dev.emi:emi-xplat-intermediary:${rootProject.emi_version}:api") {
+        transitive = false
+    }
+    modCompileOnly("mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}") {
+        transitive = false
+    }
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-api:${rootProject.rei_version}") {
+        transitive = false
+    }
+    compileOnly "me.shedaniel.cloth:basic-math:0.6.0"
+}
+
+processResources {
+    exclude '**/*.bbmodel'
 }

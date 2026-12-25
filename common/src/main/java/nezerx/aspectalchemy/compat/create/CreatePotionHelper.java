@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import nezerx.aspectalchemy.init.ModItems;
@@ -152,6 +153,14 @@ public final class CreatePotionHelper {
         return filled != null ? filled.getMaxSips() : 0;
     }
 
+    public static int getMaxSipsForStack(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        Item item = stack.getItem();
+        if (item instanceof MultiUsePotionItem multi) return multi.getMaxSips(stack);
+        MultiUsePotionItem filled = getFilledPotionFor(item);
+        return filled != null ? filled.getMaxSips(stack) : 0;
+    }
+
     public static ItemStack applyFillToBottle(ItemStack container, @Nullable PotionContents incomingContents) {
         if (incomingContents == null || extractEffects(incomingContents).isEmpty()) {
             return ItemStack.EMPTY;
@@ -162,6 +171,7 @@ public final class CreatePotionHelper {
         MultiUsePotionItem targetPotion = getFilledPotionFor(item);
         if (targetPotion != null) {
             ItemStack result = new ItemStack(targetPotion);
+            BottleEnchantmentHelper.copyPreservedComponents(container, result);
             targetPotion.setSipsLeft(result, 1);
             result.set(DataComponents.POTION_CONTENTS, safeContents);
             AlchemyEngine.BrewResult brew = AlchemyEngine.fromPotionContents(safeContents);
@@ -183,7 +193,7 @@ public final class CreatePotionHelper {
                 return result;
             }
             int sips = multi.getSipsLeft(container);
-            if (sips >= multi.getMaxSips()) {
+            if (sips >= multi.getMaxSips(container)) {
                 return ItemStack.EMPTY;
             }
             PotionContents existing = container.get(DataComponents.POTION_CONTENTS);
@@ -210,7 +220,7 @@ public final class CreatePotionHelper {
             return ItemStack.EMPTY;
         }
         if (sips == 1) {
-            return new ItemStack(getEmptyBottleFor(multi));
+            return BottleEnchantmentHelper.copyPreservedComponents(container, new ItemStack(getEmptyBottleFor(multi)));
         }
         ItemStack result = container.copyWithCount(1);
         multi.setSipsLeft(result, sips - 1);

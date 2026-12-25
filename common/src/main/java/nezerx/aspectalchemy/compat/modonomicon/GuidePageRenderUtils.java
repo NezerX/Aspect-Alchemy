@@ -166,6 +166,8 @@ final class GuidePageRenderUtils {
 
     private static final ResourceLocation WATER_STILL_SPRITE =
             ResourceLocation.withDefaultNamespace("block/water_still");
+    private static final ResourceLocation LAVA_STILL_SPRITE =
+            ResourceLocation.withDefaultNamespace("block/lava_still");
 
     static void drawMinus(GuiGraphics graphics, int x, int y, int color) {
         graphics.fill(x, y + 2, x + 7, y + 3, color);
@@ -233,6 +235,68 @@ final class GuidePageRenderUtils {
             vc.addVertex(pose, max, y, max).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0f, 1.0f, 0.0f);
             vc.addVertex(pose, max, y, min).setColor(r, g, b, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0f, 1.0f, 0.0f);
         }
+
+        buffers.endBatch();
+        ps.popPose();
+
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        RenderSystem.enableDepthTest();
+    }
+
+    /**
+     * Renders a deterministic 3D isometric lava cauldron (reusing {@code Blocks.CAULDRON} shell
+     * plus an untinted full-bright {@code minecraft:block/lava_still} quad) so Fabric Indigo does
+     * not drop the 5th heat-source cell.
+     */
+    static void drawLavaCauldron3D(
+            GuiGraphics graphics,
+            int centerX,
+            int centerY,
+            int sizePx,
+            float yawDeg,
+            float pitchDeg
+    ) {
+        graphics.flush();
+        Minecraft mc = Minecraft.getInstance();
+        float scale = sizePx / 1.55f;
+
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+        PoseStack ps = graphics.pose();
+        ps.pushPose();
+        ps.translate(centerX, centerY, 120.0f);
+        ps.scale(-scale, -scale, -scale);
+        ps.mulPose(Axis.XP.rotationDegrees(pitchDeg));
+        ps.mulPose(Axis.YP.rotationDegrees(yawDeg));
+        ps.translate(-0.5f, -0.5f, -0.5f);
+
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        mc.getBlockRenderer().renderSingleBlock(
+                Blocks.CAULDRON.defaultBlockState(),
+                ps, buffers, 0xF000F0, OverlayTexture.NO_OVERLAY
+        );
+        buffers.endBatch();
+
+        TextureAtlasSprite sprite = mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(LAVA_STILL_SPRITE);
+        float u0 = sprite.getU0();
+        float u1 = sprite.getU1();
+        float v0 = sprite.getV0();
+        float v1 = sprite.getV1();
+
+        float y = 14.5f / 16.0f;
+        float min = 2.0f / 16.0f;
+        float max = 14.0f / 16.0f;
+
+        PoseStack.Pose pose = ps.last();
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
+        vc.addVertex(pose, min, y, min).setColor(255, 255, 255, 255).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0f, 1.0f, 0.0f);
+        vc.addVertex(pose, min, y, max).setColor(255, 255, 255, 255).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0f, 1.0f, 0.0f);
+        vc.addVertex(pose, max, y, max).setColor(255, 255, 255, 255).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0f, 1.0f, 0.0f);
+        vc.addVertex(pose, max, y, min).setColor(255, 255, 255, 255).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0f, 1.0f, 0.0f);
 
         buffers.endBatch();
         ps.popPose();

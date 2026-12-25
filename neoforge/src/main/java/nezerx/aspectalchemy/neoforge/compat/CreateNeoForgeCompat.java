@@ -120,7 +120,7 @@ public final class CreateNeoForgeCompat {
         @Override
         public int getTankCapacity(int tank) {
             return tank == 0
-                    ? CreateFluidBottleHelper.getMaxSipsForItem(container.getItem()) * CreatePotionHelper.MB_PER_LEVEL
+                    ? CreateFluidBottleHelper.getMaxSipsForStack(container) * CreatePotionHelper.MB_PER_LEVEL
                     : 0;
         }
 

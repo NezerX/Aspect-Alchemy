@@ -23,6 +23,15 @@
     ],
     "jade": [
       "nezerx.aspectalchemy.compat.jade.AspectAlchemyJadePlugin"
+    ],
+    "emi": [
+      "nezerx.aspectalchemy.compat.emi.AspectAlchemyEmiPlugin"
+    ],
+    "jei_mod_plugin": [
+      "nezerx.aspectalchemy.compat.jei.AspectAlchemyJeiPlugin"
+    ],
+    "rei_client": [
+      "nezerx.aspectalchemy.compat.rei.AspectAlchemyReiClientPlugin"
     ]
   },
   "mixins": [
@@ -39,6 +48,9 @@
   },
   "suggests": {
     "jade": "*",
-    "modonomicon": "*"
+    "modonomicon": "*",
+    "emi": "*",
+    "jei": "*",
+    "roughlyenoughitems": "*"
   }
 }

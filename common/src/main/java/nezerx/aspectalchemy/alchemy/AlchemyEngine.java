@@ -40,7 +40,7 @@ public final class AlchemyEngine {
     public record OpposingPair(ResourceLocation first, ResourceLocation second) {}
 
     private static final int MAX_INSTABILITY_ROLLS = 3;
-    private static final List<OpposingPair> OPPOSING_PAIRS = List.of(
+    public static final List<OpposingPair> DEFAULT_OPPOSING_PAIRS = List.of(
             new OpposingPair(ResourceLocation.withDefaultNamespace("speed"), ResourceLocation.withDefaultNamespace("slowness")),
             new OpposingPair(ResourceLocation.withDefaultNamespace("strength"), ResourceLocation.withDefaultNamespace("weakness")),
             new OpposingPair(ResourceLocation.withDefaultNamespace("instant_health"), ResourceLocation.withDefaultNamespace("instant_damage")),
@@ -51,17 +51,31 @@ public final class AlchemyEngine {
             new OpposingPair(ResourceLocation.withDefaultNamespace("wither"), ResourceLocation.withDefaultNamespace("regeneration")),
             new OpposingPair(ResourceLocation.withDefaultNamespace("poison"), ResourceLocation.withDefaultNamespace("regeneration"))
     );
-    private static final Map<ResourceLocation, Set<ResourceLocation>> OPPOSING_EFFECTS = buildOpposingEffects();
+    private static volatile List<OpposingPair> opposingPairs = DEFAULT_OPPOSING_PAIRS;
+    private static volatile Map<ResourceLocation, Set<ResourceLocation>> opposingEffects = buildOpposingEffects(DEFAULT_OPPOSING_PAIRS);
 
     private AlchemyEngine() {}
 
     public static List<OpposingPair> getOpposingPairs() {
-        return OPPOSING_PAIRS;
+        return opposingPairs;
     }
 
-    private static Map<ResourceLocation, Set<ResourceLocation>> buildOpposingEffects() {
+    public static synchronized void replaceOpposingPairs(List<OpposingPair> pairs) {
+        List<OpposingPair> immutablePairs = pairs == null ? List.of() : List.copyOf(pairs);
+        opposingPairs = immutablePairs;
+        opposingEffects = buildOpposingEffects(immutablePairs);
+    }
+
+    public static void resetOpposingPairsToDefault() {
+        replaceOpposingPairs(DEFAULT_OPPOSING_PAIRS);
+    }
+
+    private static Map<ResourceLocation, Set<ResourceLocation>> buildOpposingEffects(List<OpposingPair> pairs) {
         Map<ResourceLocation, Set<ResourceLocation>> map = new HashMap<>();
-        for (OpposingPair pair : OPPOSING_PAIRS) {
+        for (OpposingPair pair : pairs) {
+            if (pair == null || pair.first() == null || pair.second() == null) {
+                continue;
+            }
             map.computeIfAbsent(pair.first(), k -> new HashSet<>()).add(pair.second());
             map.computeIfAbsent(pair.second(), k -> new HashSet<>()).add(pair.first());
         }
@@ -102,7 +116,7 @@ public final class AlchemyEngine {
         for (MobEffectInstance neutralizerEffect : neutralizerEffects) {
             ResourceLocation neutralizerId = BuiltInRegistries.MOB_EFFECT.getKey(neutralizerEffect.getEffect().value());
             if (neutralizerId == null) continue;
-            Set<ResourceLocation> opposing = OPPOSING_EFFECTS.get(neutralizerId);
+            Set<ResourceLocation> opposing = opposingEffects.get(neutralizerId);
             boolean matchedAny = false;
             if (opposing != null) {
                 int level = neutralizerEffect.getAmplifier() + 1;

@@ -1,0 +1,21 @@
+{
+  "anvil_cost": 1,
+  "description": {
+    "translate": "enchantment.aspectalchemy.quick_sip"
+  },
+  "effects": {},
+  "max_cost": {
+    "base": 41,
+    "per_level_above_first": 12
+  },
+  "max_level": 2,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 12
+  },
+  "slots": [
+    "any"
+  ],
+  "supported_items": "#aspectalchemy:enchantable/bottles",
+  "weight": 9
+}

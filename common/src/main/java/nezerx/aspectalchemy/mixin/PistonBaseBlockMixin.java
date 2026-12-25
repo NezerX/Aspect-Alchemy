@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import nezerx.aspectalchemy.alchemy.CauldronState;
+import nezerx.aspectalchemy.alchemy.PendingPistonMove;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,7 +26,7 @@ import java.util.Map;
 public abstract class PistonBaseBlockMixin {
 
     @Unique
-    private static final ThreadLocal<Deque<PendingMove>> ASPECTALCHEMY$PENDING_MOVES =
+    private static final ThreadLocal<Deque<PendingPistonMove>> ASPECTALCHEMY$PENDING_MOVES =
             ThreadLocal.withInitial(ArrayDeque::new);
 
     @Inject(
@@ -72,7 +73,7 @@ public abstract class PistonBaseBlockMixin {
 
         if (snapshots != null) {
             Direction moveDir = extending ? direction : direction.getOpposite();
-            ASPECTALCHEMY$PENDING_MOVES.get().push(new PendingMove(serverLevel, pos.immutable(), moveDir, snapshots));
+            ASPECTALCHEMY$PENDING_MOVES.get().push(new PendingPistonMove(serverLevel, pos.immutable(), moveDir, snapshots));
         }
     }
 
@@ -88,12 +89,12 @@ public abstract class PistonBaseBlockMixin {
             return;
         }
 
-        Deque<PendingMove> stack = ASPECTALCHEMY$PENDING_MOVES.get();
+        Deque<PendingPistonMove> stack = ASPECTALCHEMY$PENDING_MOVES.get();
         if (stack.isEmpty()) {
             return;
         }
 
-        PendingMove top = stack.peek();
+        PendingPistonMove top = stack.peek();
         if (top.level() != serverLevel || !top.pistonPos().equals(pos)) {
             return;
         }
@@ -103,12 +104,4 @@ public abstract class PistonBaseBlockMixin {
             CauldronWorldSavedData.get(serverLevel).moveStates(serverLevel, top.snapshots(), top.moveDir());
         }
     }
-
-    @Unique
-    private record PendingMove(
-            ServerLevel level,
-            BlockPos pistonPos,
-            Direction moveDir,
-            Map<BlockPos, CauldronState> snapshots
-    ) {}
 }

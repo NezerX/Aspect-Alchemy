@@ -12,7 +12,9 @@ import net.minecraft.world.level.material.PushReaction;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.block.AspectCauldronBlock;
 import nezerx.aspectalchemy.block.AspectEmptyCauldronBlock;
+import nezerx.aspectalchemy.block.PlacedBottlesBlock;
 import nezerx.aspectalchemy.block.SpilledPotionBlock;
+import net.minecraft.world.level.block.SoundType;
 
 import java.util.function.Supplier;
 
@@ -41,6 +43,15 @@ public class ModBlocks {
                     .replaceable()
                     .noOcclusion()
                     .strength(0.0F)
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY))
+    );
+
+    public static final RegistrySupplier<Block> PLACED_BOTTLES = BLOCKS.register("placed_bottles",
+            () -> new PlacedBottlesBlock(BlockBehaviour.Properties.of()
+                    .noOcclusion()
+                    .strength(0.2F)
+                    .sound(SoundType.GLASS)
                     .noLootTable()
                     .pushReaction(PushReaction.DESTROY))
     );

@@ -40,6 +40,54 @@ dependencies {
         transitive = false
     }
     modImplementation "maven.modrinth:jade:5Sbkzz4O"
+
+    modCompileOnly("dev.emi:emi-fabric:${rootProject.emi_version}:api") {
+        transitive = false
+    }
+    modCompileOnly("mezz.jei:jei-${rootProject.minecraft_version}-fabric-api:${rootProject.jei_version}") {
+        transitive = false
+    }
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${rootProject.rei_version}") {
+        transitive = false
+    }
+
+    // Optional dev-test runtime toggles (all OFF by default so plain builds stay fast & offline-safe)
+    def withAllMods = project.findProperty('withAllMods')?.toString()?.toBoolean() == true
+    def withModonomicon = withAllMods || project.findProperty('withModonomicon')?.toString()?.toBoolean() == true
+    def withEmi = withAllMods || project.findProperty('withEmi')?.toString()?.toBoolean() == true
+    def withJei = withAllMods || project.findProperty('withJei')?.toString()?.toBoolean() == true
+    def withRei = withAllMods || project.findProperty('withRei')?.toString()?.toBoolean() == true
+
+    if (withModonomicon) {
+        // Commonmark & fiber are embedded via META-INF/jars in Modonomicon Fabric 1.122.0
+        modLocalRuntime("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-fabric:${rootProject.modonomicon_version}") {
+            exclude group: 'dev.architectury'
+            exclude group: 'net.fabricmc'
+            exclude group: 'net.fabricmc.fabric-api'
+            exclude group: 'mezz.jei'
+        }
+    }
+    if (withEmi) {
+        modLocalRuntime("dev.emi:emi-fabric:${rootProject.emi_version}") {
+            exclude group: 'dev.architectury'
+            exclude group: 'net.fabricmc'
+            exclude group: 'net.fabricmc.fabric-api'
+        }
+    }
+    if (withJei) {
+        modLocalRuntime("mezz.jei:jei-${rootProject.minecraft_version}-fabric:${rootProject.jei_version}") {
+            exclude group: 'dev.architectury'
+            exclude group: 'net.fabricmc'
+            exclude group: 'net.fabricmc.fabric-api'
+        }
+    }
+    if (withRei) {
+        modLocalRuntime("me.shedaniel:RoughlyEnoughItems-fabric:${rootProject.rei_version}") {
+            exclude group: 'dev.architectury'
+            exclude group: 'net.fabricmc'
+            exclude group: 'net.fabricmc.fabric-api'
+        }
+    }
 }
 
 processResources {
