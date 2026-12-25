@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
@@ -177,7 +178,8 @@ public final class AspectAlchemyNetworking {
     private static AspectSyncPayload createPayload() {
         return new AspectSyncPayload(
                 AspectAlchemyData.getAspectMap(),
-                AspectAlchemyData.getNamingWeights()
+                AspectAlchemyData.getNamingWeights(),
+                AlchemyEngine.getOpposingPairs()
         );
     }
 }

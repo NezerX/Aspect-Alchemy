@@ -8,6 +8,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 
 import java.util.ArrayList;
@@ -17,7 +18,8 @@ import java.util.Map;
 
 public record AspectSyncPayload(
         Map<Item, List<MobEffect>> aspectMap,
-        Map<MobEffect, Integer> namingWeights
+        Map<MobEffect, Integer> namingWeights,
+        List<AlchemyEngine.OpposingPair> opposingPairs
 ) {
     public static final ResourceLocation ID =
             new ResourceLocation(AspectAlchemyMod.MOD_ID, "aspect_sync");
@@ -63,6 +65,18 @@ public record AspectSyncPayload(
             buf.writeResourceLocation(entry.getKey());
             buf.writeVarInt(entry.getValue());
         }
+
+        List<AlchemyEngine.OpposingPair> validPairs = new ArrayList<>(opposingPairs.size());
+        for (AlchemyEngine.OpposingPair pair : opposingPairs) {
+            if (pair != null && pair.first() != null && pair.second() != null) {
+                validPairs.add(pair);
+            }
+        }
+        buf.writeVarInt(validPairs.size());
+        for (AlchemyEngine.OpposingPair pair : validPairs) {
+            buf.writeResourceLocation(pair.first());
+            buf.writeResourceLocation(pair.second());
+        }
     }
 
     public static AspectSyncPayload decode(FriendlyByteBuf buf) {
@@ -96,11 +110,22 @@ public record AspectSyncPayload(
             }
         }
 
-        return new AspectSyncPayload(aspects, weights);
+        int pairCount = buf.readVarInt();
+        List<AlchemyEngine.OpposingPair> pairs = new ArrayList<>(pairCount);
+        for (int i = 0; i < pairCount; i++) {
+            ResourceLocation first = buf.readResourceLocation();
+            ResourceLocation second = buf.readResourceLocation();
+            pairs.add(new AlchemyEngine.OpposingPair(first, second));
+        }
+
+        return new AspectSyncPayload(aspects, weights, List.copyOf(pairs));
     }
 
     public static void handleClient(FriendlyByteBuf buf, NetworkManager.PacketContext context) {
         AspectSyncPayload payload = decode(buf);
-        context.queue(() -> AspectAlchemyData.replaceAll(payload.aspectMap(), payload.namingWeights()));
+        context.queue(() -> {
+            AlchemyEngine.replaceOpposingPairs(payload.opposingPairs());
+            AspectAlchemyData.replaceAll(payload.aspectMap(), payload.namingWeights());
+        });
     }
 }

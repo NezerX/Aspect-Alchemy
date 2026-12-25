@@ -51,6 +51,7 @@
     "modonomicon": "*",
     "emi": "*",
     "jei": "*",
-    "roughlyenoughitems": "*"
+    "roughlyenoughitems": "*",
+    "kubejs": "*"
   }
 }

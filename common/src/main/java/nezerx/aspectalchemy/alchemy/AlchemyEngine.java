@@ -41,7 +41,7 @@ public final class AlchemyEngine {
     public record OpposingPair(ResourceLocation first, ResourceLocation second) {}
 
     private static final int MAX_INSTABILITY_ROLLS = 3;
-    private static final List<OpposingPair> OPPOSING_PAIRS = List.of(
+    public static final List<OpposingPair> DEFAULT_OPPOSING_PAIRS = List.of(
             new OpposingPair(new ResourceLocation("minecraft", "speed"), new ResourceLocation("minecraft", "slowness")),
             new OpposingPair(new ResourceLocation("minecraft", "strength"), new ResourceLocation("minecraft", "weakness")),
             new OpposingPair(new ResourceLocation("minecraft", "instant_health"), new ResourceLocation("minecraft", "instant_damage")),
@@ -52,38 +52,40 @@ public final class AlchemyEngine {
             new OpposingPair(new ResourceLocation("minecraft", "wither"), new ResourceLocation("minecraft", "regeneration")),
             new OpposingPair(new ResourceLocation("minecraft", "poison"), new ResourceLocation("minecraft", "regeneration"))
     );
-    private static final Map<MobEffect, Set<MobEffect>> OPPOSING_EFFECTS = buildOpposingEffects();
+    private static volatile List<OpposingPair> opposingPairs = DEFAULT_OPPOSING_PAIRS;
+    private static volatile Map<ResourceLocation, Set<ResourceLocation>> opposingEffects = buildOpposingEffects(DEFAULT_OPPOSING_PAIRS);
 
     private AlchemyEngine() {}
 
     public static List<OpposingPair> getOpposingPairs() {
-        return OPPOSING_PAIRS;
+        return opposingPairs;
     }
 
-    private static Map<MobEffect, Set<MobEffect>> buildOpposingEffects() {
-        Map<MobEffect, Set<MobEffect>> map = new HashMap<>();
-        // Standard pairs
-        addOpposingPair(map, MobEffects.MOVEMENT_SPEED, MobEffects.MOVEMENT_SLOWDOWN);
-        addOpposingPair(map, MobEffects.DAMAGE_BOOST, MobEffects.WEAKNESS);
-        addOpposingPair(map, MobEffects.HEAL, MobEffects.HARM);
-        addOpposingPair(map, MobEffects.NIGHT_VISION, MobEffects.BLINDNESS);
-        addOpposingPair(map, MobEffects.DIG_SPEED, MobEffects.DIG_SLOWDOWN);
-        addOpposingPair(map, MobEffects.LUCK, MobEffects.UNLUCK);
-        addOpposingPair(map, MobEffects.LEVITATION, MobEffects.SLOW_FALLING);
-        // Intentional soft pairs
-        addOpposingPair(map, MobEffects.WITHER, MobEffects.REGENERATION);
-        addOpposingPair(map, MobEffects.POISON, MobEffects.REGENERATION);
+    public static synchronized void replaceOpposingPairs(List<OpposingPair> pairs) {
+        List<OpposingPair> immutablePairs = pairs == null ? List.of() : List.copyOf(pairs);
+        opposingPairs = immutablePairs;
+        opposingEffects = buildOpposingEffects(immutablePairs);
+    }
 
-        Map<MobEffect, Set<MobEffect>> immutable = new HashMap<>(map.size());
-        for (Map.Entry<MobEffect, Set<MobEffect>> entry : map.entrySet()) {
+    public static void resetOpposingPairsToDefault() {
+        replaceOpposingPairs(DEFAULT_OPPOSING_PAIRS);
+    }
+
+    private static Map<ResourceLocation, Set<ResourceLocation>> buildOpposingEffects(List<OpposingPair> pairs) {
+        Map<ResourceLocation, Set<ResourceLocation>> map = new HashMap<>();
+        for (OpposingPair pair : pairs) {
+            if (pair == null || pair.first() == null || pair.second() == null) {
+                continue;
+            }
+            map.computeIfAbsent(pair.first(), k -> new HashSet<>()).add(pair.second());
+            map.computeIfAbsent(pair.second(), k -> new HashSet<>()).add(pair.first());
+        }
+
+        Map<ResourceLocation, Set<ResourceLocation>> immutable = new HashMap<>(map.size());
+        for (Map.Entry<ResourceLocation, Set<ResourceLocation>> entry : map.entrySet()) {
             immutable.put(entry.getKey(), Set.copyOf(entry.getValue()));
         }
         return Map.copyOf(immutable);
-    }
-
-    private static void addOpposingPair(Map<MobEffect, Set<MobEffect>> map, MobEffect a, MobEffect b) {
-        map.computeIfAbsent(a, k -> new HashSet<>()).add(b);
-        map.computeIfAbsent(b, k -> new HashSet<>()).add(a);
     }
 
     public static NeutralizeResult neutralizeEffects(
@@ -102,22 +104,26 @@ public final class AlchemyEngine {
             return new NeutralizeResult(List.copyOf(recipientEffects), List.of(), List.of(), 0, false, false);
         }
 
-        Set<MobEffect> recipientTypes = new HashSet<>(recipientEffects.size());
+        Set<ResourceLocation> recipientIds = new HashSet<>(recipientEffects.size());
         for (MobEffectInstance recipientEffect : recipientEffects) {
-            recipientTypes.add(recipientEffect.getEffect());
+            ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(recipientEffect.getEffect());
+            if (id != null) {
+                recipientIds.add(id);
+            }
         }
 
-        Map<MobEffect, Integer> neutralizeLevels = new HashMap<>();
+        Map<ResourceLocation, Set<ResourceLocation>> activeOpposing = opposingEffects;
+        Map<ResourceLocation, Integer> neutralizeLevels = new HashMap<>();
         int impurityCount = 0;
         for (MobEffectInstance neutralizerEffect : neutralizerEffects) {
-            MobEffect neutralizerType = neutralizerEffect.getEffect();
-            Set<MobEffect> opposing = OPPOSING_EFFECTS.get(neutralizerType);
+            ResourceLocation neutralizerId = BuiltInRegistries.MOB_EFFECT.getKey(neutralizerEffect.getEffect());
+            Set<ResourceLocation> opposing = neutralizerId == null ? null : activeOpposing.get(neutralizerId);
             boolean matchedAny = false;
             if (opposing != null) {
                 int level = neutralizerEffect.getAmplifier() + 1;
-                for (MobEffect targetType : opposing) {
-                    if (recipientTypes.contains(targetType)) {
-                        neutralizeLevels.merge(targetType, level, Integer::sum);
+                for (ResourceLocation targetId : opposing) {
+                    if (recipientIds.contains(targetId)) {
+                        neutralizeLevels.merge(targetId, level, Integer::sum);
                         matchedAny = true;
                     }
                 }
@@ -139,7 +145,7 @@ public final class AlchemyEngine {
         for (MobEffectInstance recipientEffect : recipientEffects) {
             MobEffect recipientType = recipientEffect.getEffect();
             ResourceLocation recipientId = BuiltInRegistries.MOB_EFFECT.getKey(recipientType);
-            Integer subtract = neutralizeLevels.get(recipientType);
+            Integer subtract = recipientId == null ? null : neutralizeLevels.get(recipientId);
             if (subtract == null || subtract <= 0) {
                 remaining.add(recipientEffect);
                 continue;

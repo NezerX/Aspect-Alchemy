@@ -58,6 +58,13 @@ subprojects {
                 includeGroup 'me.shedaniel.cloth'
             }
         }
+        maven {
+            name = 'Latvian'
+            url = 'https://maven.latvian.dev/releases'
+            content {
+                includeGroup 'dev.latvian.mods'
+            }
+        }
     }
 
     loom {

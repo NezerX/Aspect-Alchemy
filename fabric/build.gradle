@@ -53,6 +53,12 @@ dependencies {
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1") {
         transitive = false
     }
+    modCompileOnly("dev.latvian.mods:kubejs-fabric:${rootProject.kubejs_version}") {
+        transitive = false
+    }
+    compileOnly("dev.latvian.mods:rhino:${rootProject.rhino_version}") {
+        transitive = false
+    }
 }
 
 processResources {
