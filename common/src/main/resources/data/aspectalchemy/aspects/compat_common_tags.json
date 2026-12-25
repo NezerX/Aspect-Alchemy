@@ -161,7 +161,8 @@
         "minecraft:blindness",
         "minecraft:night_vision",
         "minecraft:poison",
-        "minecraft:glowing"
+        "minecraft:glowing",
+        "aspectalchemy:insight"
       ]
     },
     {

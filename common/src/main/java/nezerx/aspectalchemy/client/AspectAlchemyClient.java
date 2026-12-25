@@ -96,6 +96,7 @@ public final class AspectAlchemyClient {
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
             ClientDiscoveryCache.clear();
             ClientCauldronCache.clear();
+            ClientEnchantmentPreviewCache.clear();
         });
 
         ClientTooltipEvent.ITEM.register((stack, lines, tooltipFlag) -> {
@@ -217,11 +218,15 @@ public final class AspectAlchemyClient {
 
     private static void registerSipProperty(Item item, ResourceLocation id) {
         if (item instanceof MultiUsePotionItem multi) {
-            ItemPropertiesRegistry.register(item, id, (stack, level, entity, seed) ->
-                    (float) (multi.getMaxSips() - multi.getSipsLeft(stack)) / multi.getMaxSips());
+            ItemPropertiesRegistry.register(item, id, (stack, level, entity, seed) -> {
+                int max = multi.getMaxSips(stack);
+                return (float) (max - multi.getSipsLeft(stack)) / Math.max(1, max);
+            });
         } else if (item instanceof MultiUseFluidBottleItem fluid) {
-            ItemPropertiesRegistry.register(item, id, (stack, level, entity, seed) ->
-                    (float) (fluid.getMaxSips() - fluid.getSipsLeft(stack)) / fluid.getMaxSips());
+            ItemPropertiesRegistry.register(item, id, (stack, level, entity, seed) -> {
+                int max = fluid.getMaxSips(stack);
+                return (float) (max - fluid.getSipsLeft(stack)) / Math.max(1, max);
+            });
         }
     }
 }

@@ -40,6 +40,11 @@ public final class AspectAlchemyNetworking {
                     CauldronSyncPayload.ID,
                     CauldronSyncPayload::handleClient
             );
+            NetworkManager.registerReceiver(
+                    NetworkManager.Side.S2C,
+                    EnchantmentPreviewPayload.ID,
+                    EnchantmentPreviewPayload::handleClient
+            );
         });
         NetworkManager.registerReceiver(
                 NetworkManager.Side.C2S,
@@ -140,6 +145,10 @@ public final class AspectAlchemyNetworking {
         if (newlyUnlocked.isEmpty()) return;
         DiscoverySyncPayload payload = new DiscoverySyncPayload(false, List.copyOf(newlyUnlocked));
         sendToPlayer(player, DiscoverySyncPayload.ID, payload::encode);
+    }
+
+    public static void sendEnchantmentPreview(ServerPlayer player, EnchantmentPreviewPayload payload) {
+        sendToPlayer(player, EnchantmentPreviewPayload.ID, payload::encode);
     }
 
     private static void sendToPlayer(ServerPlayer player, ResourceLocation id, Consumer<FriendlyByteBuf> encoder) {

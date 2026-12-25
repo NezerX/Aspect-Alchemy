@@ -27,6 +27,8 @@ import nezerx.aspectalchemy.data.DiscoverySavedData;
 import nezerx.aspectalchemy.data.GuideAdvancements;
 import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
+import nezerx.aspectalchemy.init.ModEffects;
+import nezerx.aspectalchemy.init.ModEnchantments;
 import nezerx.aspectalchemy.init.ModItems;
 import nezerx.aspectalchemy.init.ModRecipes;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
@@ -52,6 +54,8 @@ public class AspectAlchemyMod {
         AspectAlchemyNetworking.register();
         ModBlocks.register();
         ModBlockEntities.register();
+        ModEffects.register();
+        ModEnchantments.register();
         ModItems.register();
         ModRecipes.register();
         initDyeableItems();

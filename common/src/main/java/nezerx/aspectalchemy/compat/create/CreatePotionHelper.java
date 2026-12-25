@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import nezerx.aspectalchemy.init.ModItems;
@@ -191,6 +192,13 @@ public final class CreatePotionHelper {
         return filled != null ? filled.getMaxSips() : 0;
     }
 
+    public static int getMaxSipsForStack(ItemStack stack) {
+        Item item = stack.getItem();
+        if (item instanceof MultiUsePotionItem multi) return multi.getMaxSips(stack);
+        MultiUsePotionItem filled = getFilledPotionFor(item);
+        return filled != null ? BottleEnchantmentHelper.getEffectiveMaxSips(stack, filled.getMaxSips()) : 0;
+    }
+
     private static void applyPotionTagToBottle(ItemStack bottle, List<MobEffectInstance> effects, CompoundTag sourceTag) {
         PotionUtils.setCustomEffects(bottle, effects);
         CompoundTag outTag = bottle.getOrCreateTag();
@@ -220,6 +228,7 @@ public final class CreatePotionHelper {
         MultiUsePotionItem targetPotion = getFilledPotionFor(item);
         if (targetPotion != null) {
             ItemStack result = new ItemStack(targetPotion);
+            BottleEnchantmentHelper.copyPreservedNbt(container, result);
             targetPotion.setSipsLeft(result, 1);
             applyPotionTagToBottle(result, incomingEffects, incomingTag);
             return result;
@@ -233,7 +242,7 @@ public final class CreatePotionHelper {
                 return result;
             }
             int sips = multi.getSipsLeft(container);
-            if (sips >= multi.getMaxSips()) {
+            if (sips >= multi.getMaxSips(container)) {
                 return ItemStack.EMPTY;
             }
             if (!effectsMatch(container.getTag(), incomingTag)) {
@@ -259,7 +268,7 @@ public final class CreatePotionHelper {
             return ItemStack.EMPTY;
         }
         if (sips == 1) {
-            return new ItemStack(getEmptyBottleFor(multi));
+            return BottleEnchantmentHelper.copyPreservedNbt(container, new ItemStack(getEmptyBottleFor(multi)));
         }
         ItemStack result = container.copyWithCount(1);
         multi.setSipsLeft(result, sips - 1);

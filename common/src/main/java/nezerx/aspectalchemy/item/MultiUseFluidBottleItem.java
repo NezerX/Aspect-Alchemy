@@ -50,6 +50,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
 import nezerx.aspectalchemy.alchemy.CauldronState;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
@@ -108,16 +109,25 @@ public class MultiUseFluidBottleItem extends Item {
         return maxSips;
     }
 
+    public int getMaxSips(ItemStack stack) {
+        return BottleEnchantmentHelper.getEffectiveMaxSips(stack, maxSips);
+    }
+
     public Item getEmptyBottle() {
         return emptyBottle.get();
     }
 
     public int getSipsLeft(ItemStack stack) {
-        return PotionStackAdapter.getSipsLeft(stack, maxSips);
+        return PotionStackAdapter.getSipsLeft(stack, getMaxSips(stack));
     }
 
     public void setSipsLeft(ItemStack stack, int sips) {
-        PotionStackAdapter.setSipsLeft(stack, sips, maxSips);
+        PotionStackAdapter.setSipsLeft(stack, sips, getMaxSips(stack));
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return BottleEnchantmentHelper.BOTTLE_ENCHANTMENT_VALUE;
     }
 
     @Override
@@ -129,12 +139,12 @@ public class MultiUseFluidBottleItem extends Item {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return getSipsLeft(stack) < maxSips;
+        return getSipsLeft(stack) < getMaxSips(stack);
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F * getSipsLeft(stack) / Math.max(1, maxSips));
+        return Math.round(13.0F * getSipsLeft(stack) / Math.max(1, getMaxSips(stack)));
     }
 
     @Override
@@ -144,7 +154,7 @@ public class MultiUseFluidBottleItem extends Item {
 
     @Override
     public int getUseDuration(ItemStack stack) {
-        return fluidKind.getDrinkDuration();
+        return BottleEnchantmentHelper.getDrinkDuration(stack, fluidKind.getDrinkDuration());
     }
 
     @Override
@@ -199,14 +209,16 @@ public class MultiUseFluidBottleItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (getSipsLeft(stack) < maxSips) {
+        int effectiveMax = getMaxSips(stack);
+        int sips = getSipsLeft(stack);
+        if (sips < effectiveMax) {
             BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
             if (hit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = hit.getBlockPos();
                 FluidState fluidState = level.getFluidState(pos);
                 if (fluidKind == FluidKind.WATER && fluidState.is(FluidTags.WATER) && fluidState.isSource()) {
                     if (!level.isClientSide) {
-                        setSipsLeft(stack, maxSips);
+                        setSipsLeft(stack, effectiveMax);
                         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                                 SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
                         level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
@@ -215,7 +227,7 @@ public class MultiUseFluidBottleItem extends Item {
                 }
                 if (fluidKind == FluidKind.LAVA && fluidState.is(FluidTags.LAVA) && fluidState.isSource()) {
                     if (!level.isClientSide) {
-                        setSipsLeft(stack, maxSips);
+                        setSipsLeft(stack, Math.min(effectiveMax, sips + 4));
                         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                                 SoundEvents.BUCKET_FILL_LAVA, SoundSource.NEUTRAL, 1.0F, 1.0F);
                         level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
@@ -258,11 +270,11 @@ public class MultiUseFluidBottleItem extends Item {
 
         if (player != null) {
             player.awardStat(Stats.ITEM_USED.get(this));
-            if (!player.getAbilities().instabuild) {
+            if (!player.getAbilities().instabuild && !BottleEnchantmentHelper.shouldPreserveSipOnDrink(stack, level.getRandom())) {
                 int sips = getSipsLeft(stack) - 1;
                 if (sips <= 0) {
+                    ItemStack empty = BottleEnchantmentHelper.copyPreservedNbt(stack, new ItemStack(emptyBottle.get()));
                     stack.shrink(1);
-                    ItemStack empty = new ItemStack(emptyBottle.get());
                     if (stack.isEmpty()) {
                         return empty;
                     } else if (!player.getInventory().add(empty)) {
@@ -282,7 +294,7 @@ public class MultiUseFluidBottleItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         int sips = getSipsLeft(stack);
-        tooltip.add(Component.translatable("item.aspectalchemy.tooltip.sips", sips, maxSips)
+        tooltip.add(Component.translatable("item.aspectalchemy.tooltip.sips", sips, getMaxSips(stack))
                 .withStyle(ChatFormatting.GRAY));
         if (fluidKind == FluidKind.LAVA) {
             tooltip.add(Component.translatable("item.aspectalchemy.tooltip.lava_warning")
@@ -313,7 +325,7 @@ public class MultiUseFluidBottleItem extends Item {
                 if (level.isClientSide) {
                     return CompoundEventResult.interruptTrue(stack);
                 }
-                ItemStack filled = createFilled(waterBottle, waterBottle.getMaxSips());
+                ItemStack filled = createFilled(stack, waterBottle, BottleEnchantmentHelper.getEffectiveMaxSips(stack, waterBottle.getMaxSips()));
                 ItemStack result = replaceOneOrGive(player, hand, stack, filled);
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -327,7 +339,7 @@ public class MultiUseFluidBottleItem extends Item {
                 if (level.isClientSide) {
                     return CompoundEventResult.interruptTrue(stack);
                 }
-                ItemStack filled = createFilled(lavaBottle, lavaBottle.getMaxSips());
+                ItemStack filled = createFilled(stack, lavaBottle, 4);
                 ItemStack result = replaceOneOrGive(player, hand, stack, filled);
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.BUCKET_FILL_LAVA, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -399,7 +411,7 @@ public class MultiUseFluidBottleItem extends Item {
             Item filledItem = getWaterBottleFor(stack.getItem());
             if (filledItem instanceof MultiUseFluidBottleItem waterBottle) {
                 if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
-                    ItemStack filled = createFilled(waterBottle, 1);
+                    ItemStack filled = createFilled(stack, waterBottle, 1);
                     replaceOneOrGive(player, hand, stack, filled);
                     CauldronManager.lowerCauldronLevel(serverLevel, pos, CauldronWorldSavedData.get(serverLevel));
                     serverLevel.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -414,7 +426,7 @@ public class MultiUseFluidBottleItem extends Item {
             Item filledItem = ModItems.LAVA_BOTTLE_LARGE.get();
             if (filledItem instanceof MultiUseFluidBottleItem lavaBottle) {
                 if (!level.isClientSide) {
-                    ItemStack filled = createFilled(lavaBottle, lavaBottle.getMaxSips());
+                    ItemStack filled = createFilled(stack, lavaBottle, 4);
                     replaceOneOrGive(player, hand, stack, filled);
                     level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
                     level.playSound(null, pos, SoundEvents.BUCKET_FILL_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -454,10 +466,10 @@ public class MultiUseFluidBottleItem extends Item {
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
             if (fluidKind == FluidKind.LAVA) {
-                if (maxSips == 4 && sips == 4) {
+                if (maxSips == 4 && sips >= 4) {
                     if (!level.isClientSide) {
                         level.setBlockAndUpdate(pos, Blocks.LAVA_CAULDRON.defaultBlockState());
-                        consumeAllSips(player, hand);
+                        consumeSips(player, hand, stack, 4);
                         player.awardStat(Stats.ITEM_USED.get(this));
                         level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
                         level.gameEvent(player, GameEvent.FLUID_PLACE, pos);
@@ -509,12 +521,27 @@ public class MultiUseFluidBottleItem extends Item {
                 return InteractionResult.FAIL;
             }
 
-            if (fluidKind == FluidKind.WATER && sips < maxSips && isPlainWaterCauldron(level, pos)) {
+            if (fluidKind == FluidKind.WATER && sips < getMaxSips(stack) && isPlainWaterCauldron(level, pos)) {
                 if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
                     setSipsLeft(stack, sips + 1);
                     CauldronManager.lowerCauldronLevel(serverLevel, pos, CauldronWorldSavedData.get(serverLevel));
                     serverLevel.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
                     serverLevel.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+            return InteractionResult.FAIL;
+        }
+
+        // ── Lava cauldron ─────────────────────────────────────────────────────
+        if (state.is(Blocks.LAVA_CAULDRON) && !sneaking && fluidKind == FluidKind.LAVA) {
+            int effectiveMax = getMaxSips(stack);
+            if (sips < effectiveMax) {
+                if (!level.isClientSide) {
+                    setSipsLeft(stack, Math.min(effectiveMax, sips + 4));
+                    level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
+                    level.playSound(null, pos, SoundEvents.BUCKET_FILL_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
@@ -542,7 +569,7 @@ public class MultiUseFluidBottleItem extends Item {
             Item filledItem = getHoneyBottleFor(stack.getItem());
             if (filledItem instanceof MultiUseFluidBottleItem honeyBottle) {
                 if (!level.isClientSide) {
-                    ItemStack filled = createFilled(honeyBottle, 1);
+                    ItemStack filled = createFilled(stack, honeyBottle, 1);
                     replaceOneOrGive(player, hand, stack, filled);
                     harvestBeehive(level, pos, state, beehive, player);
                 }
@@ -560,7 +587,7 @@ public class MultiUseFluidBottleItem extends Item {
             InteractionHand hand,
             ItemStack stack
     ) {
-        if (maxSips != 4 || getSipsLeft(stack) != 4) {
+        if (maxSips != 4 || getSipsLeft(stack) < 4) {
             return InteractionResult.FAIL;
         }
         return switch (fluidKind) {
@@ -634,7 +661,7 @@ public class MultiUseFluidBottleItem extends Item {
                 serverLevel.playSound(null, targetPos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
                 serverLevel.gameEvent(player, GameEvent.FLUID_PLACE, targetPos);
             }
-            consumeAllSips(player, hand);
+            consumeSips(player, hand, stack, 4);
             player.awardStat(Stats.ITEM_USED.get(this));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -672,7 +699,7 @@ public class MultiUseFluidBottleItem extends Item {
             }
             serverLevel.playSound(null, targetPos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
             serverLevel.gameEvent(player, GameEvent.FLUID_PLACE, targetPos);
-            consumeAllSips(player, hand);
+            consumeSips(player, hand, stack, 4);
             player.awardStat(Stats.ITEM_USED.get(this));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -709,7 +736,7 @@ public class MultiUseFluidBottleItem extends Item {
                     (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F
             );
             level.gameEvent(GameEvent.BLOCK_PLACE, placePos, GameEvent.Context.of(player, honeyState));
-            consumeAllSips(player, hand);
+            consumeSips(player, hand, stack, 4);
             player.awardStat(Stats.ITEM_USED.get(this));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -749,7 +776,7 @@ public class MultiUseFluidBottleItem extends Item {
             InteractionHand hand,
             ItemStack stack
     ) {
-        if (getSipsLeft(stack) < maxSips
+        if (getSipsLeft(stack) < getMaxSips(stack)
                 && state.getBlock() instanceof BeehiveBlock beehive
                 && state.getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS) {
             if (!level.isClientSide) {
@@ -761,23 +788,20 @@ public class MultiUseFluidBottleItem extends Item {
         return InteractionResult.PASS;
     }
 
-    private void consumeAllSips(Player player, InteractionHand hand) {
+    private void consumeSips(Player player, InteractionHand hand, ItemStack stack, int amount) {
         if (player.getAbilities().instabuild) {
             return;
         }
-        player.setItemInHand(hand, new ItemStack(emptyBottle.get()));
-    }
-
-    public void consumeOneSip(Player player, InteractionHand hand, ItemStack stack) {
-        if (player.getAbilities().instabuild) {
-            return;
-        }
-        int remaining = getSipsLeft(stack) - 1;
+        int remaining = getSipsLeft(stack) - amount;
         if (remaining <= 0) {
-            player.setItemInHand(hand, new ItemStack(emptyBottle.get()));
+            player.setItemInHand(hand, BottleEnchantmentHelper.copyPreservedNbt(stack, new ItemStack(emptyBottle.get())));
         } else {
             setSipsLeft(stack, remaining);
         }
+    }
+
+    public void consumeOneSip(Player player, InteractionHand hand, ItemStack stack) {
+        consumeSips(player, hand, stack, 1);
     }
 
     private static void harvestBeehive(
@@ -839,6 +863,13 @@ public class MultiUseFluidBottleItem extends Item {
             case MILK -> getMilkBottleFor(emptyFlask);
             case LAVA -> emptyFlask == ModItems.GLASS_BOTTLE_LARGE.get() ? ModItems.LAVA_BOTTLE_LARGE.get() : null;
         };
+    }
+
+    public static ItemStack createFilled(ItemStack source, MultiUseFluidBottleItem item, int sips) {
+        ItemStack stack = new ItemStack(item);
+        BottleEnchantmentHelper.copyPreservedNbt(source, stack);
+        item.setSipsLeft(stack, sips);
+        return stack;
     }
 
     private static ItemStack createFilled(MultiUseFluidBottleItem item, int sips) {
@@ -905,16 +936,17 @@ public class MultiUseFluidBottleItem extends Item {
             if (filledItem instanceof MultiUseFluidBottleItem milkBottle) {
                 player.playSound(milkSound, 1.0F, 1.0F);
                 if (!player.level().isClientSide) {
-                    replaceOneOrGive(player, hand, stack, createFilled(milkBottle, milkBottle.getMaxSips()));
+                    int fillSips = BottleEnchantmentHelper.getEffectiveMaxSips(stack, milkBottle.getMaxSips());
+                    replaceOneOrGive(player, hand, stack, createFilled(stack, milkBottle, fillSips));
                 }
                 return EventResult.interruptTrue();
             }
         } else if (stack.getItem() instanceof MultiUseFluidBottleItem fluidBottle
                 && fluidBottle.getFluidKind() == FluidKind.MILK
-                && fluidBottle.getSipsLeft(stack) < fluidBottle.getMaxSips()) {
+                && fluidBottle.getSipsLeft(stack) < fluidBottle.getMaxSips(stack)) {
             player.playSound(milkSound, 1.0F, 1.0F);
             if (!player.level().isClientSide) {
-                fluidBottle.setSipsLeft(stack, fluidBottle.getMaxSips());
+                fluidBottle.setSipsLeft(stack, fluidBottle.getMaxSips(stack));
             }
             return EventResult.interruptTrue();
         }

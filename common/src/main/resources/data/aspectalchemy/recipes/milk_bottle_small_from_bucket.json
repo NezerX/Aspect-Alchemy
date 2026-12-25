@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "aspectalchemy:milk_bottle_shapeless",
   "category": "misc",
   "ingredients": [
     {

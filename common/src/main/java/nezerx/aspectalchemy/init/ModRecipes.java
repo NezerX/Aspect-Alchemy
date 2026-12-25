@@ -7,6 +7,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.recipe.HoneyBlockBottleRecipe;
+import nezerx.aspectalchemy.recipe.MilkBottleRecipe;
 
 public final class ModRecipes {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
@@ -15,6 +16,9 @@ public final class ModRecipes {
     public static final RegistrySupplier<RecipeSerializer<HoneyBlockBottleRecipe>> HONEY_BLOCK_BOTTLE_SERIALIZER =
             RECIPE_SERIALIZERS.register("crafting_special_honey_block",
                     () -> new SimpleCraftingRecipeSerializer<>(HoneyBlockBottleRecipe::new));
+
+    public static final RegistrySupplier<RecipeSerializer<MilkBottleRecipe>> MILK_BOTTLE_SERIALIZER =
+            RECIPE_SERIALIZERS.register("milk_bottle_shapeless", MilkBottleRecipe.Serializer::new);
 
     private ModRecipes() {}
 

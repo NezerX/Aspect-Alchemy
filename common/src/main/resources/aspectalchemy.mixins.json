@@ -6,16 +6,19 @@
   "minVersion": "0.8",
   "client": [
     "BlockClientMixin",
-    "BrewingStandScreenMixin"
+    "BrewingStandScreenMixin",
+    "EnchantmentScreenMixin"
   ],
   "mixins": [
     "AbstractCauldronBlockMixin",
+    "AbstractContainerMenuMixin",
     "AbstractFurnaceBlockEntityMixin",
     "BlockBehaviourMixin",
     "BrewingStandBlockEntityMixin",
     "BrewingStandMenuMixin",
     "BrewingStandMenuPotionSlotMixin",
     "DispenserBlockMixin",
+    "EnchantmentMenuMixin",
     "FurnaceFuelSlotMixin",
     "LayeredCauldronBlockMixin",
     "LivingEntityMixin",

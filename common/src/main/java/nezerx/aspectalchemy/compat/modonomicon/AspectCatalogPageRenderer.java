@@ -4,6 +4,7 @@ import com.klikli_dev.modonomicon.client.gui.book.BookContentScreen;
 import com.klikli_dev.modonomicon.client.render.page.BookPageRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import nezerx.aspectalchemy.client.ClientDiscoveryCache;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
+import nezerx.aspectalchemy.init.ModEffects;
 import nezerx.aspectalchemy.util.RomanNumerals;
 
 import java.lang.ref.WeakReference;
@@ -44,6 +46,7 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
 
     private static final ResourceLocation ALT_FONT = new ResourceLocation("minecraft", "alt");
     private static final Style GALACTIC_STYLE = Style.EMPTY.withFont(ALT_FONT).withColor(0x9A8CB8);
+    private static final Style INSIGHT_STYLE = Style.EMPTY.withItalic(true).withColor(0x7AD7F0);
 
     private static WeakReference<BookContentScreen> activeScreen = new WeakReference<>(null);
     private static int sharedSpread = 0;
@@ -250,6 +253,7 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
         List<Component> lines = new ArrayList<>();
         lines.add(entry.stack().getHoverName().copy().withStyle(s -> s.withColor(0xFFAA00)));
 
+        boolean insightActive = ModEffects.hasInsight(Minecraft.getInstance().player);
         List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(entry.item());
         for (AspectAlchemyData.AspectEntry aspect : aspects) {
             ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspect.effect());
@@ -259,6 +263,10 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
                         .append(aspect.effect().getDisplayName())
                         .append(power)
                         .withStyle(ChatFormatting.GRAY));
+            } else if (insightActive) {
+                lines.add(Component.literal("- ")
+                        .withStyle(ChatFormatting.DARK_AQUA)
+                        .append(aspect.effect().getDisplayName().copy().withStyle(INSIGHT_STYLE)));
             } else {
                 String hiddenName = effectId != null ? toAsciiEffectName(effectId) : "unknown";
                 lines.add(Component.literal("- ")

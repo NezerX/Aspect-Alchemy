@@ -39,6 +39,7 @@ import nezerx.aspectalchemy.block.SpilledPotionBlock;
 import nezerx.aspectalchemy.block.entity.SpilledPotionBlockEntity;
 import nezerx.aspectalchemy.client.ClientCauldronCache;
 import nezerx.aspectalchemy.config.AlchemyConfig;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import nezerx.aspectalchemy.data.DiscoverySavedData;
@@ -362,6 +363,8 @@ public final class CauldronManager {
 
             if (PotionStackAdapter.isEmptyPotion(stack)) {
                 ItemStack result = createPotionStack(cauldron, item, player);
+                BottleEnchantmentHelper.copyPreservedNbt(stack, result);
+                multiItem.setSipsLeft(result, 1);
                 consumeItem(stack, 1, player);
                 giveItem(player, hand, result);
                 lowerCauldronLevel(level, pos, data);
@@ -371,7 +374,7 @@ public final class CauldronManager {
                     player.displayClientMessage(MSG_POTION_MISMATCH, true);
                     return InteractionResult.SUCCESS;
                 }
-                if (multiItem.getSipsLeft(stack) >= multiItem.getMaxSips()) {
+                if (multiItem.getSipsLeft(stack) >= multiItem.getMaxSips(stack)) {
                     player.displayClientMessage(MSG_BOTTLE_FULL, true);
                     return InteractionResult.SUCCESS;
                 }
@@ -392,6 +395,10 @@ public final class CauldronManager {
                 return InteractionResult.SUCCESS;
             }
             ItemStack potion = createPotionStack(cauldron, resultItem, player);
+            BottleEnchantmentHelper.copyPreservedNbt(stack, potion);
+            if (potion.getItem() instanceof MultiUsePotionItem multiPotion) {
+                multiPotion.setSipsLeft(potion, 1);
+            }
             consumeItem(stack, 1, player);
             giveItem(player, hand, potion);
             lowerCauldronLevel(level, pos, data);

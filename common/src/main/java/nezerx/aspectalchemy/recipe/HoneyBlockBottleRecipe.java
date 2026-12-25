@@ -10,6 +10,7 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.init.ModRecipes;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 
@@ -109,7 +110,7 @@ public class HoneyBlockBottleRecipe extends CustomRecipe {
                     bottle.setSipsLeft(copy, remaining);
                     remainders.set(slotIndex, copy);
                 } else {
-                    remainders.set(slotIndex, new ItemStack(bottle.getEmptyBottle()));
+                    remainders.set(slotIndex, BottleEnchantmentHelper.copyPreservedNbt(stack, new ItemStack(bottle.getEmptyBottle())));
                 }
             } else if (stack.is(Items.HONEY_BOTTLE)) {
                 remainders.set(slotIndex, new ItemStack(Items.GLASS_BOTTLE));

@@ -127,6 +127,24 @@
         "minecraft:absorption",
         "minecraft:absorption"
       ]
+    },
+    {
+      "item": "minecraft:glow_ink_sac",
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:poison",
+        "minecraft:glowing",
+        "aspectalchemy:insight"
+      ]
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "effects": [
+        "aspectalchemy:insight",
+        "minecraft:night_vision",
+        "minecraft:levitation",
+        "minecraft:fire_resistance"
+      ]
     }
   ]
 }

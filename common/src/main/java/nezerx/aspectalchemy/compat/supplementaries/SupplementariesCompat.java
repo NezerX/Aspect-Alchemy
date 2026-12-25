@@ -575,7 +575,7 @@ public final class SupplementariesCompat {
             if (!tryRemoveOneFromTank(tank, currentFluid, count)) {
                 return EventResult.pass();
             }
-            applyScoopedStack(player, hand, stack, MultiUseFluidBottleItem.createFilledStack(targetBottle, 1));
+            applyScoopedStack(player, hand, stack, MultiUseFluidBottleItem.createFilled(stack, targetBottle, 1));
             level.playSound(
                     null, pos,
                     jarKind == MultiUseFluidBottleItem.FluidKind.LAVA ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BOTTLE_FILL,
@@ -587,7 +587,7 @@ public final class SupplementariesCompat {
         }
         if (stack.getItem() instanceof MultiUseFluidBottleItem heldBottle && heldBottle.getFluidKind() == jarKind) {
             int sips = heldBottle.getSipsLeft(stack);
-            if (sips >= heldBottle.getMaxSips()) {
+            if (sips >= heldBottle.getMaxSips(stack)) {
                 return EventResult.pass();
             }
             if (level.isClientSide) {

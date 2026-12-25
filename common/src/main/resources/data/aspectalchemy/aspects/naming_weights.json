@@ -4,6 +4,7 @@
     "minecraft:regeneration": 95,
     "minecraft:instant_damage": 90,
     "minecraft:instant_health": 85,
+    "aspectalchemy:insight": 82,
     "minecraft:poison": 80,
     "minecraft:health_boost": 75,
     "minecraft:bad_omen": 70,
