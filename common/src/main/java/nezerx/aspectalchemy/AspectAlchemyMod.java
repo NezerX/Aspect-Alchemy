@@ -31,6 +31,7 @@ import nezerx.aspectalchemy.init.ModBlocks;
 import nezerx.aspectalchemy.init.ModEffects;
 import nezerx.aspectalchemy.init.ModEnchantments;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.init.ModPotions;
 import nezerx.aspectalchemy.init.ModRecipes;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
@@ -56,6 +57,7 @@ public class AspectAlchemyMod {
         ModBlocks.register();
         ModBlockEntities.register();
         ModEffects.register();
+        ModPotions.register();
         ModEnchantments.register();
         ModItems.register();
         ModRecipes.register();

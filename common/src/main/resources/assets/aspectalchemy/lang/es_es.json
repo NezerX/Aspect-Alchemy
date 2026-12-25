@@ -290,5 +290,10 @@
   "emi.category.aspectalchemy.cauldron_brewing": "Preparación en caldero",
   "emi.category.aspectalchemy.neutralizer": "Neutralizador de pociones",
   "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Caldero lleno hirviendo (3/3 de agua)",
-  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Reactivo raro: aporta 2× de poder de aspecto"
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Reactivo raro: aporta 2× de poder de aspecto",
+  "tooltip.aspectalchemy.enchant_insight_header": "La perspicacia revela:",
+  "item.minecraft.potion.effect.insight": "Poción de perspicacia",
+  "item.minecraft.splash_potion.effect.insight": "Poción arrojadiza de perspicacia",
+  "item.minecraft.lingering_potion.effect.insight": "Poción persistente de perspicacia",
+  "item.minecraft.tipped_arrow.effect.insight": "Flecha de perspicacia"
 }

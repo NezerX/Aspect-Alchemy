@@ -274,9 +274,25 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
         List<Component> lines = new ArrayList<>();
         lines.add(entry.stack().getHoverName().copy().withStyle(s -> s.withColor(0xFFAA00)));
 
-        boolean insightActive = ModEffects.hasInsight(Minecraft.getInstance().player);
+        int insightLevel = ModEffects.getInsightLevel(Minecraft.getInstance().player);
         List<AspectAlchemyData.AspectEntry> aspects = AspectAlchemyData.getGroupedAspects(entry.item());
-        for (AspectAlchemyData.AspectEntry aspect : aspects) {
+
+        // Decipher only the last insightLevel undiscovered aspects (bottom-up), complementing top-down discovery.
+        List<Integer> undiscoveredIndices = new ArrayList<>();
+        for (int i = 0; i < aspects.size(); i++) {
+            ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspects.get(i).effect());
+            if (effectId == null || !ClientDiscoveryCache.isDiscovered(entry.itemId(), effectId)) {
+                undiscoveredIndices.add(i);
+            }
+        }
+        int revealStart = Math.max(0, undiscoveredIndices.size() - insightLevel);
+        java.util.Set<Integer> decipheredIndices = new java.util.HashSet<>();
+        for (int k = revealStart; k < undiscoveredIndices.size(); k++) {
+            decipheredIndices.add(undiscoveredIndices.get(k));
+        }
+
+        for (int i = 0; i < aspects.size(); i++) {
+            AspectAlchemyData.AspectEntry aspect = aspects.get(i);
             ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(aspect.effect());
             if (effectId != null && ClientDiscoveryCache.isDiscovered(entry.itemId(), effectId)) {
                 String power = aspect.power() > 1 ? " (" + RomanNumerals.format(aspect.power()) + ")" : "";
@@ -284,10 +300,11 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
                         .append(aspect.effect().getDisplayName())
                         .append(power)
                         .withStyle(ChatFormatting.GRAY));
-            } else if (insightActive) {
+            } else if (decipheredIndices.contains(i)) {
+                String power = aspect.power() > 1 ? " (" + RomanNumerals.format(aspect.power()) + ")" : "";
                 lines.add(Component.literal("- ")
                         .withStyle(ChatFormatting.DARK_AQUA)
-                        .append(aspect.effect().getDisplayName().copy().withStyle(INSIGHT_STYLE)));
+                        .append(aspect.effect().getDisplayName().copy().append(power).withStyle(INSIGHT_STYLE)));
             } else {
                 String hiddenName = effectId != null ? toAsciiEffectName(effectId) : "unknown";
                 lines.add(Component.literal("- ")

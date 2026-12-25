@@ -18,6 +18,7 @@ import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.compat.viewer.RecipeViewerDataHelper;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.CreativePotionFilter;
 
 import java.util.List;
 
@@ -70,6 +71,8 @@ public class AspectAlchemyEmiPlugin implements EmiPlugin {
         for (MobEffect eff : RecipeViewerDataHelper.buildVisibleEffects()) {
             registry.addEmiStack(AspectEmiStack.of(eff, 1));
         }
+
+        registry.removeEmiStacks(stack -> CreativePotionFilter.shouldHideFromCreative(stack.getItemStack()));
 
         for (RecipeViewerDataHelper.CauldronBrewDisplay d : RecipeViewerDataHelper.buildCauldronBrewDisplays()) {
             registry.addRecipe(new CauldronBrewEmiRecipe(d));

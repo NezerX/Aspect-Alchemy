@@ -21,6 +21,8 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IClickableIngredient;
+import mezz.jei.api.runtime.IJeiRuntime;
+import mezz.jei.api.runtime.IIngredientManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
@@ -33,6 +35,7 @@ import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.compat.viewer.RecipeViewerDataHelper;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.CreativePotionFilter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -132,6 +135,20 @@ public class AspectAlchemyJeiPlugin implements IModPlugin {
                         });
             }
         });
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        IIngredientManager manager = runtime.getIngredientManager();
+        List<ItemStack> toHide = new ArrayList<>();
+        for (ItemStack stack : manager.getAllIngredients(VanillaTypes.ITEM_STACK)) {
+            if (CreativePotionFilter.shouldHideFromCreative(stack)) {
+                toHide.add(stack);
+            }
+        }
+        if (!toHide.isEmpty()) {
+            manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, toHide);
+        }
     }
 
     private static final class CauldronCategory implements IRecipeCategory<RecipeViewerDataHelper.CauldronBrewDisplay> {

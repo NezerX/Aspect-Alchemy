@@ -290,5 +290,10 @@
   "emi.category.aspectalchemy.cauldron_brewing": "Kesselbrauen",
   "emi.category.aspectalchemy.neutralizer": "Trank-Neutralisator",
   "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Voller kochender Kessel (3/3 Wasser)",
-  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Seltene Zutat: liefert 2× Aspektstärke"
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Seltene Zutat: liefert 2× Aspektstärke",
+  "tooltip.aspectalchemy.enchant_insight_header": "Einsicht enthüllt:",
+  "item.minecraft.potion.effect.insight": "Trank der Einsicht",
+  "item.minecraft.splash_potion.effect.insight": "Wurftrank der Einsicht",
+  "item.minecraft.lingering_potion.effect.insight": "Verweiltrank der Einsicht",
+  "item.minecraft.tipped_arrow.effect.insight": "Pfeil der Einsicht"
 }

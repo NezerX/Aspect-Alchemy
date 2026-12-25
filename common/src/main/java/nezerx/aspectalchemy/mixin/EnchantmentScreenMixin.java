@@ -12,10 +12,12 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.enchantment.Enchantment;
 import nezerx.aspectalchemy.client.ClientEnchantmentPreviewCache;
+import nezerx.aspectalchemy.client.ClientEnchantmentPreviewCache.SlotPartition;
 import nezerx.aspectalchemy.init.ModEffects;
 import nezerx.aspectalchemy.network.EnchantmentPreviewPayload.SlotEnchantment;
 import org.jetbrains.annotations.Nullable;
@@ -33,9 +35,17 @@ import java.util.List;
 public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<EnchantmentMenu> {
 
     @Unique
+    private static final ResourceLocation ASPECTALCHEMY$ALT_FONT = new ResourceLocation("minecraft", "alt");
+    @Unique
+    private static final Style ASPECTALCHEMY$GALACTIC_STYLE = Style.EMPTY.withFont(ASPECTALCHEMY$ALT_FONT).withColor(0x9A8CB8);
+    @Unique
     private static final Style ASPECTALCHEMY$INSIGHT_STYLE = Style.EMPTY.withItalic(true).withColor(0x7AD7F0);
     @Unique
     private static final Style ASPECTALCHEMY$DEFAULT_FONT_STYLE = Style.EMPTY.withFont(Minecraft.DEFAULT_FONT);
+    @Unique
+    private static final String[] ASPECTALCHEMY$HIDDEN_RUNES = {
+            "vexen korth", "mira talos", "orim velar", "selin drak", "thalen mor", "zera kith"
+    };
 
     @Unique
     private int aspectalchemy$nextSlot = 0;
@@ -78,14 +88,25 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
             return instance.getRandomName(font, maxWidth);
         }
 
-        Component firstName = aspectalchemy$resolveEnchantmentName(entries.get(0));
-        if (firstName == null) {
+        int insightLevel = aspectalchemy$getInsightLevel();
+        SlotPartition partition = aspectalchemy$partitionSlot(slot, entries);
+        Component fullName = aspectalchemy$resolvePrimaryName(partition, entries);
+        if (fullName == null) {
             return instance.getRandomName(font, maxWidth);
         }
 
-        int extraCount = entries.size() - 1;
-        String suffix = extraCount > 0 ? " (+" + extraCount + ")" : "";
-        String label = firstName.getString();
+        int totalExtras = partition.extras().size();
+        int revealedExtras = Math.min(insightLevel, totalExtras);
+        String suffix;
+        if (totalExtras == 0) {
+            suffix = "";
+        } else if (revealedExtras >= totalExtras) {
+            suffix = " (+" + totalExtras + ")";
+        } else {
+            suffix = " (+" + revealedExtras + "/" + totalExtras + ")";
+        }
+
+        String label = fullName.getString();
         String combined = label + suffix;
         if (font.width(combined) > maxWidth) {
             int available = Math.max(0, maxWidth - font.width(suffix) - font.width("…"));
@@ -108,15 +129,37 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
             if (hoveredSlot >= 0) {
                 List<SlotEnchantment> entries = ClientEnchantmentPreviewCache.getSlot(this.menu.containerId, hoveredSlot);
                 if (!entries.isEmpty()) {
-                    List<Component> updated = new ArrayList<>(entries.size() + lines.size());
-                    for (SlotEnchantment entry : entries) {
-                        Component name = aspectalchemy$resolveEnchantmentName(entry);
-                        if (name != null) {
-                            updated.add(Component.literal("• ").withStyle(ChatFormatting.DARK_AQUA)
-                                    .append(name.copy().withStyle(ASPECTALCHEMY$INSIGHT_STYLE)));
+                    int insightLevel = aspectalchemy$getInsightLevel();
+                    SlotPartition partition = aspectalchemy$partitionSlot(hoveredSlot, entries);
+                    List<Component> updated = new ArrayList<>();
+                    updated.add(Component.translatable("tooltip.aspectalchemy.enchant_insight_header")
+                            .withStyle(ChatFormatting.AQUA));
+
+                    // Always show vanilla's clue first (not counted against insightLevel)
+                    Component clueName = aspectalchemy$resolvePrimaryName(partition, entries);
+                    if (clueName != null) {
+                        updated.add(Component.literal("  • ").withStyle(ChatFormatting.DARK_AQUA)
+                                .append(clueName.copy().withStyle(ChatFormatting.WHITE)));
+                    }
+
+                    // Reveal up to insightLevel additional rolled enchantments; keep the rest obfuscated in minecraft:alt
+                    List<SlotEnchantment> extras = partition.extras();
+                    int revealedExtras = Math.min(insightLevel, extras.size());
+                    for (int i = 0; i < extras.size(); i++) {
+                        if (i < revealedExtras) {
+                            Component name = aspectalchemy$resolveEnchantmentName(extras.get(i));
+                            if (name != null) {
+                                updated.add(Component.literal("  • ").withStyle(ChatFormatting.DARK_AQUA)
+                                        .append(name.copy().withStyle(ASPECTALCHEMY$INSIGHT_STYLE)));
+                            }
+                        } else {
+                            String rune = ASPECTALCHEMY$HIDDEN_RUNES[Math.floorMod(hoveredSlot * 7 + i * 3 + this.menu.costs[hoveredSlot], ASPECTALCHEMY$HIDDEN_RUNES.length)];
+                            updated.add(Component.literal("  • ").withStyle(ChatFormatting.DARK_GRAY)
+                                    .append(Component.literal(rune).withStyle(ASPECTALCHEMY$GALACTIC_STYLE)));
                         }
                     }
 
+                    // Preserve vanilla lapis / level requirement lines after the first empty separator
                     int sepIdx = lines.indexOf(CommonComponents.EMPTY);
                     if (sepIdx >= 0) {
                         for (int i = sepIdx; i < lines.size(); i++) {
@@ -132,10 +175,58 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
     }
 
     @Unique
+    private SlotPartition aspectalchemy$partitionSlot(int slot, List<SlotEnchantment> entries) {
+        Enchantment clue = null;
+        ResourceLocation clueId = null;
+        int clueLevel = -1;
+        if (slot >= 0 && slot < 3) {
+            clue = BuiltInRegistries.ENCHANTMENT.byId(this.menu.enchantClue[slot]);
+            if (clue != null) {
+                clueId = BuiltInRegistries.ENCHANTMENT.getKey(clue);
+                clueLevel = this.menu.levelClue[slot];
+            }
+        }
+
+        SlotEnchantment matchedClue = null;
+        List<SlotEnchantment> extras = new ArrayList<>(Math.max(0, entries.size() - 1));
+        for (SlotEnchantment entry : entries) {
+            if (matchedClue == null && clueId != null && entry.id().equals(clueId) && entry.level() == clueLevel) {
+                matchedClue = entry;
+            } else {
+                extras.add(entry);
+            }
+        }
+
+        if (matchedClue == null && clue == null && !extras.isEmpty()) {
+            matchedClue = extras.remove(0);
+        }
+        return new SlotPartition(matchedClue, clue, clueLevel, extras);
+    }
+
+    @Unique
+    private static @Nullable Component aspectalchemy$resolvePrimaryName(SlotPartition partition, List<SlotEnchantment> entries) {
+        if (partition.clueEntry() != null) {
+            Component name = aspectalchemy$resolveEnchantmentName(partition.clueEntry());
+            if (name != null) {
+                return name;
+            }
+        }
+        if (partition.vanillaClue() != null && partition.vanillaClueLevel() > 0) {
+            return partition.vanillaClue().getFullname(partition.vanillaClueLevel());
+        }
+        return !entries.isEmpty() ? aspectalchemy$resolveEnchantmentName(entries.get(0)) : null;
+    }
+
+    @Unique
+    private int aspectalchemy$getInsightLevel() {
+        return this.minecraft != null ? ModEffects.getInsightLevel(this.minecraft.player) : 0;
+    }
+
+    @Unique
     private boolean aspectalchemy$hasInsightPreview() {
         return this.minecraft != null
                 && this.minecraft.player != null
-                && ModEffects.hasInsight(this.minecraft.player)
+                && aspectalchemy$getInsightLevel() > 0
                 && ClientEnchantmentPreviewCache.matches(this.menu.containerId);
     }
 

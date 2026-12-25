@@ -290,5 +290,10 @@
   "emi.category.aspectalchemy.cauldron_brewing": "Варка в котле",
   "emi.category.aspectalchemy.neutralizer": "Нейтрализатор зелий",
   "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Полный кипящий котёл (3/3 воды)",
-  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Редкий реагент: даёт 2× силы аспекта"
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Редкий реагент: даёт 2× силы аспекта",
+  "tooltip.aspectalchemy.enchant_insight_header": "Прозрение открывает:",
+  "item.minecraft.potion.effect.insight": "Зелье Прозрения",
+  "item.minecraft.splash_potion.effect.insight": "Взрывное зелье Прозрения",
+  "item.minecraft.lingering_potion.effect.insight": "Туманное зелье Прозрения",
+  "item.minecraft.tipped_arrow.effect.insight": "Стрела Прозрения"
 }

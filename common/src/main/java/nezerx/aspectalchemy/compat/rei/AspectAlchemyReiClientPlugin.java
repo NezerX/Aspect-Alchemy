@@ -21,10 +21,12 @@ import me.shedaniel.rei.api.common.entry.type.EntryTypeRegistry;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.compat.viewer.RecipeViewerDataHelper;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.CreativePotionFilter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +60,10 @@ public class AspectAlchemyReiClientPlugin implements REIClientPlugin {
 
     @Override
     public void registerEntries(EntryRegistry registry) {
+        registry.removeEntryIf(entry -> {
+            Object value = entry.getValue();
+            return value instanceof ItemStack stack && CreativePotionFilter.shouldHideFromCreative(stack);
+        });
         for (MobEffect eff : RecipeViewerDataHelper.buildVisibleEffects()) {
             registry.addEntry(EntryStack.of(ReiAspect.TYPE, ReiAspect.of(eff, 1)));
         }

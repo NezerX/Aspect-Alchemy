@@ -57,7 +57,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
     @Unique @Nullable
     private ServerPlayer aspectalchemy$player;
     @Unique
-    private boolean aspectalchemy$lastHasInsight = false;
+    private int aspectalchemy$lastInsightLevel = 0;
     @Unique
     private int aspectalchemy$lastSeed = Integer.MIN_VALUE;
     @Unique
@@ -93,11 +93,12 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
             return;
         }
 
-        boolean hasInsight = ModEffects.hasInsight(player);
+        int insightLevel = ModEffects.getInsightLevel(player);
+        boolean hasInsight = insightLevel > 0;
         int seed = this.enchantmentSeed.get();
         ItemStack stack = this.enchantSlots.getItem(0);
 
-        boolean same = hasInsight == this.aspectalchemy$lastHasInsight
+        boolean same = insightLevel == this.aspectalchemy$lastInsightLevel
                 && seed == this.aspectalchemy$lastSeed
                 && Arrays.equals(this.costs, this.aspectalchemy$lastCosts)
                 && ItemStack.isSameItemSameTags(stack, this.aspectalchemy$lastStack);
@@ -105,7 +106,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
             return;
         }
 
-        this.aspectalchemy$lastHasInsight = hasInsight;
+        this.aspectalchemy$lastInsightLevel = insightLevel;
         this.aspectalchemy$lastSeed = seed;
         System.arraycopy(this.costs, 0, this.aspectalchemy$lastCosts, 0, 3);
         this.aspectalchemy$lastStack = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);

@@ -290,5 +290,10 @@
   "emi.category.aspectalchemy.cauldron_brewing": "Cauldron Brewing",
   "emi.category.aspectalchemy.neutralizer": "Potion Neutralizer",
   "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Full boiling cauldron (3/3 water)",
-  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Rare reagent: contributes 2× aspect power"
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Rare reagent: contributes 2× aspect power",
+  "tooltip.aspectalchemy.enchant_insight_header": "Insight reveals:",
+  "item.minecraft.potion.effect.insight": "Potion of Insight",
+  "item.minecraft.splash_potion.effect.insight": "Splash Potion of Insight",
+  "item.minecraft.lingering_potion.effect.insight": "Lingering Potion of Insight",
+  "item.minecraft.tipped_arrow.effect.insight": "Arrow of Insight"
 }
