@@ -22,7 +22,7 @@ jobs:
           java-version: |
             17
             21
-          distribution: 'microsoft'
+          distribution: 'temurin'
           cache: 'gradle'
 
       - name: Make Gradle wrapper executable

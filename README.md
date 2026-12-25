@@ -30,13 +30,15 @@ Every ingredient possesses hidden status effects known as **"aspects."** Players
 
 | Feature | Description |
 |---|---|
-| **Boiling** | Place a water cauldron over a heat source: `1×` (Fire, Campfire, Magma), `2×` (Soul Fire, Soul Campfire), or `3×` (Lava, Lava Cauldron). |
-| **Visuals** | Water color dynamically blends based on the status effects of added ingredients. |
+| **Boiling** | Place a water cauldron over a heat source: `1×` (Fire, Campfire, Magma, or automatically in `ultraWarm` dimensions), `2×` (Soul Fire, Soul Campfire), or `3×` (Lava, Lava Cauldron). |
+| **Visuals** | Water color dynamically blends based on the status effects of added ingredients; breaking clean full cauldrons in Survival drops source blocks. |
 | **Absorption** | Players can stand inside the cauldron to apply effects instantly — no bottles needed. |
-| **Compatibility** | Full support for Glass Bottles, Buckets, 6-sided Dispensers, and optional integrations for Modonomicon, Jade, Amendments, Create 0.5.1, and Supplementaries. |
-| **Multi-Use Fluid Flasks** | 10 reusable flasks for Water, Honey, Milk, and Lava (`2`/`3`/`4` sips; Lava large-only, `5000` ticks/sip furnace fuel). `RMB` scoops/uses/drinks; `Shift+RMB` pours or places full `4/4` blocks. |
-| **Potion Neutralizer** | Dedicated Brewing Stand workflow for level-by-level effect neutralization at `2×` speed with furnace-like hopper routing. |
-| **Heat-Free Dyeing & Spills** | Dye water cauldrons without heat, smoothly fading colors, plus temporary `spilled_potion` physics and dye staining. |
+| **Compatibility** | Full support for Glass Bottles, Buckets, 6-sided Dispensers, and optional integrations for Modonomicon (**Biblos Alchemeia**), Jade, Amendments, Create 0.5.1, Supplementaries, EMI, JEI, REI, and KubeJS 6. |
+| **Multi-Use Fluid Flasks** | 10 reusable flasks for Water, Honey, Milk, and Lava (`2`/`3`/`4` sips; Lava large-only, `5000` ticks/sip furnace fuel). `RMB` scoops/uses/drinks; `Shift+RMB` pours or places `4`-sip blocks; `Left Alt + RMB` places up to `4` bottles on flat blocks. |
+| **Insight & Bottle Enchantments** | Custom `aspectalchemy:insight` effect (Enchantment Table previews + temporary catalog deciphering) and 4 bottle enchantments: `Capacity`, `Elongation`, `Frugality`, and `Quick Sip`. |
+| **Melee Tipped Arrows & Battle Oil** | Stab with tipped arrows (`50%` plain arrow return) and coat swords/axes with brewed battle oil (up to `2` sips, blade bar, direct & Sweeping Edge hits). |
+| **Potion Neutralizer** | Dedicated Brewing Stand workflow for level-by-level effect neutralization at `2×` speed with furnace-like hopper routing and reloadable opposing pairs. |
+| **Heat-Free Dyeing & Flowing Spills** | Dye water cauldrons without heat with smooth color fades, plus flowing `1..8` sloped `spilled_potion` physics and dye staining. |
 
 ---
 
@@ -44,11 +46,11 @@ Every ingredient possesses hidden status effects known as **"aspects."** Players
 
 | Property | Value |
 |---|---|
-| Mod Version | `2.4.0` |
+| Mod Version | `2.5.0` |
 | Minecraft Version | 1.20.1 |
 | Mod Loaders | Fabric & Forge |
 | Dependencies | Fabric API (Fabric) / Forge 47.3.0+ (Forge), Architectury API |
-| Optional Integrations | Modonomicon, Jade, Amendments, Create, Supplementaries |
+| Optional Integrations | Modonomicon (**Biblos Alchemeia**), Jade, Amendments, Create 0.5.1, Supplementaries, EMI, JEI, REI, KubeJS 6 |
 | Environment | Required on both Client and Server |
 
 ---
@@ -56,7 +58,7 @@ Every ingredient possesses hidden status effects known as **"aspects."** Players
 ## Installation
 
 1. Ensure you have **Fabric Loader** or **Forge (47.3.0+)** installed for Minecraft **1.20.1**.
-2. Download the matching **Aspect Alchemy `2.4.0`** `.jar` file from [Releases](https://github.com/NezerX/Aspect-Alchemy/releases).
+2. Download the matching **Aspect Alchemy `2.5.0`** `.jar` file from [Releases](https://github.com/NezerX/Aspect-Alchemy/releases).
 3. Place the `.jar` file (plus **Architectury API**, and **Fabric API** on Fabric) into your `mods` folder.
 
 ---
@@ -75,9 +77,9 @@ The compiled `.jar` files will be located in `fabric/build/libs` and `forge/buil
 
 ## Planned Features
 
-- [ ] Configuration files for custom duration and amplifier rules
-- [ ] EMI / JEI / REI integration
-- [ ] Datapack support for adding custom ingredient aspects
+- [x] Configuration files for custom duration and amplifier rules
+- [x] EMI / JEI / REI integration
+- [x] Datapack & KubeJS 6 support for adding custom ingredient aspects and opposing pairs
 - [ ] Aspect Lens for previewing brews
 
 ---

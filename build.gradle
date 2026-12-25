@@ -134,6 +134,12 @@ publishMods {
         minecraftVersions.add(mcVersion)
         optional('modonomicon')
         optional('jade')
+        optional('supplementaries')
+        optional('amendments')
+        optional('emi')
+        optional('jei')
+        optional('rei')
+        optional('kubejs')
     }
 
     modrinth('modrinthFabric') {
@@ -142,6 +148,7 @@ publishMods {
         displayName = "Aspect Alchemy ${releaseVersion} (Fabric ${mcVersion})"
         version = "${releaseVersion}+fabric-${mcVersion}"
         modLoaders.add('fabric')
+        optional('create-fabric')
     }
 
     modrinth('modrinthForge') {
@@ -150,6 +157,7 @@ publishMods {
         displayName = "Aspect Alchemy ${releaseVersion} (Forge ${mcVersion})"
         version = "${releaseVersion}+forge-${mcVersion}"
         modLoaders.add('forge')
+        optional('create')
     }
 
     def curseforgeBase = curseforgeOptions {
@@ -158,6 +166,12 @@ publishMods {
         minecraftVersions.add(mcVersion)
         optional('modonomicon')
         optional('jade')
+        optional('supplementaries')
+        optional('amendments')
+        optional('emi')
+        optional('jei')
+        optional('roughly-enough-items')
+        optional('kubejs')
     }
 
     curseforge('curseforgeFabric') {
@@ -167,6 +181,7 @@ publishMods {
         modLoaders.add('fabric')
         client = true
         server = true
+        optional('create-fabric')
     }
 
     curseforge('curseforgeForge') {
@@ -176,6 +191,7 @@ publishMods {
         modLoaders.add('forge')
         client = true
         server = true
+        optional('create')
     }
 
     github {
