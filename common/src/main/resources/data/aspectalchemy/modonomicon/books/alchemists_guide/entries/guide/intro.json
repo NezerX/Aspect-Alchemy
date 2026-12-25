@@ -19,6 +19,15 @@
     {
       "type": "aspectalchemy:resonance_examples_page",
       "title": "book.aspectalchemy.alchemists_guide.guide.intro.examples.title"
+    },
+    {
+      "type": "aspectalchemy:world_heat_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.intro.world_heat.title"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.aspectalchemy.alchemists_guide.guide.intro.world_notes.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.intro.world_notes.text"
     }
   ]
 }

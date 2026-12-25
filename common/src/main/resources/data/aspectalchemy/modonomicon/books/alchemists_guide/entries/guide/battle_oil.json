@@ -1,0 +1,27 @@
+{
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.battle_oil.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.battle_oil.description",
+  "icon": "minecraft:iron_sword",
+  "x": -3,
+  "y": 4,
+  "sort_number": 5,
+  "parents": [],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "modonomicon:advancement",
+    "advancement_id": "aspectalchemy:guide/brewed_potion"
+  },
+  "pages": [
+    {
+      "type": "aspectalchemy:battle_oil_flow_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.battle_oil.flow.title"
+    },
+    {
+      "type": "aspectalchemy:battle_oil_rules_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.battle_oil.rules.title"
+    }
+  ],
+  "background_u_index": 0,
+  "background_v_index": 2
+}

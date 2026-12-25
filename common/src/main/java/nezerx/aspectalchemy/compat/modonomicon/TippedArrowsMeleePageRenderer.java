@@ -1,0 +1,96 @@
+package nezerx.aspectalchemy.compat.modonomicon;
+
+import com.klikli_dev.modonomicon.client.gui.book.BookContentScreen;
+import com.klikli_dev.modonomicon.client.render.page.BookPageRenderer;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+public class TippedArrowsMeleePageRenderer extends BookPageRenderer<SimpleTitledPage> {
+    private static final String KEY_RULE = "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule";
+    private static final String KEY_LOST = "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.lost";
+    private static final String KEY_FOOTER = "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.footer";
+
+    private static final ItemStack TIPPED_ARROW = new ItemStack(Items.TIPPED_ARROW);
+    private static final ItemStack SWORD = new ItemStack(Items.IRON_SWORD);
+    private static final ItemStack PLAIN_ARROW = new ItemStack(Items.ARROW);
+
+    public TippedArrowsMeleePageRenderer(SimpleTitledPage page) {
+        super(page);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        if (this.page.hasTitle()) {
+            renderTitle(graphics, this.page.getTitle(), true, BookContentScreen.PAGE_WIDTH / 2, 0);
+        }
+        GuidePageRenderUtils.drawDivider(graphics, 12, 12, BookContentScreen.PAGE_WIDTH - 24);
+
+        int cardX = 3;
+        int cardW = BookContentScreen.PAGE_WIDTH - 6;
+
+        int c1Y = 18;
+        int c1H = 64;
+        GuidePageRenderUtils.drawCard(graphics, cardX, c1Y, cardW, c1H);
+
+        int aX = 12;
+        int aY = c1Y + 22;
+        boolean hovA = GuidePageRenderUtils.isHovered(mouseX, mouseY, aX, aY, 20, 20);
+        GuidePageRenderUtils.drawSlot(graphics, aX, aY, 20, hovA, false);
+        GuidePageRenderUtils.drawScaledItem(graphics, TIPPED_ARROW, aX, aY, 20, 0.95f);
+        if (hovA) {
+            this.parentScreen.setTooltipStack(TIPPED_ARROW);
+        }
+
+        GuidePageRenderUtils.drawArrow(graphics, 36, aY + 8, GuidePageRenderUtils.INK_COLOR);
+
+        int sX = 46;
+        int sY = aY;
+        boolean hovS = GuidePageRenderUtils.isHovered(mouseX, mouseY, sX, sY, 20, 20);
+        GuidePageRenderUtils.drawSlot(graphics, sX, sY, 20, hovS, false);
+        GuidePageRenderUtils.drawScaledItem(graphics, SWORD, sX, sY, 20, 0.95f);
+        if (hovS) {
+            this.parentScreen.setTooltipStack(SWORD);
+        }
+
+        GuidePageRenderUtils.drawArrow(graphics, 70, aY + 8, GuidePageRenderUtils.INK_COLOR);
+
+        int outX = 81;
+        int outTopY = c1Y + 10;
+        boolean hovP = GuidePageRenderUtils.isHovered(mouseX, mouseY, outX, outTopY, 18, 18);
+        GuidePageRenderUtils.drawSlot(graphics, outX, outTopY, 18, hovP, true);
+        GuidePageRenderUtils.drawScaledItem(graphics, PLAIN_ARROW, outX, outTopY, 18, 0.85f);
+        if (hovP) {
+            this.parentScreen.setTooltipStack(PLAIN_ARROW);
+        }
+        GuidePageRenderUtils.drawScaledText(graphics, this.font, Component.literal("50%"), outX + 20, outTopY + 6, 0.68f, GuidePageRenderUtils.CHECK_COLOR);
+
+        int outBotY = c1Y + 35;
+        GuidePageRenderUtils.drawSlot(graphics, outX, outBotY, 18, false, false);
+        GuidePageRenderUtils.drawCross(graphics, outX + 6, outBotY + 6, GuidePageRenderUtils.CROSS_COLOR);
+        GuidePageRenderUtils.drawScaledText(graphics, this.font, Component.translatable(KEY_LOST), outX + 20, outBotY + 6, 0.64f, GuidePageRenderUtils.CROSS_COLOR);
+
+        int c2Y = 89;
+        int c2H = 43;
+        GuidePageRenderUtils.drawCard(graphics, cardX, c2Y, cardW, c2H);
+        var lines = this.font.split(Component.translatable(KEY_RULE), 146);
+        int maxLines = Math.min(lines.size(), 4);
+        int startY = c2Y + (c2H - maxLines * 8) / 2;
+        for (int i = 0; i < maxLines; i++) {
+            var line = lines.get(i);
+            float lw = this.font.width(line) * 0.72f;
+            var pose = graphics.pose();
+            pose.pushPose();
+            pose.translate(BookContentScreen.PAGE_WIDTH / 2.0f - lw / 2.0f, startY + i * 8.0f, 0.0f);
+            pose.scale(0.72f, 0.72f, 1.0f);
+            graphics.drawString(this.font, line, 0, 0, GuidePageRenderUtils.INK_COLOR, false);
+            pose.popPose();
+        }
+
+        GuidePageRenderUtils.drawScaledCenteredText(
+                graphics, this.font, Component.translatable(KEY_FOOTER),
+                BookContentScreen.PAGE_WIDTH / 2, 141, 0.72f, GuidePageRenderUtils.MUTED_INK_COLOR
+        );
+    }
+}

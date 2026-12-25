@@ -20,6 +20,15 @@
     {
       "type": "aspectalchemy:tipped_arrows_rules_page",
       "title": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.rules.title"
+    },
+    {
+      "type": "aspectalchemy:tipped_arrows_melee_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.title"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.title",
+      "text": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.text"
     }
   ],
   "background_u_index": 0,

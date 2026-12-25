@@ -196,23 +196,38 @@ final class GuidePageRenderUtils {
         Minecraft mc = Minecraft.getInstance();
         float scale = sizePx / 1.55f;
 
+        graphics.flush();
+
         RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableCull();
         RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        Lighting.setupFor3DItems();
 
         PoseStack ps = graphics.pose();
         ps.pushPose();
-        ps.translate(centerX, centerY, 120.0f);
+        ps.translate(centerX, centerY, 150.0f);
         ps.scale(-scale, -scale, -scale);
         ps.mulPose(Axis.XP.rotationDegrees(pitchDeg));
         ps.mulPose(Axis.YP.rotationDegrees(yawDeg));
         ps.translate(-0.5f, -0.5f, -0.5f);
 
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        mc.getBlockRenderer().renderSingleBlock(
+        RenderType blockLayer = RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
+        VertexConsumer blockVc = buffers.getBuffer(blockLayer);
+        BakedModel cauldronModel = mc.getBlockRenderer().getBlockModel(Blocks.CAULDRON.defaultBlockState());
+        mc.getBlockRenderer().getModelRenderer().renderModel(
+                ps.last(),
+                blockVc,
                 Blocks.CAULDRON.defaultBlockState(),
-                ps, buffers, 0xF000F0, OverlayTexture.NO_OVERLAY
+                cauldronModel,
+                1.0F, 1.0F, 1.0F,
+                LightTexture.FULL_BRIGHT,
+                OverlayTexture.NO_OVERLAY
         );
+        buffers.endBatch(blockLayer);
 
         if (!showEmpty) {
             TextureAtlasSprite sprite = mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WATER_STILL_SPRITE);
@@ -230,22 +245,28 @@ final class GuidePageRenderUtils {
             float max = 14.0f / 16.0f;
 
             PoseStack.Pose pose = ps.last();
-            VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
-            vc.vertex(pose.pose(), min, y, min).color(r, g, b, a).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(pose.normal(), 0.0f, 1.0f, 0.0f).endVertex();
-            vc.vertex(pose.pose(), min, y, max).color(r, g, b, a).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(pose.normal(), 0.0f, 1.0f, 0.0f).endVertex();
-            vc.vertex(pose.pose(), max, y, max).color(r, g, b, a).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(pose.normal(), 0.0f, 1.0f, 0.0f).endVertex();
-            vc.vertex(pose.pose(), max, y, min).color(r, g, b, a).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(pose.normal(), 0.0f, 1.0f, 0.0f).endVertex();
+            RenderType liquidLayer = RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS);
+            VertexConsumer vc = buffers.getBuffer(liquidLayer);
+            vc.vertex(pose.pose(), min, y, min).color(r, g, b, a).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), 0.0f, 1.0f, 0.0f).endVertex();
+            vc.vertex(pose.pose(), min, y, max).color(r, g, b, a).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), 0.0f, 1.0f, 0.0f).endVertex();
+            vc.vertex(pose.pose(), max, y, max).color(r, g, b, a).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), 0.0f, 1.0f, 0.0f).endVertex();
+            vc.vertex(pose.pose(), max, y, min).color(r, g, b, a).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), 0.0f, 1.0f, 0.0f).endVertex();
+            buffers.endBatch(liquidLayer);
         }
 
-        buffers.endBatch();
         ps.popPose();
 
+        RenderSystem.enableCull();
+        RenderSystem.disableDepthTest();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
     }
 
     static void drawLavaCauldron3D(GuiGraphics graphics, int centerX, int centerY, int sizePx) {
+        drawLavaCauldron3D(graphics, centerX, centerY, sizePx, 40.0f, -28.0f);
+    }
+
+    static void drawLavaCauldron3D(GuiGraphics graphics, int centerX, int centerY, int sizePx, float yawDeg, float pitchDeg) {
         Minecraft mc = Minecraft.getInstance();
         float scale = sizePx / 1.55f;
 
@@ -264,8 +285,8 @@ final class GuidePageRenderUtils {
         ps.pushPose();
         ps.translate(centerX, centerY, 150.0f);
         ps.scale(-scale, -scale, -scale);
-        ps.mulPose(Axis.XP.rotationDegrees(-28.0f));
-        ps.mulPose(Axis.YP.rotationDegrees(40.0f));
+        ps.mulPose(Axis.XP.rotationDegrees(pitchDeg));
+        ps.mulPose(Axis.YP.rotationDegrees(yawDeg));
         ps.translate(-0.5f, -0.5f, -0.5f);
 
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();

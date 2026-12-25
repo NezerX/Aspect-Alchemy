@@ -29,6 +29,13 @@ public final class ModonomiconClientCompat {
         PageRendererRegistry.registerPageRenderer(OpposingPairsPage.TYPE, p -> new OpposingPairsPageRenderer((OpposingPairsPage) p));
         PageRendererRegistry.registerPageRenderer(DispenserRulesPage.TYPE, p -> new DispenserRulesPageRenderer((DispenserRulesPage) p));
         PageRendererRegistry.registerPageRenderer(HoppersPistonsPage.TYPE, p -> new HoppersPistonsPageRenderer((HoppersPistonsPage) p));
+        PageRendererRegistry.registerPageRenderer(ModonomiconCompat.BATTLE_OIL_FLOW_PAGE, p -> new BattleOilFlowPageRenderer((SimpleTitledPage) p));
+        PageRendererRegistry.registerPageRenderer(ModonomiconCompat.BATTLE_OIL_RULES_PAGE, p -> new BattleOilRulesPageRenderer((SimpleTitledPage) p));
+        PageRendererRegistry.registerPageRenderer(ModonomiconCompat.WORLD_HEAT_PAGE, p -> new WorldHeatPageRenderer((SimpleTitledPage) p));
+        PageRendererRegistry.registerPageRenderer(ModonomiconCompat.INSIGHT_PAGE, p -> new InsightPageRenderer((SimpleTitledPage) p));
+        PageRendererRegistry.registerPageRenderer(ModonomiconCompat.TIPPED_ARROWS_MELEE_PAGE, p -> new TippedArrowsMeleePageRenderer((SimpleTitledPage) p));
+        PageRendererRegistry.registerPageRenderer(ModonomiconCompat.BOTTLE_ENCHANTS_PAGE, p -> new BottleEnchantsPageRenderer((SimpleTitledPage) p));
+        PageRendererRegistry.registerPageRenderer(ModonomiconCompat.PLACED_BOTTLES_PAGE, p -> new PlacedBottlesPageRenderer((SimpleTitledPage) p));
     }
 
     public static void openGuide() {
