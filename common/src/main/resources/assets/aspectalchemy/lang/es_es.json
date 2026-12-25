@@ -286,5 +286,9 @@
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.place": "%s + Usar",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.pickup": "Usa sin tecla para recoger el frasco que miras.",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.endure": "Los encantos sobreviven a recarga, crafteo y horno.",
-  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "Hasta 4 en zonas planas."
+  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "Hasta 4 en zonas planas.",
+  "emi.category.aspectalchemy.cauldron_brewing": "Preparación en caldero",
+  "emi.category.aspectalchemy.neutralizer": "Neutralizador de pociones",
+  "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Caldero lleno hirviendo (3/3 de agua)",
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Reactivo raro: aporta 2× de poder de aspecto"
 }

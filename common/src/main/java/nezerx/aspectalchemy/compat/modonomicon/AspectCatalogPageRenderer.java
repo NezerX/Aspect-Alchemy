@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.client.ClientDiscoveryCache;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.init.ModEffects;
@@ -106,6 +107,7 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
         int start = sharedSpread * ITEMS_PER_SPREAD + halfOffset;
         int end = Math.min(start + ITEMS_PER_HALF, cachedItems.size());
 
+        boolean anyHovered = false;
         for (int i = start; i < end; i++) {
             CatalogItem entry = cachedItems.get(i);
             int localSlot = i - start;
@@ -133,11 +135,24 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
             }
 
             if (hovered) {
+                anyHovered = true;
+                CatalogHoverState.setHovered(
+                        this.parentScreen,
+                        this.page.isRightHalf(),
+                        entry.stack(),
+                        this.left + frameX,
+                        this.top + frameY,
+                        SLOT_SIZE,
+                        SLOT_SIZE
+                );
                 ClientDiscoveryCache.markSeen(entry.itemId());
                 this.parentScreen.setTooltip(buildItemTooltip(entry));
             } else if (ClientDiscoveryCache.isUnseen(entry.itemId())) {
                 drawUnseenBadge(graphics, itemX, itemY);
             }
+        }
+        if (!anyHovered) {
+            CatalogHoverState.clearHalf(this.parentScreen, this.page.isRightHalf());
         }
 
         int totalSpreads = getTotalSpreads();
@@ -148,6 +163,12 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
                     BookContentScreen.PAGE_WIDTH / 2, NAV_Y + 3, 0.90f, GuidePageRenderUtils.INK_COLOR
             );
         }
+    }
+
+    @Override
+    public void onEndDisplayPage(BookContentScreen parentScreen) {
+        CatalogHoverState.clearHalf(parentScreen, this.page.isRightHalf());
+        super.onEndDisplayPage(parentScreen);
     }
 
     private enum DiscoveryState {

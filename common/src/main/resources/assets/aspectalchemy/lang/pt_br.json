@@ -286,5 +286,9 @@
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.place": "%s + Usar",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.pickup": "Use sem tecla para pegar a garrafa mirada.",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.endure": "Encantos sobrevivem a recarga, preparo e fornalha.",
-  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "Até 4 em topos planos."
+  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "Até 4 em topos planos.",
+  "emi.category.aspectalchemy.cauldron_brewing": "Preparo no caldeirão",
+  "emi.category.aspectalchemy.neutralizer": "Neutralizador de poções",
+  "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Caldeirão cheio fervendo (3/3 de água)",
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Reagente raro: fornece 2× de poder de aspecto"
 }

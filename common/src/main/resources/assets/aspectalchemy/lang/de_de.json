@@ -286,5 +286,9 @@
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.place": "%s + Benutzen",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.pickup": "Ohne Taste nimmt Benutzen die anvisierte Flasche auf.",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.endure": "Zauber bleiben beim Füllen, Brauen & Schmelzen erhalten.",
-  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "Bis zu 4 auf Flächen."
+  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "Bis zu 4 auf Flächen.",
+  "emi.category.aspectalchemy.cauldron_brewing": "Kesselbrauen",
+  "emi.category.aspectalchemy.neutralizer": "Trank-Neutralisator",
+  "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Voller kochender Kessel (3/3 Wasser)",
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Seltene Zutat: liefert 2× Aspektstärke"
 }

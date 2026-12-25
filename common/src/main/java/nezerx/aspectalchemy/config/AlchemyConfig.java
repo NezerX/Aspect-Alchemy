@@ -29,6 +29,7 @@ public final class AlchemyConfig {
     public int maxRareAmplifier = 2;
     public boolean enableArmorInfusion = true;
     public boolean overrideAmendments = true;
+    public boolean hideUndiscoveredInRecipeViewers = true;
     public String cauldronDyeingMode = "AUTO";
 
     public static AlchemyConfig get() {

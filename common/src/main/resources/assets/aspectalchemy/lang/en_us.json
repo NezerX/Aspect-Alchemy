@@ -286,5 +286,9 @@
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.place": "Hold %s + Use",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.pickup": "Use without key to pick up the bottle you aim at.",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.endure": "Enchantments survive refilling, pouring, crafting & furnace use.",
-  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "Up to 4 on flat tops."
+  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "Up to 4 on flat tops.",
+  "emi.category.aspectalchemy.cauldron_brewing": "Cauldron Brewing",
+  "emi.category.aspectalchemy.neutralizer": "Potion Neutralizer",
+  "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Full boiling cauldron (3/3 water)",
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Rare reagent: contributes 2× aspect power"
 }

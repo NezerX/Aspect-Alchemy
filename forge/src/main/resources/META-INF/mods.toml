@@ -41,3 +41,24 @@ mandatory = false
 versionRange = "[1.0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.aspectalchemy]]
+modId = "emi"
+mandatory = false
+versionRange = "[1.0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.aspectalchemy]]
+modId = "jei"
+mandatory = false
+versionRange = "[15.0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.aspectalchemy]]
+modId = "roughlyenoughitems"
+mandatory = false
+versionRange = "[12.0,)"
+ordering = "AFTER"
+side = "CLIENT"

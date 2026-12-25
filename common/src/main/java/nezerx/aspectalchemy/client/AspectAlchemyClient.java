@@ -137,6 +137,7 @@ public final class AspectAlchemyClient {
             ClientDiscoveryCache.clear();
             ClientCauldronCache.clear();
             ClientEnchantmentPreviewCache.clear();
+            CatalogHoverState.clearAll();
         });
 
         ClientTooltipEvent.ITEM.register((stack, lines, tooltipFlag) -> {

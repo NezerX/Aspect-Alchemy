@@ -286,5 +286,9 @@
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.place": "Зажать %s + ПКМ",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.pickup": "Обычный ПКМ забирает флакон, на который вы смотрите.",
   "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.endure": "Чары сохраняются при переливе, ремесле и плавке.",
-  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "До 4 на ровной поверхности."
+  "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.footer": "До 4 на ровной поверхности.",
+  "emi.category.aspectalchemy.cauldron_brewing": "Варка в котле",
+  "emi.category.aspectalchemy.neutralizer": "Нейтрализатор зелий",
+  "tooltip.aspectalchemy.viewer.cauldron_brew_hint": "Полный кипящий котёл (3/3 воды)",
+  "tooltip.aspectalchemy.viewer.solo_rare_hint": "Редкий реагент: даёт 2× силы аспекта"
 }
