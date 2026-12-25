@@ -50,6 +50,7 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> PLACED_BOTTLES = BLOCKS.register("placed_bottles",
             () -> new PlacedBottlesBlock(BlockBehaviour.Properties.of()
                     .noOcclusion()
+                    .lightLevel(PlacedBottlesBlock::lightLevelFor)
                     .strength(0.2F)
                     .sound(SoundType.GLASS)
                     .noLootTable()

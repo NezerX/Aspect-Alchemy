@@ -325,6 +325,16 @@ final class GuidePageRenderUtils {
         pose.popPose();
     }
 
+    static void drawWrappedCenteredText(GuiGraphics graphics, Font font, Component text, int centerX, int startY, int maxWidth, int color) {
+        var lines = font.split(text, maxWidth);
+        int y = startY;
+        for (var line : lines) {
+            int width = font.width(line);
+            graphics.drawString(font, line, centerX - width / 2, y, color, false);
+            y += font.lineHeight + 1;
+        }
+    }
+
     static void drawMobEffectIcon(GuiGraphics graphics, Holder<MobEffect> effectHolder, int x, int y, int size, boolean sharedHighlight) {
         if (sharedHighlight) {
             graphics.fill(x - 1, y - 1, x + size + 1, y + size + 1, GOLD_FILL);

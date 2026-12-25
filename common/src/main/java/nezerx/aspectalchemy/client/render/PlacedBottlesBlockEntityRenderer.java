@@ -43,6 +43,10 @@ public class PlacedBottlesBlockEntityRenderer implements BlockEntityRenderer<Pla
             ResourceLocation.withDefaultNamespace("block/water_still");
     private static final ResourceLocation LAVA_STILL_SPRITE =
             ResourceLocation.withDefaultNamespace("block/lava_still");
+    private static final ResourceLocation HONEY_TOP_SPRITE =
+            ResourceLocation.withDefaultNamespace("block/honey_block_top");
+    private static final ResourceLocation MILK_WHITE_SPRITE =
+            ResourceLocation.withDefaultNamespace("block/snow");
 
     private static final int FULL_BRIGHT = 0xF000F0;
     // Slight vertical lift (~0.04 model pixels) to prevent bottom Z-fighting with supporting block tops
@@ -92,11 +96,6 @@ public class PlacedBottlesBlockEntityRenderer implements BlockEntityRenderer<Pla
     private static final Map<BottleModelKind, List<BakedQuad>> QUAD_CACHE = new EnumMap<>(BottleModelKind.class);
 
     public PlacedBottlesBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
-
-    public static void clearCache() {
-        cachedManager = null;
-        QUAD_CACHE.clear();
-    }
 
     @Override
     public void render(
@@ -168,6 +167,7 @@ public class PlacedBottlesBlockEntityRenderer implements BlockEntityRenderer<Pla
         int rgb;
         int alpha = 225;
         boolean lava = false;
+        ResourceLocation spriteId = WATER_STILL_SPRITE;
 
         if (stack.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
             int max = Math.max(1, fluidBottle.getMaxSips(stack));
@@ -177,11 +177,20 @@ public class PlacedBottlesBlockEntityRenderer implements BlockEntityRenderer<Pla
             MultiUseFluidBottleItem.FluidKind fluidKind = fluidBottle.getFluidKind();
             if (fluidKind == MultiUseFluidBottleItem.FluidKind.LAVA) {
                 lava = true;
+                spriteId = LAVA_STILL_SPRITE;
+                rgb = 0xFFFFFF;
+                alpha = 255;
+            } else if (fluidKind == MultiUseFluidBottleItem.FluidKind.HONEY) {
+                spriteId = HONEY_TOP_SPRITE;
+                rgb = 0xFFFFFF;
+                alpha = 245;
+            } else if (fluidKind == MultiUseFluidBottleItem.FluidKind.MILK) {
+                spriteId = MILK_WHITE_SPRITE;
                 rgb = 0xFFFFFF;
                 alpha = 255;
             } else {
                 rgb = fluidKind.getTintColor() & 0x00FFFFFF;
-                alpha = fluidKind == MultiUseFluidBottleItem.FluidKind.MILK ? 245 : 225;
+                alpha = 225;
             }
         } else if (stack.getItem() instanceof MultiUsePotionItem potionItem) {
             if (PotionStackAdapter.isEmptyPotion(stack)) return;
@@ -197,7 +206,9 @@ public class PlacedBottlesBlockEntityRenderer implements BlockEntityRenderer<Pla
                     : (PotionStackAdapter.getPotionColor(stack) & 0x00FFFFFF);
         } else if (stack.is(Items.HONEY_BOTTLE)) {
             fillRatio = 1.0f;
-            rgb = 0xE8A322;
+            spriteId = HONEY_TOP_SPRITE;
+            rgb = 0xFFFFFF;
+            alpha = 245;
         } else {
             // Empty bottles have no inner liquid
             return;
@@ -211,7 +222,6 @@ public class PlacedBottlesBlockEntityRenderer implements BlockEntityRenderer<Pla
         float minZ = -spec.liqHalfZ() / 16.0f;
         float maxZ = spec.liqHalfZ() / 16.0f;
 
-        ResourceLocation spriteId = lava ? LAVA_STILL_SPRITE : WATER_STILL_SPRITE;
         TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(spriteId);
 
         int r = (rgb >> 16) & 0xFF;

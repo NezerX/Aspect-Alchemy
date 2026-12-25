@@ -35,7 +35,7 @@ public final class CreativePotionFilter {
         if (stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION)) {
             return true;
         }
-        if (!stack.is(Items.POTION)) {
+        if (!stack.is(Items.POTION) && !stack.is(Items.TIPPED_ARROW)) {
             return false;
         }
         PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
@@ -51,6 +51,9 @@ public final class CreativePotionFilter {
             return false;
         }
         String path = id.getPath();
+        if (stack.is(Items.TIPPED_ARROW) && "water".equals(path)) {
+            return true;
+        }
         return path.startsWith("long_") || HIDDEN_POTION_PATHS.contains(path);
     }
 }

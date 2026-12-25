@@ -136,6 +136,8 @@ public final class AspectAlchemyNeoForge {
             }
         } else if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             event.insertAfter(new ItemStack(Items.LAVA_BUCKET), new ItemStack(ModItems.LAVA_BOTTLE_LARGE.get()), visibility);
+        } else if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
+            removeHiddenCreativePotions(event);
         } else if (event.getTabKey().equals(CreativeModeTabs.SEARCH)) {
             removeHiddenCreativePotions(event);
         }

@@ -29,6 +29,11 @@ public final class ModonomiconCompat {
                 AspectCatalogPage::fromNetwork
         );
         LoaderRegistry.registerPageLoader(
+                EffectCatalogPage.TYPE,
+                (BookPageJsonLoader<EffectCatalogPage>) EffectCatalogPage::fromJson,
+                EffectCatalogPage::fromNetwork
+        );
+        LoaderRegistry.registerPageLoader(
                 CauldronBasicsPage.TYPE,
                 (BookPageJsonLoader<CauldronBasicsPage>) CauldronBasicsPage::fromJson,
                 CauldronBasicsPage::fromNetwork

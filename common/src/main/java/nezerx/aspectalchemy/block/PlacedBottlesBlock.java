@@ -22,17 +22,22 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import nezerx.aspectalchemy.alchemy.PlacedBottlesBreakContext;
 import nezerx.aspectalchemy.block.PlacedBottleLayout.SlotTransform;
 import nezerx.aspectalchemy.block.entity.PlacedBottlesBlockEntity;
 import nezerx.aspectalchemy.init.ModItems;
 import org.jetbrains.annotations.Nullable;
 
 public class PlacedBottlesBlock extends Block implements EntityBlock {
+    public static final IntegerProperty LAVA_COUNT = IntegerProperty.create("lava_count", 0, 4);
+
     public enum BottleModelKind {
         VANILLA,
         SMALL,
@@ -51,6 +56,17 @@ public class PlacedBottlesBlock extends Block implements EntityBlock {
 
     public PlacedBottlesBlock(Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(LAVA_COUNT, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LAVA_COUNT);
+    }
+
+    public static int lightLevelFor(BlockState state) {
+        int count = state.getValue(LAVA_COUNT);
+        return count <= 0 ? 0 : Math.min(15, 11 + count); // 1->12, 2->13, 3->14, 4->15
     }
 
     public static @Nullable BottleModelKind getModelKind(ItemStack stack) {
@@ -256,8 +272,8 @@ public class PlacedBottlesBlock extends Block implements EntityBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof PlacedBottlesBlockEntity be) {
-            be.setSuppressDrops(true);
+        if (!level.isClientSide && player.isCreative()) {
+            PlacedBottlesBreakContext.markCreativeBreak(pos);
         }
         return super.playerWillDestroy(level, pos, state, player);
     }
@@ -265,7 +281,8 @@ public class PlacedBottlesBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !level.isClientSide) {
-            if (level.getBlockEntity(pos) instanceof PlacedBottlesBlockEntity be && !be.shouldSuppressDrops()) {
+            boolean suppressDrops = PlacedBottlesBreakContext.consumeCreativeBreak(pos);
+            if (!suppressDrops && level.getBlockEntity(pos) instanceof PlacedBottlesBlockEntity be) {
                 for (int i = 0; i < PlacedBottlesBlockEntity.MAX_SLOTS; i++) {
                     ItemStack stack = be.takeSlotSilent(i);
                     if (!stack.isEmpty()) {

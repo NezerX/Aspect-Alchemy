@@ -1,16 +1,23 @@
 package nezerx.aspectalchemy.client;
 
+import dev.architectury.networking.NetworkManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
+import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.GuideBookmark;
+import nezerx.aspectalchemy.network.UpdateGuideBookmarkPayload;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 /**
  * Pure-common client state holder for {@code Biblos Alchemeia} (zero Modonomicon imports).
@@ -18,33 +25,126 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ClientGuideState {
     public static final double CAULDRON_LOOK_RANGE = 6.0D;
-    private static final int RECENTLY_ACTIVE_TICKS = 40; // ~2 seconds
+    /** Purely visual fallback spread (never persisted to items or lecterns) when no bookmark exists yet. */
+    public static final GuideBookmark DEFAULT_VISUAL_BOOKMARK = new GuideBookmark(
+            ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "guide/intro"), 0
+    );
+
+    public record BakedSpread(ResourceLocation textureId, int width, int height) {}
+
+    public interface SpreadBakeryBridge {
+        @Nullable BakedSpread requestOrGet(GuideBookmark bookmark);
+        void processPendingBake();
+        void clear();
+    }
+
+    private static @Nullable SpreadBakeryBridge spreadBakeryBridge = null;
 
     private static @Nullable ResourceLocation lastEntryId = null;
     private static @Nullable Component lastEntryTitle = null;
     private static ItemStack lastEntryIcon = ItemStack.EMPTY;
+    private static int lastPageIndex = 0;
+
+    // Active opening source (lectern pos non-null => sync bookmark to lectern; otherwise sync to held hand stack)
+    private static @Nullable BlockPos activeLecternPos = null;
+    private static @Nullable InteractionHand activeHand = null;
+    private static @Nullable ResourceLocation lastSentEntryId = null;
+    private static int lastSentPageIndex = -1;
+    private static @Nullable BlockPos lastSentLecternPos = null;
 
     private static float openProgress = 0.0F;
     private static float prevOpenProgress = 0.0F;
     private static float flipProgress = 0.0F;
     private static float prevFlipProgress = 0.0F;
-    private static int recentlyActiveTicks = 0;
 
     private ClientGuideState() {}
 
+    public static void registerSpreadBakery(@Nullable SpreadBakeryBridge bridge) {
+        spreadBakeryBridge = bridge;
+    }
+
+    public static @Nullable BakedSpread requestOrGetBakedSpread(@Nullable GuideBookmark bookmark) {
+        if (spreadBakeryBridge == null || bookmark == null || bookmark.entryId() == null) {
+            return null;
+        }
+        return spreadBakeryBridge.requestOrGet(bookmark);
+    }
+
+    public static void processPendingSpreadBake() {
+        if (spreadBakeryBridge != null) {
+            spreadBakeryBridge.processPendingBake();
+        }
+    }
+
+    public static void clearBakedSpreads() {
+        if (spreadBakeryBridge != null) {
+            spreadBakeryBridge.clear();
+        }
+    }
+
+    public static @Nullable GuideBookmark getLastBookmark() {
+        return lastEntryId != null ? new GuideBookmark(lastEntryId, Math.max(0, lastPageIndex)) : null;
+    }
+
+    public static void setActiveSource(@Nullable BlockPos lecternPos, @Nullable InteractionHand hand) {
+        activeLecternPos = lecternPos != null ? lecternPos.immutable() : null;
+        activeHand = hand;
+        // Reset dedupe when switching source so the first opened page syncs cleanly
+        lastSentEntryId = null;
+        lastSentPageIndex = -1;
+        lastSentLecternPos = null;
+    }
+
+    public static @Nullable BlockPos getActiveLecternPos() {
+        return activeLecternPos;
+    }
+
     public static void setLastEntry(ResourceLocation entryId, Component title, ItemStack icon) {
+        setLastEntry(entryId, title, icon, 0);
+    }
+
+    public static void setLastEntry(ResourceLocation entryId, Component title, ItemStack icon, int pageIndex) {
+        int clampedPage = Math.max(0, pageIndex);
         boolean changed = lastEntryId == null || !lastEntryId.equals(entryId);
         lastEntryId = entryId;
         lastEntryTitle = title;
         lastEntryIcon = icon == null ? ItemStack.EMPTY : icon.copy();
+        lastPageIndex = clampedPage;
         if (changed) {
             flipProgress = 1.0F;
         }
-        recentlyActiveTicks = RECENTLY_ACTIVE_TICKS;
+        sendBookmarkUpdateIfChanged(entryId, clampedPage);
     }
 
-    public static void markGuideActive() {
-        recentlyActiveTicks = RECENTLY_ACTIVE_TICKS;
+    public static void recordPageChanged(ResourceLocation entryId, int pageIndex) {
+        int clampedPage = Math.max(0, pageIndex);
+        lastEntryId = entryId;
+        lastPageIndex = clampedPage;
+        sendBookmarkUpdateIfChanged(entryId, clampedPage);
+    }
+
+    private static void sendBookmarkUpdateIfChanged(ResourceLocation entryId, int pageIndex) {
+        if (entryId == null) {
+            return;
+        }
+        boolean samePos = (activeLecternPos == null && lastSentLecternPos == null)
+                || (activeLecternPos != null && activeLecternPos.equals(lastSentLecternPos));
+        if (samePos && entryId.equals(lastSentEntryId) && pageIndex == lastSentPageIndex) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.getConnection() == null) {
+            return;
+        }
+        lastSentEntryId = entryId;
+        lastSentPageIndex = pageIndex;
+        lastSentLecternPos = activeLecternPos;
+        boolean offHand = activeHand == InteractionHand.OFF_HAND;
+        NetworkManager.sendToServer(new UpdateGuideBookmarkPayload(
+                Optional.ofNullable(activeLecternPos),
+                offHand,
+                new GuideBookmark(entryId, pageIndex)
+        ));
     }
 
     public static @Nullable ResourceLocation getLastEntryId() {
@@ -108,17 +208,14 @@ public final class ClientGuideState {
         prevOpenProgress = openProgress;
         prevFlipProgress = flipProgress;
 
-        if (recentlyActiveTicks > 0) {
-            recentlyActiveTicks--;
-        }
-
-        boolean shouldOpen = isHoldingGuide(mc)
-                && (recentlyActiveTicks > 0 || getLookedAtActiveCauldron(mc) != null);
-        float target = shouldOpen ? 1.0F : 0.0F;
-        float speed = shouldOpen ? 0.18F : 0.12F;
-        openProgress = Mth.lerp(speed, openProgress, target);
-        if (Math.abs(openProgress - target) < 0.005F) {
-            openProgress = target;
+        if (!isHoldingGuide(mc)) {
+            openProgress = 0.0F;
+            prevOpenProgress = 0.0F;
+        } else {
+            openProgress = Mth.lerp(0.18F, openProgress, 1.0F);
+            if (openProgress > 0.995F) {
+                openProgress = 1.0F;
+            }
         }
 
         if (flipProgress > 0.0F) {
@@ -130,10 +227,16 @@ public final class ClientGuideState {
         lastEntryId = null;
         lastEntryTitle = null;
         lastEntryIcon = ItemStack.EMPTY;
+        lastPageIndex = 0;
+        activeLecternPos = null;
+        activeHand = null;
+        lastSentEntryId = null;
+        lastSentPageIndex = -1;
+        lastSentLecternPos = null;
         openProgress = 0.0F;
         prevOpenProgress = 0.0F;
         flipProgress = 0.0F;
         prevFlipProgress = 0.0F;
-        recentlyActiveTicks = 0;
+        clearBakedSpreads();
     }
 }

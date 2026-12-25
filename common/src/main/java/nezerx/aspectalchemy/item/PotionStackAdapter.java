@@ -65,10 +65,24 @@ public final class PotionStackAdapter {
         ItemStack arrow = new ItemStack(Items.TIPPED_ARROW, count);
         if (brew.isEmpty()) return arrow;
 
+        // Pre-scale non-instant custom effects by 1/8 so both vanilla bow shots and melee pokes match vanilla tipped arrows
+        List<MobEffectInstance> scaled = brew.activeEffects().stream()
+                .map(eff -> eff.getEffect().value().isInstantenous()
+                        ? new MobEffectInstance(eff)
+                        : new MobEffectInstance(
+                                eff.getEffect(),
+                                Math.max(1, eff.mapDuration(d -> d / 8)),
+                                eff.getAmplifier(),
+                                eff.isAmbient(),
+                                eff.isVisible(),
+                                eff.showIcon()
+                        ))
+                .toList();
+
         PotionContents contents = new PotionContents(
                 Optional.empty(),
                 Optional.of(brew.waterColor()),
-                brew.activeEffects()
+                scaled
         );
         arrow.set(DataComponents.POTION_CONTENTS, contents);
         arrow.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(true));

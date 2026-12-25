@@ -3,6 +3,7 @@ package nezerx.aspectalchemy.compat.jei;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IClickableIngredientFactory;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -10,6 +11,8 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.handlers.IGlobalGuiHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -19,6 +22,7 @@ import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IClickableIngredient;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
@@ -32,6 +36,9 @@ import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.compat.viewer.RecipeViewerDataHelper;
+import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.CreativePotionFilter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +66,26 @@ public class AspectAlchemyJeiPlugin implements IModPlugin {
     }
 
     @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        ISubtypeInterpreter<ItemStack> potionInterpreter = new ISubtypeInterpreter<>() {
+            @Override
+            public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
+                String key = RecipeViewerDataHelper.getPotionSubtypeKey(ingredient);
+                return key.isEmpty() ? null : key;
+            }
+
+            @Override
+            @SuppressWarnings("removal")
+            public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
+                return RecipeViewerDataHelper.getPotionSubtypeKey(ingredient);
+            }
+        };
+        registration.registerSubtypeInterpreter(ModItems.POTION_SMALL.get(), potionInterpreter);
+        registration.registerSubtypeInterpreter(ModItems.POTION_MEDIUM.get(), potionInterpreter);
+        registration.registerSubtypeInterpreter(ModItems.POTION_LARGE.get(), potionInterpreter);
+    }
+
+    @Override
     public void registerIngredients(IModIngredientRegistration registration) {
         List<JeiAspect> visible = new ArrayList<>();
         for (Holder<MobEffect> eff : RecipeViewerDataHelper.buildVisibleEffects()) {
@@ -72,8 +99,8 @@ public class AspectAlchemyJeiPlugin implements IModPlugin {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
                 new CauldronBrewCategory(gui),
-                new AspectCategory(gui),
                 new NeutralizerCategory(gui),
+                new AspectCategory(gui),
                 new HoneyCraftCategory(gui),
                 new WeaponOilCategory(gui)
         );
@@ -82,8 +109,8 @@ public class AspectAlchemyJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(CAULDRON_BREW_TYPE, RecipeViewerDataHelper.buildCauldronBrewDisplays());
-        registration.addRecipes(ASPECT_TYPE, RecipeViewerDataHelper.buildItemAspectDisplays());
         registration.addRecipes(NEUTRALIZER_TYPE, RecipeViewerDataHelper.buildNeutralizerDisplays());
+        registration.addRecipes(ASPECT_TYPE, RecipeViewerDataHelper.buildItemAspectDisplays());
         registration.addRecipes(HONEY_TYPE, RecipeViewerDataHelper.buildHoneyBlockDisplays());
         registration.addRecipes(OIL_TYPE, RecipeViewerDataHelper.buildWeaponOilDisplays());
     }
@@ -99,6 +126,18 @@ public class AspectAlchemyJeiPlugin implements IModPlugin {
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         // Hide the disabled vanilla 3-bottle Brewing Stand category
         jeiRuntime.getRecipeManager().hideRecipeCategory(RecipeTypes.BREWING);
+
+        // Hide unobtainable vanilla potions and tipped arrows from the JEI sidebar
+        var ingredientManager = jeiRuntime.getIngredientManager();
+        List<ItemStack> toHide = new ArrayList<>();
+        for (ItemStack stack : ingredientManager.getAllIngredients(VanillaTypes.ITEM_STACK)) {
+            if (CreativePotionFilter.shouldHideFromCreative(stack)) {
+                toHide.add(stack);
+            }
+        }
+        if (!toHide.isEmpty()) {
+            ingredientManager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, toHide);
+        }
     }
 
     @Override
@@ -290,10 +329,10 @@ public class AspectAlchemyJeiPlugin implements IModPlugin {
             builder.addSlot(RecipeIngredientRole.CATALYST, RecipeViewerDataHelper.NEUTRALIZER_FUEL_ITEM_X, RecipeViewerDataHelper.NEUTRALIZER_FUEL_ITEM_Y)
                     .addItemStack(recipe.fuel());
             builder.addInputSlot(RecipeViewerDataHelper.NEUTRALIZER_RECIP_ITEM_X, RecipeViewerDataHelper.NEUTRALIZER_RECIP_ITEM_Y)
-                    .addItemStack(recipe.recipient());
+                    .addItemStacks(recipe.recipientOptions());
             builder.addInputSlot(RecipeViewerDataHelper.NEUTRALIZER_NEUT_ITEM_X, RecipeViewerDataHelper.NEUTRALIZER_NEUT_ITEM_Y)
-                    .addItemStack(recipe.neutralizer());
-            builder.addOutputSlot(140, 39).setOutputSlotBackground().addItemStack(recipe.result());
+                    .addItemStacks(recipe.neutralizerOptions());
+            builder.addOutputSlot(140, 39).setOutputSlotBackground().addItemStacks(recipe.resultOptions());
         }
 
         @Override

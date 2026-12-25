@@ -6,6 +6,7 @@ import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.event.events.client.ClientTooltipEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
+import dev.architectury.registry.ReloadListenerRegistry;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
@@ -24,6 +25,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
@@ -121,6 +124,9 @@ public final class AspectAlchemyClient {
 
         ColorHandlerRegistry.registerItemColors((stack, tintIndex) -> {
             if (tintIndex == 0 && stack.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
+                if (fluidBottle.getFluidKind() == MultiUseFluidBottleItem.FluidKind.LAVA) {
+                    return -1; // lava_overlay.png carries its own fiery vanilla-sampled palette
+                }
                 return fluidBottle.getFluidKind().getTintColor();
             }
             return -1;
@@ -149,6 +155,13 @@ public final class AspectAlchemyClient {
         });
 
         ClientDiscoveryCache.setNewDiscoveryListener(AspectDiscoveryToast::showAll);
+
+        ReloadListenerRegistry.register(
+                PackType.CLIENT_RESOURCES,
+                (ResourceManagerReloadListener) manager ->
+                        Minecraft.getInstance().execute(ClientGuideState::clearBakedSpreads),
+                ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "guide_spread_bakery")
+        );
 
         ClientTickEvent.CLIENT_POST.register(client -> {
             if (client.level == null) {

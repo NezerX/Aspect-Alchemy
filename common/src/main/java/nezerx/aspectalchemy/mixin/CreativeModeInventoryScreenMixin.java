@@ -17,6 +17,7 @@ import nezerx.aspectalchemy.client.CreativePotionPickerState;
 import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -31,6 +32,9 @@ public abstract class CreativeModeInventoryScreenMixin
         throw new AssertionError();
     }
 
+    @Unique
+    private boolean aspectalchemy$consumedPickerClick = false;
+
     protected CreativeModeInventoryScreenMixin(
             CreativeModeInventoryScreen.ItemPickerMenu menu,
             Inventory playerInventory,
@@ -39,8 +43,12 @@ public abstract class CreativeModeInventoryScreenMixin
         super(menu, playerInventory, title);
     }
 
-    @Inject(method = "slotClicked", at = @At("HEAD"))
+    @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
     private void aspectalchemy$handleCreativePotionClick(Slot slot, int slotId, int mouseButton, ClickType clickType, CallbackInfo ci) {
+        if (this.aspectalchemy$consumedPickerClick) {
+            ci.cancel();
+            return;
+        }
         if (!this.isCreativeSlot(slot) || mouseButton != 0 || clickType != ClickType.PICKUP) {
             return;
         }
@@ -54,38 +62,64 @@ public abstract class CreativeModeInventoryScreenMixin
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void aspectalchemy$handlePickerMouseClick(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        if (!CreativePotionPickerState.isOpen() || button != 0) {
+        this.aspectalchemy$consumedPickerClick = false;
+        if (!CreativePotionPickerState.isOpen()) {
             return;
         }
         if (CreativePotionPickerState.isInsidePopup(mouseX, mouseY, this.width, this.height)) {
-            int idx = CreativePotionPickerState.getHoveredCellIndex(mouseX, mouseY, this.width, this.height);
-            if (idx >= 0) {
-                ItemStack chosen = CreativePotionPickerState.getVariant(idx);
-                if (!chosen.isEmpty()) {
-                    this.menu.setCarried(chosen.copy());
-                    if (this.minecraft != null) {
-                        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.aspectalchemy$consumedPickerClick = true;
+            if (button == 0) {
+                int idx = CreativePotionPickerState.getHoveredCellIndex(mouseX, mouseY, this.width, this.height);
+                if (idx >= 0) {
+                    ItemStack chosen = CreativePotionPickerState.getVariant(idx);
+                    if (!chosen.isEmpty()) {
+                        this.menu.setCarried(chosen.copy());
+                        if (this.minecraft != null) {
+                            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                        }
                     }
                 }
             }
-            // Keep popup open and block click from reaching Creative slots beneath
+            // Keep popup open and consume full click lifecycle so slots beneath never see it
+            cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
+    private void aspectalchemy$handlePickerMouseDrag(double mouseX, double mouseY, int button, double dragX, double dragY, CallbackInfoReturnable<Boolean> cir) {
+        if (this.aspectalchemy$consumedPickerClick) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
+    private void aspectalchemy$handlePickerMouseRelease(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+        if (this.aspectalchemy$consumedPickerClick) {
+            this.aspectalchemy$consumedPickerClick = false;
+            cir.setReturnValue(true);
+            return;
+        }
+        if (CreativePotionPickerState.isOpen() && CreativePotionPickerState.isInsidePopup(mouseX, mouseY, this.width, this.height)) {
             cir.setReturnValue(true);
         }
     }
 
     @Inject(method = "mouseScrolled", at = @At("HEAD"))
     private void aspectalchemy$closePickerOnScroll(double mouseX, double mouseY, double scrollX, double scrollY, CallbackInfoReturnable<Boolean> cir) {
+        this.aspectalchemy$consumedPickerClick = false;
         CreativePotionPickerState.close();
     }
 
     @Inject(method = "selectTab", at = @At("HEAD"))
     private void aspectalchemy$closePickerOnTabSwitch(CreativeModeTab tab, CallbackInfo ci) {
+        this.aspectalchemy$consumedPickerClick = false;
         CreativePotionPickerState.close();
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void aspectalchemy$closePickerOnEscape(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE && CreativePotionPickerState.isOpen()) {
+            this.aspectalchemy$consumedPickerClick = false;
             CreativePotionPickerState.close();
             cir.setReturnValue(true);
         }
@@ -93,11 +127,13 @@ public abstract class CreativeModeInventoryScreenMixin
 
     @Inject(method = "removed", at = @At("HEAD"))
     private void aspectalchemy$closePickerOnRemoved(CallbackInfo ci) {
+        this.aspectalchemy$consumedPickerClick = false;
         CreativePotionPickerState.close();
     }
 
     @Inject(method = "resize", at = @At("HEAD"))
     private void aspectalchemy$closePickerOnResize(Minecraft minecraft, int width, int height, CallbackInfo ci) {
+        this.aspectalchemy$consumedPickerClick = false;
         CreativePotionPickerState.close();
     }
 

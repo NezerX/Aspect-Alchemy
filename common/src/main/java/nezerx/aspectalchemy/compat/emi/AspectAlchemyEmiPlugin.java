@@ -7,6 +7,7 @@ import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.render.EmiTexture;
+import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.stack.EmiStackInteraction;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.compat.viewer.RecipeViewerDataHelper;
 import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.CreativePotionFilter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,12 +51,21 @@ public class AspectAlchemyEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
+        // Distinguish multi-use potion bottles by effective potion effects/amplifiers
+        Comparison potionComparison = Comparison.compareData(s -> RecipeViewerDataHelper.getPotionSubtypeKey(s.getItemStack()));
+        registry.setDefaultComparison(ModItems.POTION_SMALL.get(), potionComparison);
+        registry.setDefaultComparison(ModItems.POTION_MEDIUM.get(), potionComparison);
+        registry.setDefaultComparison(ModItems.POTION_LARGE.get(), potionComparison);
+
         // Hide the disabled vanilla 3-bottle Brewing Stand category and recipes
         registry.removeRecipes(r -> VanillaEmiRecipeCategories.BREWING.equals(r.getCategory()));
 
+        // Hide unobtainable vanilla potions and tipped arrows from the EMI sidebar
+        registry.removeEmiStacks(stack -> CreativePotionFilter.shouldHideFromCreative(stack.getItemStack()));
+
         registry.addCategory(CAULDRON_BREWING_CATEGORY);
-        registry.addCategory(ASPECTS_CATEGORY);
         registry.addCategory(NEUTRALIZER_CATEGORY);
+        registry.addCategory(ASPECTS_CATEGORY);
         registry.addCategory(HONEY_CRAFT_CATEGORY);
         registry.addCategory(WEAPON_OIL_CATEGORY);
 
@@ -187,14 +198,21 @@ public class AspectAlchemyEmiPlugin implements EmiPlugin {
 
     private static final class NeutralizerEmiRecipe extends BasicEmiRecipe {
         private final RecipeViewerDataHelper.NeutralizerDisplay display;
+        private final EmiIngredient recipientCycle;
+        private final EmiIngredient neutralizerCycle;
+        private final EmiIngredient resultCycle;
 
         NeutralizerEmiRecipe(RecipeViewerDataHelper.NeutralizerDisplay display) {
             super(NEUTRALIZER_CATEGORY, display.recipeId(), 164, 60);
             this.display = display;
-            this.inputs.add(EmiStack.of(display.recipient()));
-            this.inputs.add(EmiStack.of(display.neutralizer()));
+            this.recipientCycle = EmiIngredient.of(display.recipientOptions().stream().map(EmiStack::of).toList());
+            this.neutralizerCycle = EmiIngredient.of(display.neutralizerOptions().stream().map(EmiStack::of).toList());
+            List<EmiStack> outStacks = display.resultOptions().stream().map(EmiStack::of).toList();
+            this.resultCycle = EmiIngredient.of(outStacks);
+            this.inputs.add(this.recipientCycle);
+            this.inputs.add(this.neutralizerCycle);
             this.catalysts.add(EmiStack.of(display.fuel()));
-            this.outputs.add(EmiStack.of(display.result()));
+            this.outputs.addAll(outStacks);
         }
 
         @Override
@@ -209,12 +227,12 @@ public class AspectAlchemyEmiPlugin implements EmiPlugin {
                 RecipeViewerDataHelper.renderNeutralizerProgress(g, 0, 0);
             });
             widgets.addSlot(EmiStack.of(display.fuel()), 4, 4).drawBack(false).catalyst(true);
-            widgets.addSlot(EmiStack.of(display.recipient()), 43, 38).drawBack(false);
-            widgets.addSlot(EmiStack.of(display.neutralizer()), 89, 38).drawBack(false);
+            widgets.addSlot(this.recipientCycle, 43, 38).drawBack(false);
+            widgets.addSlot(this.neutralizerCycle, 89, 38).drawBack(false);
             int labelWidth = Minecraft.getInstance().font.width(display.label());
             widgets.addText(display.label(), 75 - labelWidth / 2, 33, 0xFF404040, false);
             widgets.addTexture(EmiTexture.EMPTY_ARROW, 111, 39);
-            widgets.addSlot(EmiStack.of(display.result()), 139, 38).recipeContext(this);
+            widgets.addSlot(this.resultCycle, 139, 38).recipeContext(this);
         }
     }
 

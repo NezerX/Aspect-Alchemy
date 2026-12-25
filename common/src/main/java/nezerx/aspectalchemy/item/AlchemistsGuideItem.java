@@ -27,7 +27,7 @@ public class AlchemistsGuideItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
 
         if (level.isClientSide) {
-            ClientGuideState.markGuideActive();
+            ClientGuideState.setActiveSource(null, hand);
         } else if (player instanceof ServerPlayer serverPlayer) {
             if (Platform.isModLoaded("modonomicon")) {
                 ModonomiconCompat.openGuide(serverPlayer);

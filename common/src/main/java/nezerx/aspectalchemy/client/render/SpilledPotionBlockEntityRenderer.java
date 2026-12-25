@@ -36,6 +36,10 @@ public class SpilledPotionBlockEntityRenderer implements BlockEntityRenderer<Spi
     private static final int ALPHA = 205;
     private static final float BOTTOM_LIFT = 0.001F;
     private static final float FLOW_FLAT_EPS = 0.001F;
+    private static final int[][] NW_OFFSETS = {{0, 0}, {-1, -1}, {0, -1}, {-1, 0}};
+    private static final int[][] NE_OFFSETS = {{0, 0}, {1, -1}, {0, -1}, {1, 0}};
+    private static final int[][] SW_OFFSETS = {{0, 0}, {-1, 1}, {0, 1}, {-1, 0}};
+    private static final int[][] SE_OFFSETS = {{0, 0}, {1, 1}, {0, 1}, {1, 0}};
 
     public SpilledPotionBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -79,10 +83,11 @@ public class SpilledPotionBlockEntityRenderer implements BlockEntityRenderer<Spi
         if (spillAbove || isFalling) {
             nw = ne = sw = se = 1.0F;
         } else {
-            nw = calculateCornerHeight(level, pos, -1, -1, 0, -1, -1, 0);
-            ne = calculateCornerHeight(level, pos, 1, -1, 0, -1, 1, 0);
-            sw = calculateCornerHeight(level, pos, -1, 1, 0, 1, -1, 0);
-            se = calculateCornerHeight(level, pos, 1, 1, 0, 1, 1, 0);
+            BlockPos.MutableBlockPos samplePos = new BlockPos.MutableBlockPos();
+            nw = calculateCornerHeight(level, pos, NW_OFFSETS, samplePos);
+            ne = calculateCornerHeight(level, pos, NE_OFFSETS, samplePos);
+            sw = calculateCornerHeight(level, pos, SW_OFFSETS, samplePos);
+            se = calculateCornerHeight(level, pos, SE_OFFSETS, samplePos);
         }
 
         BlockState belowState = level.getBlockState(pos.below());
@@ -253,20 +258,22 @@ public class SpilledPotionBlockEntityRenderer implements BlockEntityRenderer<Spi
     private static float calculateCornerHeight(
             BlockGetter level,
             BlockPos origin,
-            int dxDiag, int dzDiag,
-            int dxA, int dzA,
-            int dxB, int dzB
+            int[][] offsets,
+            BlockPos.MutableBlockPos samplePos
     ) {
         float sum = 0.0F;
         int weight = 0;
-        int[][] offsets = {{0, 0}, {dxDiag, dzDiag}, {dxA, dzA}, {dxB, dzB}};
+        int ox = origin.getX();
+        int oy = origin.getY();
+        int oz = origin.getZ();
 
         for (int[] off : offsets) {
-            BlockPos samplePos = origin.offset(off[0], 0, off[1]);
+            samplePos.set(ox + off[0], oy, oz + off[1]);
             BlockState sampleState = level.getBlockState(samplePos);
             if (sampleState.is(ModBlocks.SPILLED_POTION.get())) {
-                if (level.getBlockState(samplePos.above()).is(ModBlocks.SPILLED_POTION.get())
-                        || sampleState.getValue(SpilledPotionBlock.FALLING)) {
+                samplePos.setY(oy + 1);
+                boolean hasAbove = level.getBlockState(samplePos).is(ModBlocks.SPILLED_POTION.get());
+                if (hasAbove || sampleState.getValue(SpilledPotionBlock.FALLING)) {
                     return 1.0F;
                 }
                 float h = sampleState.getValue(SpilledPotionBlock.LEVEL) / 9.0F;

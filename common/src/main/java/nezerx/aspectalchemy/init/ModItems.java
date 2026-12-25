@@ -3,6 +3,7 @@ package nezerx.aspectalchemy.init;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -10,6 +11,8 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.config.AlchemyConfig;
@@ -74,14 +77,19 @@ public class ModItems {
     );
 
     public static ItemStack createInsightPotionStack() {
-        Holder<MobEffect> insight = ModEffects.getInsightHolder().orElse(null);
-        if (insight == null) {
+        Holder<Potion> insightPotion = ModPotions.getInsightHolder().orElse(null);
+        if (insightPotion == null) {
             return ItemStack.EMPTY;
         }
-        int duration = AlchemyConfig.get().baseEffectDuration;
-        MobEffectInstance inst = new MobEffectInstance(insight, duration, 0, false, true, true);
-        AlchemyEngine.BrewResult brew = AlchemyEngine.buildBrewResult(List.of(inst), null);
-        return PotionStackAdapter.createPotionStack(Items.POTION, brew);
+        ItemStack stack = PotionContents.createItemStack(Items.POTION, insightPotion);
+        Holder<MobEffect> insight = ModEffects.getInsightHolder().orElse(null);
+        if (insight != null) {
+            int duration = AlchemyConfig.get().baseEffectDuration;
+            MobEffectInstance inst = new MobEffectInstance(insight, duration, 0, false, true, true);
+            AlchemyEngine.BrewResult brew = AlchemyEngine.buildBrewResult(List.of(inst), null);
+            stack.set(DataComponents.CUSTOM_NAME, brew.buildBrewName(false));
+        }
+        return stack;
     }
 
     public static void register() {

@@ -31,6 +31,8 @@ public final class AlchemyConfig {
     public String cauldronDyeingMode = "AUTO";
     public boolean overrideAmendments = true;
     public boolean hideUndiscoveredInRecipeViewers = true;
+    public boolean renderGuidePagesOnLectern = true;
+    public boolean renderGuidePagesInHand = true;
 
     public static AlchemyConfig get() {
         return instance;

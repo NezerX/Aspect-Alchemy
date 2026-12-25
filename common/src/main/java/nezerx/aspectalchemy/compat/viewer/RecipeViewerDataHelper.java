@@ -111,10 +111,10 @@ public final class RecipeViewerDataHelper {
 
     public record NeutralizerDisplay(
             ResourceLocation recipeId,
-            ItemStack recipient,
-            ItemStack neutralizer,
+            List<ItemStack> recipientOptions,
+            List<ItemStack> neutralizerOptions,
             ItemStack fuel,
-            ItemStack result,
+            List<ItemStack> resultOptions,
             Component label
     ) {}
 
@@ -431,65 +431,144 @@ public final class RecipeViewerDataHelper {
 
     public static List<NeutralizerDisplay> buildNeutralizerDisplays() {
         List<NeutralizerDisplay> displays = new ArrayList<>();
+        Set<String> seenKeys = new LinkedHashSet<>();
         Component label = Component.literal("10s");
 
-        // 4 side-effect cleansing showcase cards first (computed via live AlchemyEngine)
-        addNeutralizerShowcase(
-                displays, "showcase_strength_poison",
+        // 1. 4 side-effect cleansing showcase cards first (computed via live AlchemyEngine)
+        addNeutralizerEntry(
+                displays, seenKeys, "showcase_strength_poison",
                 List.of(effectSpec(ResourceLocation.withDefaultNamespace("strength"), 0),
                         effectSpec(ResourceLocation.withDefaultNamespace("poison"), 0)),
                 List.of(effectSpec(ResourceLocation.withDefaultNamespace("regeneration"), 0)),
-                label
+                label, false
         );
-        addNeutralizerShowcase(
-                displays, "showcase_blindness_poison",
+        addNeutralizerEntry(
+                displays, seenKeys, "showcase_blindness_poison",
                 List.of(effectSpec(ResourceLocation.withDefaultNamespace("blindness"), 0),
                         effectSpec(ResourceLocation.withDefaultNamespace("poison"), 0)),
                 List.of(effectSpec(ResourceLocation.withDefaultNamespace("regeneration"), 0)),
-                label
+                label, false
         );
-        addNeutralizerShowcase(
-                displays, "showcase_bad_omen_levitation",
+        addNeutralizerEntry(
+                displays, seenKeys, "showcase_bad_omen_levitation",
                 List.of(effectSpec(ResourceLocation.withDefaultNamespace("bad_omen"), 0),
                         effectSpec(ResourceLocation.withDefaultNamespace("levitation"), 0)),
                 List.of(effectSpec(ResourceLocation.withDefaultNamespace("slow_falling"), 0)),
-                label
+                label, false
         );
-        addNeutralizerShowcase(
-                displays, "showcase_insight_poison",
+        addNeutralizerEntry(
+                displays, seenKeys, "showcase_insight_poison",
                 List.of(effectSpec(ModEffects.INSIGHT_ID, 1),
                         effectSpec(ResourceLocation.withDefaultNamespace("poison"), 0)),
                 List.of(effectSpec(ResourceLocation.withDefaultNamespace("regeneration"), 0)),
-                label
+                label, false
         );
 
-        // 1 level-by-level cancellation demo per active opposing pair
+        // 2. 1 level-by-level cancellation demo per active opposing pair (with vanilla inputs first for 'U' lookup)
+        List<AlchemyEngine.OpposingPair> pairs = AlchemyEngine.getOpposingPairs();
         int index = 0;
-        for (AlchemyEngine.OpposingPair pair : AlchemyEngine.getOpposingPairs()) {
-            Optional<Holder.Reference<MobEffect>> firstOpt = BuiltInRegistries.MOB_EFFECT.getHolder(pair.first());
-            Optional<Holder.Reference<MobEffect>> secondOpt = BuiltInRegistries.MOB_EFFECT.getHolder(pair.second());
-            if (firstOpt.isEmpty() || secondOpt.isEmpty()) {
-                continue;
+        for (AlchemyEngine.OpposingPair pair : pairs) {
+            if (addNeutralizerEntry(
+                    displays, seenKeys,
+                    index + "_" + pair.first().getPath() + "_" + pair.second().getPath(),
+                    List.of(effectSpec(pair.first(), 0)),
+                    List.of(effectSpec(pair.second(), 0)),
+                    label, true
+            )) {
+                index++;
             }
-            MobEffectInstance recEff = createBrewEffectInstance(firstOpt.get(), 0);
-            MobEffectInstance neutEff = createBrewEffectInstance(secondOpt.get(), 0);
-            AlchemyEngine.NeutralizeResult neutralized = AlchemyEngine.neutralizeEffects(List.of(recEff), List.of(neutEff));
-            if (!neutralized.changed()) {
-                continue;
-            }
-            ItemStack recipient = createBrewedPotion(List.of(recEff));
-            ItemStack neutralizer = createBrewedPotion(List.of(neutEff));
-            ItemStack result = neutralized.remainingEffects().isEmpty()
-                    ? PotionContents.createItemStack(Items.POTION, Potions.WATER)
-                    : createBrewedPotion(neutralized.remainingEffects());
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
-                    AspectAlchemyMod.MOD_ID,
-                    "neutralizer/" + index + "_" + pair.first().getPath() + "_" + pair.second().getPath()
-            );
-            displays.add(new NeutralizerDisplay(id, recipient, neutralizer, new ItemStack(Items.BLAZE_POWDER), result, label));
-            index++;
         }
+
+        // 3. Per-effect cleansing demo for EVERY effect present in AspectAlchemyData (incl. Insight & vanilla potions)
+        Set<ResourceLocation> targetEffectIds = new LinkedHashSet<>();
+        for (List<Holder<MobEffect>> effs : AspectAlchemyData.getAspectMap().values()) {
+            for (Holder<MobEffect> eff : effs) {
+                ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(eff.value());
+                if (id != null) {
+                    targetEffectIds.add(id);
+                }
+            }
+        }
+        // Include Insight even if datapack happens to be empty during early inspection
+        if (ModEffects.getInsightHolder().isPresent()) {
+            targetEffectIds.add(ModEffects.INSIGHT_ID);
+        }
+
+        // Build ordered preference list of (sideEffect, cleanser) candidates from active opposing pairs
+        List<AlchemyEngine.OpposingPair> orientedPairs = buildPreferredCleansingPairs(pairs);
+        List<ResourceLocation> sortedEffects = new ArrayList<>(targetEffectIds);
+        sortedEffects.sort(Comparator.comparing(ResourceLocation::toString));
+
+        for (ResourceLocation targetId : sortedEffects) {
+            Optional<Holder.Reference<MobEffect>> targetOpt = BuiltInRegistries.MOB_EFFECT.getHolder(targetId);
+            if (targetOpt.isEmpty()) {
+                continue;
+            }
+            for (AlchemyEngine.OpposingPair sc : orientedPairs) {
+                ResourceLocation sideId = sc.first();
+                ResourceLocation cleanserId = sc.second();
+                if (sideId.equals(targetId) || cleanserId.equals(targetId)) {
+                    continue;
+                }
+                Optional<Holder.Reference<MobEffect>> sideOpt = BuiltInRegistries.MOB_EFFECT.getHolder(sideId);
+                Optional<Holder.Reference<MobEffect>> cleanserOpt = BuiltInRegistries.MOB_EFFECT.getHolder(cleanserId);
+                if (sideOpt.isEmpty() || cleanserOpt.isEmpty()) {
+                    continue;
+                }
+                MobEffectInstance targetInst = createBrewEffectInstance(targetOpt.get(), 0);
+                MobEffectInstance sideInst = createBrewEffectInstance(sideOpt.get(), 0);
+                MobEffectInstance cleanserInst = createBrewEffectInstance(cleanserOpt.get(), 0);
+                AlchemyEngine.NeutralizeResult test = AlchemyEngine.neutralizeEffects(
+                        List.of(targetInst, sideInst),
+                        List.of(cleanserInst)
+                );
+                if (!test.changed()
+                        || test.remainingEffects().size() != 1
+                        || !test.remainingEffects().get(0).getEffect().equals(targetOpt.get())
+                        || test.remainingEffects().get(0).getAmplifier() != 0) {
+                    continue;
+                }
+                addNeutralizerEntry(
+                        displays, seenKeys,
+                        "cleanse_" + targetId.getNamespace() + "_" + targetId.getPath(),
+                        List.of(effectSpec(targetId, 0), effectSpec(sideId, 0)),
+                        List.of(effectSpec(cleanserId, 0)),
+                        label, false
+                );
+                break;
+            }
+        }
+
         return displays;
+    }
+
+    private static List<AlchemyEngine.OpposingPair> buildPreferredCleansingPairs(List<AlchemyEngine.OpposingPair> pairs) {
+        ResourceLocation poison = ResourceLocation.withDefaultNamespace("poison");
+        ResourceLocation regen = ResourceLocation.withDefaultNamespace("regeneration");
+        ResourceLocation slowness = ResourceLocation.withDefaultNamespace("slowness");
+        ResourceLocation speed = ResourceLocation.withDefaultNamespace("speed");
+
+        List<AlchemyEngine.OpposingPair> ordered = new ArrayList<>();
+        // Prefer poison->regeneration, then slowness->speed, then any active pair in both orientations
+        for (AlchemyEngine.OpposingPair p : pairs) {
+            if ((p.first().equals(poison) && p.second().equals(regen))
+                    || (p.first().equals(regen) && p.second().equals(poison))) {
+                ordered.add(new AlchemyEngine.OpposingPair(poison, regen));
+                break;
+            }
+        }
+        for (AlchemyEngine.OpposingPair p : pairs) {
+            if ((p.first().equals(slowness) && p.second().equals(speed))
+                    || (p.first().equals(speed) && p.second().equals(slowness))) {
+                ordered.add(new AlchemyEngine.OpposingPair(slowness, speed));
+                break;
+            }
+        }
+        for (AlchemyEngine.OpposingPair p : pairs) {
+            ordered.add(new AlchemyEngine.OpposingPair(p.first(), p.second()));
+            ordered.add(new AlchemyEngine.OpposingPair(p.second(), p.first()));
+        }
+        return ordered;
     }
 
     private record EffectSpec(ResourceLocation id, int amplifier) {}
@@ -498,32 +577,78 @@ public final class RecipeViewerDataHelper {
         return new EffectSpec(id, amplifier);
     }
 
-    private static void addNeutralizerShowcase(
+    private static boolean addNeutralizerEntry(
             List<NeutralizerDisplay> out,
+            Set<String> seenKeys,
             String pathSuffix,
             List<EffectSpec> recipientSpecs,
             List<EffectSpec> neutralizerSpecs,
-            Component label
+            Component label,
+            boolean includeVanillaOnInputs
     ) {
         List<MobEffectInstance> recEffects = resolveEffectSpecs(recipientSpecs);
         List<MobEffectInstance> neutEffects = resolveEffectSpecs(neutralizerSpecs);
         if (recEffects == null || neutEffects == null) {
-            return;
+            return false;
         }
         AlchemyEngine.NeutralizeResult neutralized = AlchemyEngine.neutralizeEffects(recEffects, neutEffects);
         if (!neutralized.changed()) {
-            return;
+            return false;
         }
-        ItemStack recipient = createBrewedPotion(recEffects);
-        ItemStack neutralizer = createBrewedPotion(neutEffects);
-        ItemStack result = neutralized.remainingEffects().isEmpty()
-                ? PotionContents.createItemStack(Items.POTION, Potions.WATER)
-                : createBrewedPotion(neutralized.remainingEffects());
+        String key = effectListKey(recEffects) + "|" + effectListKey(neutEffects) + "|" + effectListKey(neutralized.remainingEffects());
+        if (!seenKeys.add(key)) {
+            return false;
+        }
+
+        List<ItemStack> recOptions = includeVanillaOnInputs
+                ? buildSingleOrBrewedOptions(recEffects, false)
+                : List.of(createBrewedPotion(recEffects));
+        List<ItemStack> neutOptions = includeVanillaOnInputs
+                ? buildSingleOrBrewedOptions(neutEffects, false)
+                : List.of(createBrewedPotion(neutEffects));
+        List<ItemStack> resultOptions = neutralized.remainingEffects().isEmpty()
+                ? List.of(PotionContents.createItemStack(Items.POTION, Potions.WATER))
+                : buildSingleOrBrewedOptions(neutralized.remainingEffects(), true);
+
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
                 AspectAlchemyMod.MOD_ID,
                 "neutralizer/" + pathSuffix
         );
-        out.add(new NeutralizerDisplay(id, recipient, neutralizer, new ItemStack(Items.BLAZE_POWDER), result, label));
+        out.add(new NeutralizerDisplay(id, recOptions, neutOptions, new ItemStack(Items.BLAZE_POWDER), resultOptions, label));
+        return true;
+    }
+
+    private static List<ItemStack> buildSingleOrBrewedOptions(List<MobEffectInstance> effects, boolean includeAllSizes) {
+        AlchemyEngine.BrewResult brew = AlchemyEngine.buildBrewResult(effects, null);
+        if (includeAllSizes && effects.size() == 1 && effects.get(0).getAmplifier() == 0) {
+            return buildCauldronOutputStacks(effects.get(0).getEffect(), brew);
+        }
+        List<ItemStack> list = new ArrayList<>(includeAllSizes ? 4 : 2);
+        if (effects.size() == 1 && effects.get(0).getAmplifier() == 0) {
+            findStandardVanillaPotion(effects.get(0).getEffect()).ifPresent(vanillaPotion ->
+                    list.add(PotionContents.createItemStack(Items.POTION, vanillaPotion))
+            );
+        }
+        list.add(PotionStackAdapter.createPotionStack(Items.POTION, brew));
+        if (includeAllSizes) {
+            list.add(createFullBrewedMultiUse(ModItems.POTION_SMALL.get(), brew));
+            list.add(createFullBrewedMultiUse(ModItems.POTION_MEDIUM.get(), brew));
+            list.add(createFullBrewedMultiUse(ModItems.POTION_LARGE.get(), brew));
+        }
+        return List.copyOf(list);
+    }
+
+    private static String effectListKey(List<MobEffectInstance> effects) {
+        if (effects.isEmpty()) {
+            return "empty";
+        }
+        List<String> parts = new ArrayList<>(effects.size());
+        for (MobEffectInstance inst : effects) {
+            ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(inst.getEffect().value());
+            parts.add((id != null ? id.toString() : "unknown") + "@" + inst.getAmplifier());
+        }
+        parts.sort(String::compareTo);
+        return String.join(",", parts);
     }
 
     private static @Nullable List<MobEffectInstance> resolveEffectSpecs(List<EffectSpec> specs) {
@@ -731,5 +856,35 @@ public final class RecipeViewerDataHelper {
             return List.of(name.copy().append(" (\u00D7" + power + ")"));
         }
         return List.of(name);
+    }
+
+    /**
+     * Deterministic subtype/comparison key for potion bottles across EMI, JEI, and REI.
+     * Uses effective (effectId:amplifier) pairs from both base {@code potion} and {@code customEffects}
+     * so sips left, custom names, and minor duration differences do not split recipe lookups.
+     */
+    public static String getPotionSubtypeKey(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return "";
+        }
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        if (contents == null) {
+            return "";
+        }
+        List<String> effects = new ArrayList<>();
+        for (MobEffectInstance inst : contents.getAllEffects()) {
+            ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(inst.getEffect().value());
+            if (id != null) {
+                effects.add(id + ":" + inst.getAmplifier());
+            }
+        }
+        if (!effects.isEmpty()) {
+            effects.sort(String::compareTo);
+            return String.join(",", effects);
+        }
+        return contents.potion()
+                .flatMap(Holder::unwrapKey)
+                .map(k -> k.location().toString())
+                .orElse("");
     }
 }

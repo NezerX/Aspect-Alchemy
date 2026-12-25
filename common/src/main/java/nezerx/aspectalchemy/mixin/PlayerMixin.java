@@ -1,5 +1,7 @@
 package nezerx.aspectalchemy.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,9 +23,7 @@ import nezerx.aspectalchemy.alchemy.OilAttackContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Handles melee combat hooks on {@link Player#attack(Entity)}:
@@ -38,8 +38,8 @@ public abstract class PlayerMixin {
     @Unique
     private static final ThreadLocal<OilAttackContext> ASPECTALCHEMY$OIL_CTX = new ThreadLocal<>();
 
-    @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
-    private void aspectalchemy$attackHead(Entity target, CallbackInfo ci) {
+    @WrapMethod(method = "attack")
+    private void aspectalchemy$wrapAttack(Entity target, Operation<Void> original) {
         Player player = (Player) (Object) this;
         ItemStack held = player.getMainHandItem();
 
@@ -48,6 +48,7 @@ public abstract class PlayerMixin {
             if (!(target instanceof LivingEntity livingTarget)
                     || !livingTarget.isAttackable()
                     || livingTarget.skipAttackInteraction(player)) {
+                original.call(target);
                 return;
             }
             if (!player.level().isClientSide) {
@@ -63,20 +64,49 @@ public abstract class PlayerMixin {
                     }
                 }
             }
-            ci.cancel();
             return;
         }
 
-        // Stage 2C: capture battle oil attack context on server
+        // Stage 2C: capture battle oil attack context on server with exception-safe & re-entrancy-safe cleanup
+        OilAttackContext prevCtx = ASPECTALCHEMY$OIL_CTX.get();
+        OilAttackContext currentCtx = null;
         if (!player.level().isClientSide && target instanceof LivingEntity) {
             CoatedOilData oil = BattleOilHelper.getOil(held);
             if (oil != null) {
-                ASPECTALCHEMY$OIL_CTX.set(new OilAttackContext(player, held, target, oil));
+                currentCtx = new OilAttackContext(player, held, target, oil);
+                ASPECTALCHEMY$OIL_CTX.set(currentCtx);
             } else {
                 ASPECTALCHEMY$OIL_CTX.remove();
             }
         } else {
             ASPECTALCHEMY$OIL_CTX.remove();
+        }
+
+        try {
+            original.call(target);
+        } finally {
+            if (prevCtx != null) {
+                ASPECTALCHEMY$OIL_CTX.set(prevCtx);
+            } else {
+                ASPECTALCHEMY$OIL_CTX.remove();
+            }
+            if (currentCtx != null && currentCtx.changed
+                    && !currentCtx.weapon.isEmpty()
+                    && currentCtx.weapon == player.getMainHandItem()) {
+                if (currentCtx.chargesRemaining <= 0) {
+                    BattleOilHelper.setOil(currentCtx.weapon, null);
+                    currentCtx.attacker.level().playSound(
+                            null,
+                            currentCtx.attacker.getX(), currentCtx.attacker.getY(), currentCtx.attacker.getZ(),
+                            SoundEvents.BRUSH_GENERIC,
+                            SoundSource.PLAYERS,
+                            0.45F,
+                            1.3F
+                    );
+                } else {
+                    BattleOilHelper.setOil(currentCtx.weapon, currentCtx.oil.withCharges(currentCtx.chargesRemaining));
+                }
+            }
         }
     }
 
@@ -112,28 +142,6 @@ public abstract class PlayerMixin {
             aspectalchemy$applyOilHit(ctx, sweepTarget, true);
         }
         return hurt;
-    }
-
-    @Inject(method = "attack", at = @At("RETURN"))
-    private void aspectalchemy$attackReturn(Entity target, CallbackInfo ci) {
-        OilAttackContext ctx = ASPECTALCHEMY$OIL_CTX.get();
-        ASPECTALCHEMY$OIL_CTX.remove();
-        if (ctx == null || !ctx.changed) {
-            return;
-        }
-        if (ctx.chargesRemaining <= 0) {
-            BattleOilHelper.setOil(ctx.weapon, null);
-            ctx.attacker.level().playSound(
-                    null,
-                    ctx.attacker.getX(), ctx.attacker.getY(), ctx.attacker.getZ(),
-                    SoundEvents.BRUSH_GENERIC,
-                    SoundSource.PLAYERS,
-                    0.45F,
-                    1.3F
-            );
-        } else {
-            BattleOilHelper.setOil(ctx.weapon, ctx.oil.withCharges(ctx.chargesRemaining));
-        }
     }
 
     @Unique
@@ -209,10 +217,9 @@ public abstract class PlayerMixin {
                 if (eff.getEffect().value().isInstantenous()) {
                     eff.getEffect().value().applyInstantenousEffect(attacker, attacker, target, eff.getAmplifier(), 0.125D);
                 } else {
-                    int duration = Math.max(eff.mapDuration(d -> d / 8), 1);
                     target.addEffect(new MobEffectInstance(
                             eff.getEffect(),
-                            duration,
+                            BattleOilHelper.STRIKE_DURATION_TICKS,
                             eff.getAmplifier(),
                             eff.isAmbient(),
                             eff.isVisible(),
@@ -223,9 +230,18 @@ public abstract class PlayerMixin {
         }
         for (MobEffectInstance eff : contents.customEffects()) {
             if (eff.getEffect().value().isInstantenous()) {
-                eff.getEffect().value().applyInstantenousEffect(attacker, attacker, target, eff.getAmplifier(), 1.0D);
+                eff.getEffect().value().applyInstantenousEffect(attacker, attacker, target, eff.getAmplifier(), 0.125D);
             } else {
-                target.addEffect(new MobEffectInstance(eff), attacker);
+                // Melee tipped-arrow pokes apply a uniform 4s (80 tick) duration matching Battle Oil;
+                // bow shots keep PotionStackAdapter's 1/8 pre-scaling untouched.
+                target.addEffect(new MobEffectInstance(
+                        eff.getEffect(),
+                        BattleOilHelper.STRIKE_DURATION_TICKS,
+                        eff.getAmplifier(),
+                        eff.isAmbient(),
+                        eff.isVisible(),
+                        eff.showIcon()
+                ), attacker);
             }
         }
     }

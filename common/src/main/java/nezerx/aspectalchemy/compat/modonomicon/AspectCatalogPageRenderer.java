@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.client.ClientDiscoveryCache;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
@@ -60,6 +61,7 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
     private record CatalogItem(Item item, ResourceLocation itemId, ItemStack stack, int sortDiscovered, boolean sortComplete) {}
 
     private Button navButton;
+    private Button toggleButton;
 
     public AspectCatalogPageRenderer(AspectCatalogPage page) {
         super(page);
@@ -68,7 +70,7 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
     @Override
     public void onBeginDisplayPage(BookEntryScreen parentScreen, int left, int top) {
         super.onBeginDisplayPage(parentScreen, left, top);
-        if (activeScreen.get() != parentScreen) {
+        if (!GuideSpreadBakery.isBaking() && activeScreen.get() != parentScreen) {
             activeScreen = new WeakReference<>(parentScreen);
             sharedSpread = 0;
             cachedGeneration = -1;
@@ -93,6 +95,14 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
         }
 
         addButton(this.navButton);
+        if (this.page.isRightHalf()) {
+            this.toggleButton = new GuideCatalogToggleButton(
+                    new ItemStack(Items.GLOW_INK_SAC),
+                    Component.translatable("book.aspectalchemy.alchemists_guide.guide.list.toggle_to_effects"),
+                    GuideCatalogToggleButton.EFFECTS_ENTRY_ID
+            );
+            addButton(this.toggleButton);
+        }
         updateButton();
     }
 
@@ -144,8 +154,8 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
                         this.parentScreen,
                         this.page.isRightHalf(),
                         entry.stack(),
-                        this.left + frameX,
-                        this.top + frameY,
+                        this.parentScreen.getBookLeft() + this.left + frameX,
+                        this.parentScreen.getBookTop() + this.top + frameY,
                         SLOT_SIZE,
                         SLOT_SIZE
                 );
@@ -155,7 +165,7 @@ public class AspectCatalogPageRenderer extends BookPageRenderer<AspectCatalogPag
             }
         }
 
-        if (!hoveredAny) {
+        if (!hoveredAny && !GuideSpreadBakery.isBaking()) {
             CatalogHoverState.clearHalf(this.parentScreen, this.page.isRightHalf());
         }
 

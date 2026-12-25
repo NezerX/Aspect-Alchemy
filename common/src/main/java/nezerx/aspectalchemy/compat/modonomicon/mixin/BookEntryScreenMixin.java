@@ -43,6 +43,8 @@ public abstract class BookEntryScreenMixin {
     @Unique
     private static Method aspectalchemy$getEntryIconMethod;
     @Unique
+    private static Method aspectalchemy$getCurrentPageNumberMethod;
+    @Unique
     private static Field aspectalchemy$iconStackField;
 
     @Inject(method = "initNavigationButtons", at = @At("TAIL"), require = 0, remap = false)
@@ -73,7 +75,8 @@ public abstract class BookEntryScreenMixin {
                 }
             }
             if (entryId != null) {
-                ClientGuideState.setLastEntry(entryId, title, iconStack);
+                int page = aspectalchemy$readCurrentPage(this);
+                ClientGuideState.setLastEntry(entryId, title, iconStack, page);
             }
         } catch (Throwable ignored) {
             aspectalchemy$reflectionFailed = true;
@@ -92,7 +95,11 @@ public abstract class BookEntryScreenMixin {
             }
             Object book = aspectalchemy$getBookMethod.invoke(entry);
             if (book != null && ASPECTALCHEMY$GUIDE_BOOK_ID.equals(aspectalchemy$getBookIdMethod.invoke(book))) {
-                ClientGuideState.markGuideActive();
+                ResourceLocation entryId = (ResourceLocation) aspectalchemy$getEntryIdMethod.invoke(entry);
+                int page = aspectalchemy$readCurrentPage(this);
+                if (entryId != null) {
+                    ClientGuideState.recordPageChanged(entryId, page);
+                }
             }
         } catch (Throwable ignored) {
             aspectalchemy$reflectionFailed = true;
@@ -119,6 +126,13 @@ public abstract class BookEntryScreenMixin {
                 Method getEntryName = entryClass.getMethod("getName");
                 Method getEntryIcon = entryClass.getMethod("getIcon");
 
+                Method getCurrentPage = null;
+                try {
+                    getCurrentPage = screenClass.getMethod("getCurrentPageNumber");
+                } catch (NoSuchMethodException ignored) {
+                    // Older/changed Modonomicon builds fall back to page 0 cleanly.
+                }
+
                 Field iconStackField = null;
                 try {
                     iconStackField = aspectalchemy$findField(getEntryIcon.getReturnType(), "itemStack");
@@ -133,6 +147,7 @@ public abstract class BookEntryScreenMixin {
                 aspectalchemy$getEntryIdMethod = getEntryId;
                 aspectalchemy$getEntryNameMethod = getEntryName;
                 aspectalchemy$getEntryIconMethod = getEntryIcon;
+                aspectalchemy$getCurrentPageNumberMethod = getCurrentPage;
                 aspectalchemy$iconStackField = iconStackField;
             } catch (Throwable t) {
                 aspectalchemy$reflectionFailed = true;
@@ -140,6 +155,19 @@ public abstract class BookEntryScreenMixin {
                 aspectalchemy$reflectionInitialized = true;
             }
             return !aspectalchemy$reflectionFailed;
+        }
+    }
+
+    @Unique
+    private static int aspectalchemy$readCurrentPage(Object screen) {
+        if (aspectalchemy$getCurrentPageNumberMethod == null) {
+            return 0;
+        }
+        try {
+            Object val = aspectalchemy$getCurrentPageNumberMethod.invoke(screen);
+            return val instanceof Integer i ? Math.max(0, i) : 0;
+        } catch (Throwable ignored) {
+            return 0;
         }
     }
 

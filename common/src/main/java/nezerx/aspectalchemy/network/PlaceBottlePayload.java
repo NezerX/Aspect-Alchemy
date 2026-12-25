@@ -84,8 +84,8 @@ public record PlaceBottlePayload(
                 return;
             }
 
-            float lx = Math.clamp(payload.localX(), 0.0f, 1.0f);
-            float lz = Math.clamp(payload.localZ(), 0.0f, 1.0f);
+            float lx = Float.isFinite(payload.localX()) ? Math.clamp(payload.localX(), 0.0f, 1.0f) : 0.5f;
+            float lz = Float.isFinite(payload.localZ()) ? Math.clamp(payload.localZ(), 0.0f, 1.0f) : 0.5f;
             int preferred = PlacedBottlesBlock.quadrantFromLocal(lx, lz);
             float yaw = player.getDirection().toYRot();
 
@@ -132,9 +132,11 @@ public record PlaceBottlePayload(
             if (!level.setBlock(targetPos, placedState, Block.UPDATE_ALL)) {
                 return;
             }
+            boolean placed = false;
             if (level.getBlockEntity(targetPos) instanceof PlacedBottlesBlockEntity be) {
                 int slot = be.findEmptySlot(preferred, lx, lz);
                 if (slot >= 0 && be.setSlot(slot, held, yaw)) {
+                    placed = true;
                     PlacedBottleLayout.markServerInteraction(player.getUUID(), level.getGameTime());
                     if (!player.getAbilities().instabuild) {
                         held.shrink(1);
@@ -142,6 +144,9 @@ public record PlaceBottlePayload(
                     level.playSound(null, targetPos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS, 0.65F, 1.05F);
                     level.gameEvent(player, GameEvent.BLOCK_PLACE, targetPos);
                 }
+            }
+            if (!placed) {
+                level.removeBlock(targetPos, false);
             }
         });
     }

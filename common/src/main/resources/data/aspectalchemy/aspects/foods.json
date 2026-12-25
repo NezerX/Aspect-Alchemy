@@ -63,6 +63,15 @@
         "minecraft:dolphins_grace",
         "minecraft:instant_health"
       ]
+    },
+    {
+      "item": "minecraft:poisonous_potato",
+      "effects": [
+        "minecraft:infested",
+        "minecraft:poison",
+        "minecraft:hunger",
+        "minecraft:nausea"
+      ]
     }
   ]
 }

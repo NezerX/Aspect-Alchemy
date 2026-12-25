@@ -130,6 +130,11 @@ public final class AspectAlchemyFabric implements ModInitializer {
                 entries.addAfter(Items.LAVA_BUCKET, ModItems.LAVA_BOTTLE_LARGE.get())
         );
 
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
+            entries.getDisplayStacks().removeIf(CreativePotionFilter::shouldHideFromCreative);
+            entries.getSearchTabStacks().removeIf(CreativePotionFilter::shouldHideFromCreative);
+        });
+
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SEARCH).register(entries -> {
             entries.getDisplayStacks().removeIf(CreativePotionFilter::shouldHideFromCreative);
             entries.getSearchTabStacks().removeIf(CreativePotionFilter::shouldHideFromCreative);

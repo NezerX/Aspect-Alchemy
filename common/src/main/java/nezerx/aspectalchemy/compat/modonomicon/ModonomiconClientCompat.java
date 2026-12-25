@@ -1,18 +1,46 @@
 package nezerx.aspectalchemy.compat.modonomicon;
 
+import com.klikli_dev.modonomicon.book.Book;
+import com.klikli_dev.modonomicon.client.gui.BookGuiManager;
+import com.klikli_dev.modonomicon.client.gui.book.BookAddress;
 import com.klikli_dev.modonomicon.client.render.page.PageRendererRegistry;
+import com.klikli_dev.modonomicon.data.BookDataManager;
+import net.minecraft.resources.ResourceLocation;
+import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.client.ClientGuideState;
+import nezerx.aspectalchemy.item.GuideBookmark;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Client-only isolated wrapper for registering Modonomicon custom page renderers.
+ * Client-only isolated wrapper for registering Modonomicon custom page renderers and opening
+ * {@code Biblos Alchemeia} at a saved lectern bookmark.
  * Must only be called on the client when {@code Platform.isModLoaded("modonomicon")} is true.
  */
 public final class ModonomiconClientCompat {
+    private static final ResourceLocation GUIDE_BOOK_ID =
+            ResourceLocation.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "alchemists_guide");
+
     private ModonomiconClientCompat() {}
+
+    public static void openGuideAtBookmark(@Nullable GuideBookmark bookmark) {
+        if (bookmark != null && bookmark.entryId() != null) {
+            Book book = BookDataManager.get().getBook(GUIDE_BOOK_ID);
+            if (book != null && book.getEntry(bookmark.entryId()) != null) {
+                BookGuiManager.get().openEntry(GUIDE_BOOK_ID, bookmark.entryId(), Math.max(0, bookmark.pageIndex()));
+                return;
+            }
+        }
+        BookGuiManager.get().openBook(BookAddress.defaultFor(GUIDE_BOOK_ID));
+    }
 
     public static void registerPageRenderers() {
         PageRendererRegistry.registerPageRenderer(
                 AspectCatalogPage.TYPE,
                 page -> new AspectCatalogPageRenderer((AspectCatalogPage) page)
+        );
+        PageRendererRegistry.registerPageRenderer(
+                EffectCatalogPage.TYPE,
+                page -> new EffectCatalogPageRenderer((EffectCatalogPage) page)
         );
         PageRendererRegistry.registerPageRenderer(
                 CauldronBasicsPage.TYPE,
@@ -102,5 +130,6 @@ public final class ModonomiconClientCompat {
                 PlacedBottlesPage.TYPE,
                 page -> new PlacedBottlesPageRenderer((PlacedBottlesPage) page)
         );
+        ClientGuideState.registerSpreadBakery(new GuideSpreadBakery());
     }
 }

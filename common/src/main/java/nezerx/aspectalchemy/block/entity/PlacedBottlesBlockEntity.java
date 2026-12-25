@@ -12,6 +12,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import nezerx.aspectalchemy.block.PlacedBottlesBlock;
 import nezerx.aspectalchemy.init.ModBlockEntities;
+import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -21,8 +23,6 @@ public class PlacedBottlesBlockEntity extends BlockEntity {
 
     private final ItemStack[] slots = new ItemStack[MAX_SLOTS];
     private final float[] yaws = new float[MAX_SLOTS];
-    // Non-persisted runtime flag to suppress drops when broken in Creative mode
-    private boolean suppressDrops = false;
 
     public PlacedBottlesBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PLACED_BOTTLES.get(), pos, state);
@@ -35,14 +35,6 @@ public class PlacedBottlesBlockEntity extends BlockEntity {
 
     public float getYaw(int index) {
         return (index >= 0 && index < MAX_SLOTS) ? yaws[index] : 0.0f;
-    }
-
-    public boolean shouldSuppressDrops() {
-        return suppressDrops;
-    }
-
-    public void setSuppressDrops(boolean suppressDrops) {
-        this.suppressDrops = suppressDrops;
     }
 
     public int countOccupied() {
@@ -148,7 +140,35 @@ public class PlacedBottlesBlockEntity extends BlockEntity {
     private void sync() {
         setChanged();
         if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+            updateLightState();
+            BlockState state = level.getBlockState(worldPosition);
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
+        }
+    }
+
+    public int countFilledLavaBottles() {
+        int count = 0;
+        for (ItemStack stack : slots) {
+            if (stack.is(ModItems.LAVA_BOTTLE_LARGE.get())
+                    && stack.getItem() instanceof MultiUseFluidBottleItem fluid
+                    && fluid.getSipsLeft(stack) > 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void updateLightState() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState state = level.getBlockState(worldPosition);
+        if (!state.hasProperty(PlacedBottlesBlock.LAVA_COUNT)) {
+            return;
+        }
+        int target = Math.clamp(countFilledLavaBottles(), 0, 4);
+        if (state.getValue(PlacedBottlesBlock.LAVA_COUNT) != target) {
+            level.setBlock(worldPosition, state.setValue(PlacedBottlesBlock.LAVA_COUNT, target), Block.UPDATE_ALL);
         }
     }
 

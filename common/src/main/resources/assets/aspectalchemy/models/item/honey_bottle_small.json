@@ -1,11 +1,16 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "aspectalchemy:item/potion_small/potion_overlay",
+    "layer0": "aspectalchemy:item/potion_small/honey_overlay",
     "layer1": "aspectalchemy:item/potion_small/glass_bottle_small_glass",
     "layer2": "aspectalchemy:item/potion_small/glass_bottle_small_frame"
   },
   "overrides": [
-    { "predicate": { "aspectalchemy:sips_used": 0.5 }, "model": "aspectalchemy:item/potion_small_one_sip" }
+    {
+      "predicate": {
+        "aspectalchemy:sips_used": 0.5
+      },
+      "model": "aspectalchemy:item/honey_small_one_sip"
+    }
   ]
 }

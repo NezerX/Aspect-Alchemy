@@ -4,6 +4,7 @@ import dev.architectury.event.CompoundEventResult;
 import dev.architectury.event.EventResult;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
+import me.shedaniel.rei.api.client.entry.filtering.base.BasicFilteringRule;
 import me.shedaniel.rei.api.client.gui.Renderer;
 import me.shedaniel.rei.api.client.gui.widgets.Widget;
 import me.shedaniel.rei.api.client.gui.widgets.Widgets;
@@ -17,7 +18,10 @@ import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.entry.EntryStack;
+import me.shedaniel.rei.api.common.entry.comparison.EntryComparator;
+import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry;
 import me.shedaniel.rei.api.common.entry.type.EntryTypeRegistry;
+import me.shedaniel.rei.api.common.entry.type.VanillaEntryTypes;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.core.Holder;
@@ -27,10 +31,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.client.CatalogHoverState;
 import nezerx.aspectalchemy.compat.viewer.RecipeViewerDataHelper;
+import nezerx.aspectalchemy.init.ModItems;
+import nezerx.aspectalchemy.item.CreativePotionFilter;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class AspectAlchemyReiClientPlugin implements REIClientPlugin {
     private static final CategoryIdentifier<?> VANILLA_BREWING_ID =
@@ -53,10 +60,40 @@ public class AspectAlchemyReiClientPlugin implements REIClientPlugin {
     }
 
     @Override
+    public void registerItemComparators(ItemComparatorRegistry registry) {
+        EntryComparator<ItemStack> potionComparator = (context, stack) -> {
+            String key = RecipeViewerDataHelper.getPotionSubtypeKey(stack);
+            if (key.isEmpty()) {
+                return 0L;
+            }
+            long hash = 0xcbf29ce484222325L;
+            for (int i = 0; i < key.length(); i++) {
+                hash ^= key.charAt(i);
+                hash *= 0x100000001b3L;
+            }
+            return hash;
+        };
+        registry.register(potionComparator,
+                ModItems.POTION_SMALL.get(),
+                ModItems.POTION_MEDIUM.get(),
+                ModItems.POTION_LARGE.get());
+    }
+
+    @Override
     public void registerEntries(EntryRegistry registry) {
         for (Holder<MobEffect> eff : RecipeViewerDataHelper.buildVisibleEffects()) {
             registry.addEntry(EntryStack.of(ReiAspect.DEFINITION, ReiAspect.of(eff, 1)));
         }
+    }
+
+    @Override
+    public void registerBasicEntryFiltering(BasicFilteringRule<?> rule) {
+        // Hide unobtainable vanilla potions and tipped arrows from the REI sidebar
+        rule.hide(() -> EntryRegistry.getInstance().getEntryStacks()
+                .filter(entry -> entry.getType() == VanillaEntryTypes.ITEM
+                        && entry.getValue() instanceof ItemStack stack
+                        && CreativePotionFilter.shouldHideFromCreative(stack))
+                .collect(Collectors.toList()));
     }
 
     @Override
@@ -69,8 +106,8 @@ public class AspectAlchemyReiClientPlugin implements REIClientPlugin {
         );
 
         registry.add(new CauldronBrewCategory());
-        registry.add(new AspectCategory());
         registry.add(new NeutralizerCategory());
+        registry.add(new AspectCategory());
         registry.add(new HoneyCraftCategory());
         registry.add(new WeaponOilCategory());
 
@@ -174,11 +211,11 @@ public class AspectAlchemyReiClientPlugin implements REIClientPlugin {
         NeutralizerDisplayEntry(RecipeViewerDataHelper.NeutralizerDisplay data) {
             super(
                     List.of(
-                            EntryIngredients.of(data.recipient()),
-                            EntryIngredients.of(data.neutralizer()),
+                            EntryIngredients.ofItemStacks(data.recipientOptions()),
+                            EntryIngredients.ofItemStacks(data.neutralizerOptions()),
                             EntryIngredients.of(data.fuel())
                     ),
-                    List.of(EntryIngredients.of(data.result())),
+                    List.of(EntryIngredients.ofItemStacks(data.resultOptions())),
                     Optional.of(data.recipeId())
             );
             this.data = data;
@@ -376,15 +413,15 @@ public class AspectAlchemyReiClientPlugin implements REIClientPlugin {
             widgets.add(Widgets.createSlot(new Point(origin.x + RecipeViewerDataHelper.NEUTRALIZER_FUEL_ITEM_X, origin.y + RecipeViewerDataHelper.NEUTRALIZER_FUEL_ITEM_Y))
                     .entry(EntryStacks.of(display.data.fuel())).disableBackground().markInput());
             widgets.add(Widgets.createSlot(new Point(origin.x + RecipeViewerDataHelper.NEUTRALIZER_RECIP_ITEM_X, origin.y + RecipeViewerDataHelper.NEUTRALIZER_RECIP_ITEM_Y))
-                    .entry(EntryStacks.of(display.data.recipient())).disableBackground().markInput());
+                    .entries(EntryIngredients.ofItemStacks(display.data.recipientOptions())).disableBackground().markInput());
             widgets.add(Widgets.createSlot(new Point(origin.x + RecipeViewerDataHelper.NEUTRALIZER_NEUT_ITEM_X, origin.y + RecipeViewerDataHelper.NEUTRALIZER_NEUT_ITEM_Y))
-                    .entry(EntryStacks.of(display.data.neutralizer())).disableBackground().markInput());
+                    .entries(EntryIngredients.ofItemStacks(display.data.neutralizerOptions())).disableBackground().markInput());
             widgets.add(Widgets.createLabel(new Point(origin.x + 75, origin.y + 33), display.data.label())
                     .centered().noShadow().color(0xFF404040));
             widgets.add(Widgets.createArrow(new Point(origin.x + 111, origin.y + 39)));
             widgets.add(Widgets.createResultSlotBackground(new Point(origin.x + 140, origin.y + 39)));
             widgets.add(Widgets.createSlot(new Point(origin.x + 140, origin.y + 39))
-                    .entry(EntryStacks.of(display.data.result())).disableBackground().markOutput());
+                    .entries(EntryIngredients.ofItemStacks(display.data.resultOptions())).disableBackground().markOutput());
             return widgets;
         }
     }

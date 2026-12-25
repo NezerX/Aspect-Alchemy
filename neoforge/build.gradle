@@ -106,10 +106,15 @@ dependencies {
         }
     }
     if (withKubejs) {
+        // Non-mod libraries must be loaded via forgeRuntimeLibrary so NeoForge's module layer sees them
         modLocalRuntime("dev.latvian.mods:kubejs-neoforge:${rootProject.kubejs_version}") {
             exclude group: 'dev.architectury'
             exclude group: 'net.neoforged'
+            exclude group: 'dev.latvian.apps', module: 'tiny-java-server'
+            exclude group: 'com.github.rtyley', module: 'animated-gif-lib-for-java'
         }
+        forgeRuntimeLibrary("dev.latvian.apps:tiny-java-server:1.0.0-build.33")
+        forgeRuntimeLibrary("com.github.rtyley:animated-gif-lib-for-java:animated-gif-lib-1.7")
     }
 }
 

@@ -38,6 +38,8 @@ public final class CauldronFloatingSignsRenderer {
     private static final int DIVIDER_COLOR = 0x90C8A252;
     private static final int TEXT_LIGHT = 0xFFF2E8D0;
     private static final int TEXT_TIMER = 0xFF7AD7F0;
+    private static final PoseStack POSE_STACK = new PoseStack();
+    private static final List<ItemStack> INGREDIENT_BUFFER = new ArrayList<>();
 
     private CauldronFloatingSignsRenderer() {}
 
@@ -72,32 +74,35 @@ public final class CauldronFloatingSignsRenderer {
         float time = mc.level.getGameTime() + partialTick;
         double bob = Math.sin(time * 0.08D) * 0.025D;
 
-        PoseStack poseStack = new PoseStack();
-        poseStack.pushPose();
-        poseStack.mulPose(frustumMatrix);
-        poseStack.translate(
-                pos.getX() + 0.5D - camPos.x,
-                pos.getY() + 1.50D + bob - camPos.y,
-                pos.getZ() + 0.5D - camPos.z
-        );
-        poseStack.mulPose(camera.rotation());
-        poseStack.scale(0.022F, 0.022F, 0.022F);
+        POSE_STACK.setIdentity();
+        POSE_STACK.pushPose();
+        try {
+            POSE_STACK.mulPose(frustumMatrix);
+            POSE_STACK.translate(
+                    pos.getX() + 0.5D - camPos.x,
+                    pos.getY() + 1.50D + bob - camPos.y,
+                    pos.getZ() + 0.5D - camPos.z
+            );
+            POSE_STACK.mulPose(camera.rotation());
+            POSE_STACK.scale(0.022F, 0.022F, 0.022F);
 
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        Font font = mc.font;
+            MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+            Font font = mc.font;
 
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+            RenderSystem.enableDepthTest();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
 
-        if (hasDye) {
-            renderDyeSign(poseStack, buffers, font, visual, dim, pos, mc.level.getGameTime());
-        } else {
-            renderBrewSign(mc, poseStack, buffers, font, ingredients, effects, boilSeconds);
+            if (hasDye) {
+                renderDyeSign(POSE_STACK, buffers, font, visual, dim, pos, mc.level.getGameTime());
+            } else {
+                renderBrewSign(mc, POSE_STACK, buffers, font, ingredients, effects, boilSeconds);
+            }
+
+            buffers.endBatch();
+        } finally {
+            POSE_STACK.popPose();
         }
-
-        buffers.endBatch();
-        poseStack.popPose();
     }
 
     private static void renderDyeSign(
@@ -210,15 +215,15 @@ public final class CauldronFloatingSignsRenderer {
     }
 
     private static List<ItemStack> resolveIngredients(CauldronVisualState visual) {
-        List<ItemStack> stacks = new ArrayList<>(visual.ingredientIds().size());
+        INGREDIENT_BUFFER.clear();
         for (ResourceLocation id : visual.ingredientIds()) {
             Item item = BuiltInRegistries.ITEM.get(id);
             ItemStack stack = new ItemStack(item);
             if (!stack.isEmpty()) {
-                stacks.add(stack);
+                INGREDIENT_BUFFER.add(stack);
             }
         }
-        return stacks;
+        return INGREDIENT_BUFFER;
     }
 
     private static void drawCard(PoseStack poseStack, MultiBufferSource buffers, float x0, float y0, float x1, float y1) {

@@ -59,7 +59,9 @@ import nezerx.aspectalchemy.init.ModBlockEntities;
 import nezerx.aspectalchemy.init.ModBlocks;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -375,7 +377,7 @@ public class SpilledPotionBlockEntity extends BlockEntity {
             if (level.isLoaded(neighborBelow) && canFlowIntoReadOnly(level.getBlockState(neighborBelow))) {
                 dist = 0;
             } else {
-                dist = getSlopeDistance(level, neighbor, 1, dir.getOpposite());
+                dist = getSlopeDistance(level, origin, neighbor);
             }
             distances.put(dir, dist);
             if (dist < minDistance) {
@@ -392,32 +394,45 @@ public class SpilledPotionBlockEntity extends BlockEntity {
         return result;
     }
 
-    private static int getSlopeDistance(ServerLevel level, BlockPos pos, int depth, Direction excludeDir) {
-        int best = NO_SLOPE_FOUND;
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
-            if (dir == excludeDir) {
+    private static int getSlopeDistance(ServerLevel level, BlockPos origin, BlockPos start) {
+        Set<Long> visited = new HashSet<>();
+        visited.add(origin.asLong());
+        visited.add(start.asLong());
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        Deque<Integer> depths = new ArrayDeque<>();
+        queue.addLast(start);
+        depths.addLast(0);
+
+        while (!queue.isEmpty()) {
+            BlockPos current = queue.removeFirst();
+            int depth = depths.removeFirst();
+            int nextDepth = depth + 1;
+            if (nextDepth > SLOPE_FIND_DISTANCE) {
                 continue;
             }
-            BlockPos next = pos.relative(dir);
-            if (!level.isLoaded(next)) {
-                continue;
-            }
-            BlockState nextState = level.getBlockState(next);
-            if (!canFlowIntoReadOnly(nextState)) {
-                continue;
-            }
-            BlockPos nextBelow = next.below();
-            if (level.isLoaded(nextBelow) && canFlowIntoReadOnly(level.getBlockState(nextBelow))) {
-                return depth;
-            }
-            if (depth < SLOPE_FIND_DISTANCE) {
-                int candidate = getSlopeDistance(level, next, depth + 1, dir.getOpposite());
-                if (candidate < best) {
-                    best = candidate;
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                BlockPos next = current.relative(dir);
+                if (!visited.add(next.asLong())) {
+                    continue;
+                }
+                if (!level.isLoaded(next)) {
+                    continue;
+                }
+                BlockState nextState = level.getBlockState(next);
+                if (!canFlowIntoReadOnly(nextState)) {
+                    continue;
+                }
+                BlockPos nextBelow = next.below();
+                if (level.isLoaded(nextBelow) && canFlowIntoReadOnly(level.getBlockState(nextBelow))) {
+                    return nextDepth;
+                }
+                if (nextDepth < SLOPE_FIND_DISTANCE) {
+                    queue.addLast(next);
+                    depths.addLast(nextDepth);
                 }
             }
         }
-        return best;
+        return NO_SLOPE_FOUND;
     }
 
     /**
@@ -730,9 +745,6 @@ public class SpilledPotionBlockEntity extends BlockEntity {
             EFFECTS_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("Effects"))
                     .result()
                     .ifPresent(parsed -> effects = List.copyOf(parsed));
-        }
-        if (level != null && level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
     }
 }

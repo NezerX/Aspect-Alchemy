@@ -14,6 +14,7 @@
     "ItemBlockRenderTypesMixin",
     "ItemRendererMixin",
     "KeyMappingAccessor",
+    "LecternRendererMixin",
     "LevelRendererMixin"
   ],
   "mixins": [
@@ -28,6 +29,8 @@
     "EnchantmentMenuMixin",
     "FurnaceFuelSlotMixin",
     "LayeredCauldronBlockMixin",
+    "LecternBlockEntityMixin",
+    "LecternBlockMixin",
     "LivingEntityMixin",
     "PistonBaseBlockMixin",
     "PlayerMixin",

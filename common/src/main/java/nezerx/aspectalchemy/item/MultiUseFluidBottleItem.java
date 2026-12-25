@@ -69,9 +69,9 @@ public class MultiUseFluidBottleItem extends Item {
 
     public enum FluidKind {
         WATER(0xFF3F76E4, 32),
-        HONEY(0xFFE8A322, 40),
-        LAVA(0xFFFF6A14, 32),
-        MILK(0xFFF5F2E9, 32);
+        HONEY(0xFFFFA81E, 40),
+        LAVA(0xFFFF7A20, 32),
+        MILK(0xFFFFFFFF, 32);
 
         private final int tintColor;
         private final int drinkDuration;

@@ -1,5 +1,44 @@
 # Changelog
 
+## Aspect Alchemy 2.5.0 (Minecraft 1.21.1)
+
+### Added
+- **Biblos Alchemeia 3D Book & Lectern Support**:
+  - Renamed the guide's display title to **Biblos Alchemeia** across all 5 locales with a gray *Alchemist's Guide* alias tooltip (internal ID `aspectalchemy:alchemists_guide` unchanged).
+  - Rendered an animated vanilla 3D `BookModel` in hand (smoothly opening whenever held in main or offhand, replaying from closed on re-equip) and on vanilla **Lecterns** (`#minecraft:lectern_books`, shared `GUIDE_BOOKMARK` persistence, `Shift + RMB` empty hand retrieval, comparator output).
+  - Added lazy offscreen FBO baking of live Modonomicon double-page spreads (`GuideSpreadBakery`, `520×334` 2× scale) rendered onto both lectern and held 3D pages, backed by a pooled reusable `TextureTarget` cache (`MAX_CACHED_SPREADS = 32`) with retry cooldown and `renderGuidePagesOnLectern` / `renderGuidePagesInHand` toggles in `config/aspectalchemy.json`.
+  - Added floating in-world cauldron signs above targeted active cauldrons while holding *Biblos Alchemeia*.
+  - Added a dedicated **Effects** reverse-lookup node (`entries/guide/effects.json`) showing Effect → discovered ingredients, with a 1-click `Ingredients ↔ Effects` header toggle.
+  - Added concise visual documentation pages covering all new `v2.5.0` mechanics across all 5 locales.
+- **Potion of Insight (`aspectalchemy:insight`)**:
+  - Registered custom `aspectalchemy:insight` status effect and brewed `ModPotions.INSIGHT` (with localized potion, splash, lingering, and tipped-arrow names across all 5 locales) plus Creative tab entry.
+  - **Enchantment Table**: reveals vanilla's clue plus `insightLevel` extra hidden enchantments per slot in italic cyan while keeping remaining traits obfuscated in `minecraft:alt`.
+  - **Biblos Alchemeia Catalog**: temporarily deciphers the last `insightLevel` undiscovered aspects per item from the bottom up without saving discoveries.
+- **4 Data-Driven Bottle Enchantments**: Added `Capacity I–III`, `Elongation I–III`, rare drink-only `Frugality I–II`, and `Quick Sip I–II`, preserving `DataComponents.ENCHANTMENTS` across brewing, neutralization, honey blocks, milk recipes, furnace fuel, Create, Supplementaries jars, and world placement.
+- **Combat — Battle Oil & Melee Tipped Arrows**:
+  - **Melee `Items.TIPPED_ARROW` Pokes**: LMB without a bow deals `2.0F` damage with a uniform `4s` (`80`-tick) effect duration (bow shots keep `1/8` scaling), consuming the arrow with a `50%` chance to return a plain `minecraft:arrow` stacking into existing stacks first.
+  - **Battle Oil Weapon Coating**: Coats `#aspectalchemy:coatable_weapons` via cauldron or shapeless crafting recipe, safely adding `+1` sip up to a 2-sip cap (`maxDuration / 4s` charges, or `4` strikes/sip for instant effects), `33%` refresh drain / `25%` sweep drain, a thin colored bar above durability, blade particles, and localized tooltips (no vanilla glint).
+- **World, Liquids & Placed Bottles**:
+  - **Flat-Top Bottle Placement**: Place up to 4 bottles on flat-topped blocks via `Left Alt + RMB` (rebindable), with candle-style asymmetric layout synced between rendering and hitboxes, enchanted glint on enchanted bottles, interaction cooldown, and `LAVA_COUNT` light emission (`12–15`).
+  - **Nether/`ultraWarm` Boiling & Source Drops**: Cauldrons boil automatically at `1×` speed in `dimensionType().ultraWarm()` dimensions; breaking full clean `WATER_CAULDRON` / `LAVA_CAULDRON` blocks drops a water/lava source block (guarded against Creative mode and pistons).
+  - **Flowing `spilled_potion` Upgrade**: Smooth height `1..8` flowing physics with `FALLING` state, non-recursive BFS slope seeking, and sloped animated `water_still` / `water_flow` rendering.
+  - **Creative Tab Cleanup & 4-Size Potion Picker**: Hidden unobtainable splash/lingering/`long_*`/filler/`turtle_master` potions and matching arrows from Creative tabs via `CreativePotionFilter`; added a contextual 4-size potion picker popup in `CreativeModeInventoryScreen`.
+
+### Changed
+- **Aspect Roster & 5-Locale Parity**: Rebalanced to **64** active `1.21.1` items — expanded `minecraft:ender_eye` and replaced placeholder Trial Chambers entries (`stone`, `cracked_stone_bricks`, `slime_block`, `wind_charge`) with thematic survival items covering `wind_charged`, `weaving`, `oozing`, and `infested` (`31` clean pairs, `2` solo rare, `2` dirty pairs, `36/36` Neutralizer coverage). Synchronized exact `310/310` locale key parity across `en_us`, `ru_ru`, `de_de`, `es_es`, and `pt_br`.
+- **Bottle Visuals & Creative Ordering**: Tuned honey and lava 2D inventory sprites and placed bottle textures, kept 2D sprites in GUI/frames with 3D `bottle3d` models in hand, and ordered `glass_bottle_{small,medium,large}` immediately after `Items.GLASS_BOTTLE` in Creative tabs.
+- **Hardening & Networking**: Scoped cauldron update/removal/delta broadcasts to chunk-tracking players (`ChunkMap#getPlayers`); added `level.isLoaded`, namespace, page-index clamp (`0..256`), per-player throttle, and strict hand checks to `UpdateGuideBookmarkPayload`; hardened `PlaceBottlePayload` finite coordinate clamping and failed-slot cleanup; replaced sticky placed-bottle `suppressDrops` with a `ThreadLocal` break context; upgraded `PlayerMixin#attack` and `ServerPlayerGameModeMixin#destroyBlock` to MixinExtras `@WrapMethod` with `try/finally`; restored `GL_ACTIVE_TEXTURE` and separate blend factors in `GuideSpreadBakery`; reduced per-frame allocations in `SpilledPotionBlockEntityRenderer` and `CauldronFloatingSignsRenderer`.
+
+### Fixed
+- **Fabric `3×` Lava Cauldron Cell**: Fixed the blank 5th `3×` (`lava_cauldron`) cell on `Brewing Basics` (`CauldronBasicsPageRenderer`) on Fabric 1.21.1.
+- **Book Model & Texture Polish**: Fixed in-hand and lectern 3D page orientation/mirroring, painted out missing edge pixels on `biblos_alchemeia_book.png`, and removed redundant client-side `sendBlockUpdated` calls in `SpilledPotionBlockEntity#loadAdditional`.
+- **Creative Picker & Viewer Ordering**: Fixed click-through/deletion bugs in the 4-size Creative potion picker and ordered `Cauldron Brewing` before `Potion Neutralizer` across recipe viewers.
+- **Classloading & Dev Runtime Fixes**: Moved `OilAttackContext` out of `nezerx.aspectalchemy.mixin.*` to prevent `IllegalClassLoadError` and added missing NeoForge KubeJS runtime libraries.
+
+### Mod Compatibility
+- **EMI / JEI / REI (Optional)**: Added isolated viewer plugins featuring dynamic `Cauldron Brewing` (1 Level I demo per effect), redesigned `Potion Neutralizer` matching `neutralizer_stand.png` (side-effect cleansing + opposing pairs + per-effect output demos), `Aspects` (with discovery fog-of-war controlled by `hideUndiscoveredInRecipeViewers`), `Honey Block`, `Weapon Oil`, `R`/`U` hover lookup inside the *Biblos Alchemeia* catalog, vanilla Brewing category and unobtainable potion/arrow sidebar hiding, and potion subtype isolation (including `Potion of Insight`).
+- **KubeJS (Optional, NeoForge Only)**: Added `AspectAlchemyEvents.aspects` plugin for registering/overriding aspects, naming weights, and opposing pairs with `/reload` and S2C sync (universal JSON datapacks remain supported on both Fabric and NeoForge).
+
 ## Aspect Alchemy 2.4.0 (Minecraft 1.21.1)
 
 ### Added

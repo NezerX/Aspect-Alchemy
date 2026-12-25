@@ -8,7 +8,7 @@
 
 ## Overview
 
-Aspect Alchemy turns the vanilla **Water Cauldron** into a logic-based alchemy vessel. No separate cauldron block is required — place any Water Cauldron over a heat source (campfire, soul campfire, fire, soul fire, magma block, lava, or active Create blaze burner), toss or right-click up to 3 unique ingredients in, and brew custom potions, tipped arrows, and infused armor.
+Aspect Alchemy turns the vanilla **Water Cauldron** into a logic-based alchemy vessel. No separate cauldron block is required — place any Water Cauldron over a heat source (campfire, soul campfire, fire, soul fire, magma block, lava, active Create blaze burner, or automatically in `ultraWarm` Nether-style dimensions), toss or right-click up to 3 unique ingredients in, and brew custom potions, tipped arrows, battle oil, and infused armor.
 
 ---
 
@@ -24,9 +24,10 @@ Every ingredient holds hidden status effects called **"aspects."** Combine ingre
   - **3 matching aspects** → Level II (cap for regular ingredients)
   - **Level III** → Requires a rare double-aspect ingredient (e.g., Echo Shard, Wither Rose, Torchflower, or Pitcher Plant)
 - **Capacity:** Up to **3 unique ingredients** per brew cycle.
-- **Full-Cauldron Completion:** Brewing completes only when the cauldron is full (`LEVEL == 3`); adding cold water cools unfinished brews by `60` ticks per level.
+- **Full-Cauldron Completion & Nether Boiling:** Brewing completes only when the cauldron is full (`LEVEL == 3`); adding cold water cools unfinished brews by `60` ticks per level. In `ultraWarm` dimensions (such as the Nether), cauldrons boil automatically at `1×` speed.
 - **Container Returns:** Container ingredients (`Milk Bucket`, `Honey Bottle`, `Dragon's Breath`, vanilla stews/soups, and modded crafting remainders) return their empty containers on right-click, Q-throw, and dispenser insertion.
-- **Smooth Transitions, Spills & Pistons:** Water color interpolates smoothly during boiling and dyeing; breaking a brewed or dyed cauldron releases a temporary water-like spill (extinguishing fire/campfires/candles, washing fragile blocks with drops, and staining adjacent dyeables for dye-only spills); pushing/pulling cauldrons with pistons preserves all contents and state.
+- **Smooth Transitions, Flowing Spills, Source Drops & Pistons:** Water color interpolates smoothly during boiling and dyeing; breaking a full clean water/lava cauldron drops a source block (guarded against Creative mode and pistons); breaking a brewed or dyed cauldron releases a smooth flowing `1..8` spill (extinguishing fire/campfires/candles, washing fragile blocks with drops, and staining adjacent dyeables for dye-only spills); pushing/pulling cauldrons with pistons preserves all contents and state.
+- **Potion of Insight (`aspectalchemy:insight`):** Reveals vanilla's Enchantment Table clue plus `insightLevel` extra hidden enchantments per slot (italic cyan, obfuscating remaining traits in `minecraft:alt`), and temporarily deciphers the last `insightLevel` undiscovered aspects per item in *Biblos Alchemeia* from the bottom up.
 
 ### Potion Neutralizer (Effect Neutralization)
 
@@ -37,13 +38,16 @@ The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (still search
 - **Standard pairs:** Speed ↔ Slowness, Strength ↔ Weakness, Instant Health ↔ Instant Damage, Night Vision ↔ Blindness, Haste ↔ Mining Fatigue, Luck ↔ Unluck, Levitation ↔ Slow Falling.
 - **Soft pairs:** Wither ↔ Regeneration, Poison ↔ Regeneration.
 
-### Bathing, Multi-Use Bottles, Arrows, Dyeing & Automation
+### Bathing, Multi-Use Bottles, Enchantments, Combat, Dyeing & Automation
 
 | Feature | Description |
 |---|---|
 | **Bathing** | Players standing inside a brewed cauldron stack effect duration (`+15s/s`, up to 3 min) with gradual water drain. Mobs receive refreshing effects without draining water. Instant effects drain 1 level per pulse on players. |
-| **Multi-Use Potion & Fluid Bottles** | Reinforced Small (2), Medium (3), and Large (4 sips) flasks hold potions, **Water**, **Honey**, **Milk**, and fire-resistant **Lava** (Large only). Uniform controls: **RMB** scoops/collects/drinks/uses (beehives, cows/goats, dirt → mud); **Shift + RMB** pours into cauldrons or places full `4/4` water/lava sources or Honey Blocks. Includes exact 4-sip Honey Block crafting, Milk Bucket → Milk Bottle recipes, and per-sip Large Lava Bottle furnace fuel (`25` items/sip, `100` total). |
-| **Tipped Arrows** | Right-click or drop regular arrows into a brewed cauldron to tip up to 32 arrows per water level (configurable). |
+| **Multi-Use Potion & Fluid Bottles** | Reinforced Small (2), Medium (3), and Large (4 sips) flasks hold potions, **Water**, **Honey**, **Milk**, and fire-resistant **Lava** (Large only). Uniform controls: **RMB** scoops/collects/drinks/uses (beehives, cows/goats, dirt → mud); **Shift + RMB** pours into cauldrons or places full `4/4` water/lava sources or Honey Blocks. Includes 2D sprites in GUI / 3D models in hand, exact 4-sip Honey Block crafting, Milk Bucket → Milk Bottle recipes, per-sip Large Lava Bottle furnace fuel (`25` items/sip, `100` total), and a contextual 4-size Creative potion picker. |
+| **Placed Bottles** | Hold **Left Alt + RMB** (rebindable) to place up to 4 bottles on flat-topped blocks in a candle-style layout with synced hitboxes, enchanted glint, and light emission (`12–15`) from filled lava bottles. |
+| **Bottle Enchantments** | 4 data-driven enchantments preserved across every bottle transition: **Capacity I–III**, **Elongation I–III**, rare drink-only **Frugality I–II**, and **Quick Sip I–II**. |
+| **Tipped Arrows (Bow & Melee)** | Right-click or drop regular arrows into a brewed cauldron to tip up to 32 arrows per water level (configurable). Attacking directly with LMB pokes for `2.0F` dmg with a uniform `4s` (`80`-tick) effect duration (bow shots keep `1/8` scaling) and a `50%` chance to return a plain arrow. |
+| **Battle Oil Coating** | Coat `#aspectalchemy:coatable_weapons` via cauldron or shapeless recipe (safe `+1` sip up to 2 sips, `maxDuration / 4s` charges or `4` strikes/sip for instant effects, `33%` refresh / `25%` sweep drain), displaying a colored bar above durability, blade particles, and tooltips (no vanilla glint). |
 | **Heat-Free Dye Cauldrons** | Right-click or throw dyes into plain Water Cauldrons without heat (~1s smooth fade) to mix colors and dye armor, wool, terracotta, banners, candles, carpets, and shulker boxes. |
 | **Vanilla Automation** | 6-sided **Dispensers** load ingredients/dyes, fill/scoop water buckets, and bottle vanilla potions (supporting the timer-free comparator `1 → 2` trick). **Potion Neutralizers** use furnace-like hopper sides with smart bottom extraction, furnaces accept `lava_bottle_large` via hoppers, and **Pistons** move active cauldrons atomically. |
 
@@ -56,10 +60,10 @@ The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (still search
 
 ### Data-Driven Aspects & Discovery System
 
-- **Datapack Aspects:** Define or override ingredient aspects via `data/<namespace>/aspects/*.json` (supporting item tags), reload live with `/reload`, and sync automatically S2C to clients.
+- **Datapack Aspects (Fabric & NeoForge):** Define or override ingredient aspects via `data/<namespace>/aspects/*.json` (**64** active `1.21.1` items including Trial Chambers effects `wind_charged`, `weaving`, `oozing`, and `infested`), reload live with `/reload`, and sync automatically S2C to clients.
 - **Unified Discovery Storage:** Stored in `DiscoverySavedData` (overworld `SavedData`) with automatic legacy advancement migration.
 - **Unlock Progression:** First aspect unlocks on item pickup. Brewing unlocks effects manifested in the final potion directly, or unlocks the next unknown aspect from top to bottom when the last (or a matched) aspect is already known.
-- **Feedback:** Advancement-style toast notifications on new unlocks and gold `!` badges on unseen entries in the Modonomicon guidebook catalog (cleared when hovered).
+- **Feedback:** Advancement-style toast notifications on new unlocks and gold `!` badges on unseen entries in *Biblos Alchemeia* (cleared when hovered), synchronized across all 5 locales (`310/310` keys).
 - **Admin Commands:** `/aspectalchemy discovery grant|revoke|reset`.
 
 ---
@@ -68,7 +72,9 @@ The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (still search
 
 | Mod | Integration |
 |---|---|
-| **Modonomicon** | *Alchemist's Field Guide* (5 locales) with a 2D research tree (all nodes unlocked, list-view toggle enabled), 4 interactive 3D multiblocks, crafting/spotlight pages, and a custom dynamic 4×5 aspect catalog with `!` unseen badges. |
+| **Modonomicon** | *Biblos Alchemeia* (gray *Alchemist's Guide* alias, 5 locales) with animated 3D `BookModel` in hand and on vanilla **Lecterns** (shared bookmark persistence + lazily baked live spread pages), floating cauldron signs while held, starry research tree with progressive unlocks, 3 interactive 3D multiblocks, and `5×5` + `5×5` `Ingredients` & reverse-lookup `Effects` catalogs with 1-click toggle and `!` unseen badges. |
+| **EMI / JEI / REI** | Dynamic `Cauldron Brewing` (1 Level I demo per effect), redesigned `Potion Neutralizer` matching `neutralizer_stand.png` (side-effect cleansing + opposing pairs + per-effect output demos), `Aspects` (with optional discovery fog-of-war via `hideUndiscoveredInRecipeViewers`), `Honey Block`, `Weapon Oil`, `R`/`U` hover lookup inside the catalog, unobtainable potion/arrow hiding, and potion subtype isolation. |
+| **KubeJS** | **NeoForge only** — `AspectAlchemyEvents.aspects` script hook for registering/overriding aspects, naming weights, and opposing pairs with `/reload` and S2C sync. *(Universal JSON datapacks work on both Fabric and NeoForge.)* |
 | **Jade** | Animated RGB-tinted `water_still` fluid bar with dynamic potion/dye name & volume, single-row `ingredients \| effects` layout, and a live `Boiling · Xs` countdown timer. |
 | **Create** | Heated Blaze Burners as cauldron heat sources, cauldron pipe/tank integration, `#create:upright_on_belt`, and `Item Drain` / `Spout` support (`250 mB` / `20250` droplets per sip) for all 16 multi-use bottles. |
 | **Supplementaries / Amendments** | Universal `supplementaries:jar` RMB / Shift+RMB transfer for potions, water, honey, milk, and lava; faucet potion draining/filling; soap cleaning; and configurable Amendments override/yield parity (`overrideAmendments` & `cauldronDyeingMode` in `config/aspectalchemy.json`). |
@@ -81,7 +87,7 @@ The vanilla Brewing Stand is renamed to the **Potion Neutralizer** (still search
 |---|---|
 | Minecraft Versions & Loaders | **1.21.1** (Fabric & NeoForge) · **26.4** (Fabric & NeoForge) · **1.20.1** (Fabric & Forge) |
 | Dependencies (1.21.1) | Architectury API 13.0.8, Fabric API (Fabric) |
-| Configuration | `config/aspectalchemy.json` |
+| Configuration | `config/aspectalchemy.json` (incl. `renderGuidePagesOnLectern`, `renderGuidePagesInHand`, `hideUndiscoveredInRecipeViewers`) |
 | Environment | Required on both Client and Server |
 
 ---
