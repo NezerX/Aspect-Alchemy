@@ -145,6 +145,35 @@
         "minecraft:levitation",
         "minecraft:fire_resistance"
       ]
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:invisibility",
+        "minecraft:water_breathing"
+      ]
+    },
+    {
+      "item": "minecraft:rabbit_hide",
+      "effects": [
+        "minecraft:speed",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:goat_horn",
+      "effects": [
+        "minecraft:haste",
+        "minecraft:glowing"
+      ]
+    },
+    {
+      "item": "minecraft:fire_charge",
+      "effects": [
+        "minecraft:fire_resistance",
+        "minecraft:instant_damage"
+      ]
     }
   ]
 }

@@ -3,6 +3,7 @@ package nezerx.aspectalchemy.compat.modonomicon.mixin;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
+import nezerx.aspectalchemy.AspectAlchemyMod;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -126,8 +127,9 @@ public class BookCategoryNodeScreenMixin {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 RenderSystem.enableBlend();
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
             aspectalchemy$reflectionFailed = true;
+            AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Disabled Modonomicon twinkling-stars overlay due to error: {}", t.toString());
         }
     }
 
@@ -182,6 +184,7 @@ public class BookCategoryNodeScreenMixin {
                 }
             } catch (Throwable t) {
                 aspectalchemy$reflectionFailed = true;
+                AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Modonomicon reflection setup failed; starry overlay disabled: {}", t.toString());
             } finally {
                 aspectalchemy$reflectionInitialized = true;
             }

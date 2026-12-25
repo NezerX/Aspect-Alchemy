@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Handles melee combat hooks on {@link Player#attack(Entity)} without MixinExtras or inner classes:
  * <ul>
- *   <li>Hit-gated melee {@code minecraft:tipped_arrow} pokes (2.0F dmg, 1/8 duration, 50% plain arrow return).</li>
+ *   <li>Hit-gated melee {@code minecraft:tipped_arrow} pokes (2.0F dmg, fixed 80-tick / 4s duration, 50% plain arrow return).</li>
  *   <li>Hit-gated battle oil weapon coating (direct hit and Sweeping Edge drain).</li>
  * </ul>
  */
@@ -241,10 +241,9 @@ public abstract class PlayerMixin {
             if (eff.getEffect().isInstantenous()) {
                 eff.getEffect().applyInstantenousEffect(attacker, attacker, target, eff.getAmplifier(), 0.125D);
             } else {
-                int scaledDuration = Math.max(1, eff.getDuration() / 8);
                 target.addEffect(new MobEffectInstance(
                         eff.getEffect(),
-                        scaledDuration,
+                        BattleOilHelper.STRIKE_DURATION_TICKS,
                         eff.getAmplifier(),
                         eff.isAmbient(),
                         eff.isVisible(),

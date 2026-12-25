@@ -88,6 +88,34 @@
         "minecraft:saturation",
         "minecraft:slowness"
       ]
+    },
+    {
+      "item": "minecraft:sculk_vein",
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:wither"
+      ]
+    },
+    {
+      "item": "minecraft:lily_pad",
+      "effects": [
+        "minecraft:water_breathing",
+        "minecraft:slow_falling"
+      ]
+    },
+    {
+      "item": "minecraft:glow_lichen",
+      "effects": [
+        "minecraft:glowing",
+        "minecraft:night_vision"
+      ]
+    },
+    {
+      "item": "minecraft:dead_bush",
+      "effects": [
+        "minecraft:hunger",
+        "minecraft:unluck"
+      ]
     }
   ]
 }

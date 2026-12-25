@@ -318,10 +318,8 @@ public class SpilledPotionBlockEntity extends BlockEntity {
             if (belowState.is(ModBlocks.SPILLED_POTION.get()) && belowState.getValue(SpilledPotionBlock.FALLING)) {
                 return;
             }
-            if (tryPrepareSpillTarget(level, below, belowState, playedExtinguish)) {
-                if (fallDepth > 0) {
-                    placeChild(level, below, SpilledPotionBlock.MAX_LEVEL, spreadDepth, fallDepth - 1, true, 0);
-                }
+            if (fallDepth > 0 && tryPrepareSpillTarget(level, below, belowState, playedExtinguish)) {
+                placeChild(level, below, SpilledPotionBlock.MAX_LEVEL, spreadDepth, fallDepth - 1, true, 0);
                 return;
             }
         }

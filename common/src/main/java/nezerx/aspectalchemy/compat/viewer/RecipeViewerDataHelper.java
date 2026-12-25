@@ -370,7 +370,7 @@ public final class RecipeViewerDataHelper {
         );
         addNeutralizerEntry(
                 displays, seenKeys, "showcase_insight_poison",
-                List.of(effectSpec(ModEffects.INSIGHT_ID, 0),
+                List.of(effectSpec(ModEffects.INSIGHT_ID, 1),
                         effectSpec(new ResourceLocation("minecraft", "poison"), 0)),
                 List.of(effectSpec(new ResourceLocation("minecraft", "regeneration"), 0)),
                 label
@@ -389,7 +389,91 @@ public final class RecipeViewerDataHelper {
                 idx++;
             }
         }
+
+        // Per-effect cleansing demo for EVERY active 1.20.1 effect present in AspectAlchemyData (plus Insight)
+        Set<ResourceLocation> targetEffectIds = new LinkedHashSet<>();
+        for (List<MobEffect> effs : AspectAlchemyData.getAspectMap().values()) {
+            for (MobEffect eff : effs) {
+                ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(eff);
+                if (id != null) {
+                    targetEffectIds.add(id);
+                }
+            }
+        }
+        targetEffectIds.add(ModEffects.INSIGHT_ID);
+
+        List<AlchemyEngine.OpposingPair> orientedPairs = buildPreferredCleansingPairs(pairs);
+        List<ResourceLocation> sortedEffects = new ArrayList<>(targetEffectIds);
+        sortedEffects.sort(Comparator.comparing(ResourceLocation::toString));
+
+        for (ResourceLocation targetId : sortedEffects) {
+            MobEffect targetEff = BuiltInRegistries.MOB_EFFECT.get(targetId);
+            if (targetEff == null) {
+                continue;
+            }
+            for (AlchemyEngine.OpposingPair sc : orientedPairs) {
+                ResourceLocation sideId = sc.first();
+                ResourceLocation cleanserId = sc.second();
+                if (sideId.equals(targetId) || cleanserId.equals(targetId)) {
+                    continue;
+                }
+                MobEffect sideEff = BuiltInRegistries.MOB_EFFECT.get(sideId);
+                MobEffect cleanserEff = BuiltInRegistries.MOB_EFFECT.get(cleanserId);
+                if (sideEff == null || cleanserEff == null) {
+                    continue;
+                }
+                MobEffectInstance targetInst = new MobEffectInstance(targetEff, targetEff.isInstantenous() ? 1 : 3600, 0);
+                MobEffectInstance sideInst = new MobEffectInstance(sideEff, sideEff.isInstantenous() ? 1 : 3600, 0);
+                MobEffectInstance cleanserInst = new MobEffectInstance(cleanserEff, cleanserEff.isInstantenous() ? 1 : 3600, 0);
+                AlchemyEngine.NeutralizeResult test = AlchemyEngine.neutralizeEffects(
+                        List.of(targetInst, sideInst),
+                        List.of(cleanserInst)
+                );
+                if (!test.changed()
+                        || test.remainingEffects().size() != 1
+                        || test.remainingEffects().get(0).getEffect() != targetEff
+                        || test.remainingEffects().get(0).getAmplifier() != 0) {
+                    continue;
+                }
+                addNeutralizerEntry(
+                        displays, seenKeys,
+                        "cleanse_" + targetId.getNamespace() + "_" + targetId.getPath(),
+                        List.of(effectSpec(targetId, 0), effectSpec(sideId, 0)),
+                        List.of(effectSpec(cleanserId, 0)),
+                        label
+                );
+                break;
+            }
+        }
         return displays;
+    }
+
+    private static List<AlchemyEngine.OpposingPair> buildPreferredCleansingPairs(List<AlchemyEngine.OpposingPair> pairs) {
+        ResourceLocation poison = new ResourceLocation("minecraft", "poison");
+        ResourceLocation regen = new ResourceLocation("minecraft", "regeneration");
+        ResourceLocation slowness = new ResourceLocation("minecraft", "slowness");
+        ResourceLocation speed = new ResourceLocation("minecraft", "speed");
+
+        List<AlchemyEngine.OpposingPair> ordered = new ArrayList<>();
+        for (AlchemyEngine.OpposingPair p : pairs) {
+            if ((p.first().equals(poison) && p.second().equals(regen))
+                    || (p.first().equals(regen) && p.second().equals(poison))) {
+                ordered.add(new AlchemyEngine.OpposingPair(poison, regen));
+                break;
+            }
+        }
+        for (AlchemyEngine.OpposingPair p : pairs) {
+            if ((p.first().equals(slowness) && p.second().equals(speed))
+                    || (p.first().equals(speed) && p.second().equals(slowness))) {
+                ordered.add(new AlchemyEngine.OpposingPair(slowness, speed));
+                break;
+            }
+        }
+        for (AlchemyEngine.OpposingPair p : pairs) {
+            ordered.add(new AlchemyEngine.OpposingPair(p.first(), p.second()));
+            ordered.add(new AlchemyEngine.OpposingPair(p.second(), p.first()));
+        }
+        return ordered;
     }
 
     private record EffectSpec(ResourceLocation id, int amplifier) {}

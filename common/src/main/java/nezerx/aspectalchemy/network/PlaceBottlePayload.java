@@ -40,7 +40,8 @@ public record PlaceBottlePayload(
 
     public static PlaceBottlePayload decode(FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        Direction face = Direction.from3DDataValue(buf.readVarInt());
+        int faceId = buf.readVarInt();
+        Direction face = (faceId >= 0 && faceId < 6) ? Direction.from3DDataValue(faceId) : null;
         InteractionHand hand = buf.readBoolean() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         float localX = buf.readFloat();
         float localZ = buf.readFloat();
@@ -50,6 +51,9 @@ public record PlaceBottlePayload(
     public static void handleServer(FriendlyByteBuf buf, NetworkManager.PacketContext context) {
         PlaceBottlePayload payload = decode(buf);
         context.queue(() -> {
+            if (payload.face() == null) {
+                return;
+            }
             if (!(context.getPlayer() instanceof ServerPlayer player)) {
                 return;
             }
