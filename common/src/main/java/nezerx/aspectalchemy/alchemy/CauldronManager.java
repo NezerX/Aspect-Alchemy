@@ -1095,10 +1095,11 @@ public final class CauldronManager {
                 continue;
             }
             BlockState spillState = ModBlocks.SPILLED_POTION.get().defaultBlockState()
-                    .setValue(SpilledPotionBlock.LEVEL, spill.initialLevel());
+                    .setValue(SpilledPotionBlock.LEVEL, spill.initialLevel())
+                    .setValue(SpilledPotionBlock.FALLING, false);
             if (level.setBlock(spill.pos(), spillState, Block.UPDATE_ALL)) {
                 if (level.getBlockEntity(spill.pos()) instanceof SpilledPotionBlockEntity be) {
-                    be.initialize(
+                    be.initializeAsSource(
                             spill.color(),
                             spill.effects(),
                             spill.spreadDepth(),
@@ -1141,7 +1142,7 @@ public final class CauldronManager {
         int fillLevel = cauldronState.hasProperty(LayeredCauldronBlock.LEVEL)
                 ? cauldronState.getValue(LayeredCauldronBlock.LEVEL)
                 : 3;
-        int initialLevel = Math.max(1, Math.min(7, fillLevel * 2 + 1));
+        int initialLevel = Math.max(1, Math.min(SpilledPotionBlock.MAX_LEVEL, fillLevel * 2 + 2));
         int spreadDepth = fillLevel >= 3 ? 2 : 1;
 
         List<MobEffectInstance> activeEffects = cauldron.getActiveEffects();

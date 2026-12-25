@@ -42,6 +42,7 @@ import nezerx.aspectalchemy.block.PlacedBottlesBlock;
 import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
 import nezerx.aspectalchemy.block.entity.SpilledPotionBlockEntity;
 import nezerx.aspectalchemy.client.render.PlacedBottlesBlockEntityRenderer;
+import nezerx.aspectalchemy.client.render.SpilledPotionBlockEntityRenderer;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.init.ModBlockEntities;
@@ -74,6 +75,7 @@ public final class AspectAlchemyClient {
     public static void init() {
         KeyMappingRegistry.register(PLACE_BOTTLE_KEY);
         BlockEntityRendererRegistry.register(ModBlockEntities.PLACED_BOTTLES.get(), PlacedBottlesBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.SPILLED_POTION.get(), SpilledPotionBlockEntityRenderer::new);
         RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.ASPECT_CAULDRON.get());
         RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.SPILLED_POTION.get());
         RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.PLACED_BOTTLES.get());
