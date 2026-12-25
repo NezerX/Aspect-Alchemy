@@ -18,6 +18,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -100,7 +101,11 @@ public final class CauldronManager {
     }
 
     public static int getHeatMultiplier(Level level, BlockPos pos) {
-        return getHeatMultiplier(level.getBlockState(pos.below()));
+        int blockHeat = getHeatMultiplier(level.getBlockState(pos.below()));
+        if (blockHeat > 0) {
+            return blockHeat;
+        }
+        return Boolean.TRUE.equals(level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) ? 1 : 0;
     }
 
     public static int getHeatMultiplier(BlockState below) {
@@ -312,6 +317,13 @@ public final class CauldronManager {
                     : InteractionResult.CONSUME;
         }
 
+        if (BattleOilHelper.isCoatable(stack)
+                && visual != null
+                && !visual.hasLoadedDye()
+                && visual.hasBrewedEffects()) {
+            return InteractionResult.SUCCESS;
+        }
+
         if (visual != null && visual.hasLoadedDye()
                 && (stack.is(ItemTags.CAULDRON_CAN_REMOVE_DYE) || AspectAlchemyMod.DYEABLE_ITEMS.contains(item))) {
             return InteractionResult.SUCCESS;
@@ -398,7 +410,7 @@ public final class CauldronManager {
             }
 
             if (PotionStackAdapter.isEmptyPotion(stack)) {
-                ItemStack result = createPotionStack(cauldron, item, player);
+                ItemStack result = createPotionStack(cauldron, item, player, stack);
                 stack.consume(1, player);
                 giveItem(player, hand, result);
                 lowerCauldronLevel(level, pos, data);
@@ -408,7 +420,7 @@ public final class CauldronManager {
                     player.sendOverlayMessage(MSG_POTION_MISMATCH);
                     return InteractionResult.CONSUME;
                 }
-                if (multiItem.getSipsLeft(stack) >= multiItem.getMaxSips()) {
+                if (multiItem.getSipsLeft(stack) >= multiItem.getMaxSips(stack)) {
                     player.sendOverlayMessage(MSG_BOTTLE_FULL);
                     return InteractionResult.CONSUME;
                 }
@@ -428,7 +440,7 @@ public final class CauldronManager {
                 player.sendOverlayMessage(MSG_EMPTY);
                 return InteractionResult.CONSUME;
             }
-            ItemStack potion = createPotionStack(cauldron, resultItem, player);
+            ItemStack potion = createPotionStack(cauldron, resultItem, player, stack);
             stack.consume(1, player);
             giveItem(player, hand, potion);
             lowerCauldronLevel(level, pos, data);
@@ -520,6 +532,24 @@ public final class CauldronManager {
                 giveItem(player, hand, infusedArmor);
                 emptyCauldron(level, pos, data);
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.8f, 1.0f);
+                return InteractionResult.SUCCESS_SERVER;
+            }
+            return InteractionResult.CONSUME;
+        }
+
+        // 6b. Battle oil coating on coatable weapons (+1 sip, lowers cauldron by 1 level, no durability cost)
+        if (BattleOilHelper.isCoatable(stack)
+                && cauldron != null
+                && !cauldron.hasLoadedDye()
+                && !cauldron.getActiveEffects().isEmpty()) {
+            List<MobEffectInstance> brewEffects = cauldron.getBrewResult().getBottleEffects();
+            if (!BattleOilHelper.canApplyOil(stack, brewEffects)) {
+                return InteractionResult.CONSUME;
+            }
+            if (BattleOilHelper.applyOilSip(stack, brewEffects, cauldron.getWaterColor(), 1.0F)) {
+                unlockBrewDiscoveries(player, cauldron, brewEffects);
+                lowerCauldronLevel(level, pos, data);
+                level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.7F, 1.1F);
                 return InteractionResult.SUCCESS_SERVER;
             }
             return InteractionResult.CONSUME;
@@ -1106,16 +1136,18 @@ public final class CauldronManager {
             if (!SpilledPotionBlockEntity.tryPrepareSpillTarget(level, spill.pos(), current)) {
                 continue;
             }
+            boolean directlyUnderSpill = level.getBlockState(spill.pos().above()).is(ModBlocks.SPILLED_POTION.get());
             BlockState spillState = ModBlocks.SPILLED_POTION.get().defaultBlockState()
-                    .setValue(SpilledPotionBlock.LEVEL, spill.initialLevel());
+                    .setValue(SpilledPotionBlock.LEVEL, spill.initialLevel())
+                    .setValue(SpilledPotionBlock.FALLING, directlyUnderSpill);
             if (level.setBlock(spill.pos(), spillState, Block.UPDATE_ALL)) {
                 if (level.getBlockEntity(spill.pos()) instanceof SpilledPotionBlockEntity be) {
-                    be.initialize(
+                    be.initializeAsSource(
                             spill.color(),
                             spill.effects(),
                             spill.spreadDepth(),
                             SpilledPotionBlockEntity.MAX_FALL_DEPTH,
-                            false,
+                            directlyUnderSpill,
                             spill.dyeSpill(),
                             0
                     );
@@ -1155,8 +1187,8 @@ public final class CauldronManager {
         int fillLevel = cauldronState.hasProperty(LayeredCauldronBlock.LEVEL)
                 ? cauldronState.getValue(LayeredCauldronBlock.LEVEL)
                 : 3;
-        int initialLevel = Math.clamp(fillLevel * 2 + 1, 1, 7);
-        int spreadDepth = fillLevel >= 3 ? 2 : 1;
+        int initialLevel = SpilledPotionBlock.MAX_LEVEL;
+        int spreadDepth = fillLevel >= 3 ? 4 : (fillLevel == 2 ? 3 : 2);
 
         List<MobEffectInstance> activeEffects = cauldron.getActiveEffects();
         List<MobEffectInstance> copiedEffects = List.of();
@@ -1198,8 +1230,12 @@ public final class CauldronManager {
     }
 
     public static ItemStack createPotionStack(CauldronState cauldron, Item targetPotionItem, @Nullable Player player) {
+        return createPotionStack(cauldron, targetPotionItem, player, ItemStack.EMPTY);
+    }
+
+    public static ItemStack createPotionStack(CauldronState cauldron, Item targetPotionItem, @Nullable Player player, ItemStack source) {
         AlchemyEngine.BrewResult brew = cauldron.getBrewResult();
-        ItemStack bottle = PotionStackAdapter.createPotionStack(targetPotionItem, brew);
+        ItemStack bottle = PotionStackAdapter.createPotionStack(source, targetPotionItem, brew);
         if (!brew.isEmpty()) {
             unlockBrewDiscoveries(player, cauldron, brew.getBottleEffects());
         }

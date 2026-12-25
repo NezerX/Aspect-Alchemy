@@ -24,6 +24,18 @@
       "id": "rules",
       "type": "aspectalchemy:tipped_arrows_rules_page",
       "title": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.rules.title"
+    },
+    {
+      "id": "melee",
+      "type": "aspectalchemy:tipped_arrows_melee_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.title"
+    },
+    {
+      "id": "melee_notes",
+      "type": "modonomicon:text",
+      "title": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.title",
+      "show_title_separator": true,
+      "text": "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.text"
     }
   ],
   "background": "aspectalchemy:book/node/circle_gold"

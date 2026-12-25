@@ -30,6 +30,7 @@
       "id": "controls",
       "type": "modonomicon:text",
       "title": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.controls.title",
+      "show_title_separator": true,
       "text": "book.aspectalchemy.alchemists_guide.guide.fluid_flasks.controls.text"
     },
     {

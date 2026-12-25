@@ -14,6 +14,7 @@ import net.minecraft.world.level.material.PushReaction;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.block.AspectCauldronBlock;
 import nezerx.aspectalchemy.block.AspectEmptyCauldronBlock;
+import nezerx.aspectalchemy.block.PlacedBottlesBlock;
 import nezerx.aspectalchemy.block.SpilledPotionBlock;
 
 import java.util.function.Function;
@@ -47,6 +48,19 @@ public class ModBlocks {
                     .replaceable()
                     .noOcclusion()
                     .strength(0.0F)
+                    .noLootTable()
+                    .pushReaction(PushReaction.POPPED))
+    );
+
+    public static final RegistrySupplier<Block> PLACED_BOTTLES = BLOCKS.register("placed_bottles",
+            () -> new PlacedBottlesBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(
+                            Registries.BLOCK,
+                            Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "placed_bottles")
+                    ))
+                    .noOcclusion()
+                    .instabreak()
+                    .lightLevel(PlacedBottlesBlock::lightLevelFor)
                     .noLootTable()
                     .pushReaction(PushReaction.POPPED))
     );

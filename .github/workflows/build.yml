@@ -36,5 +36,7 @@ jobs:
             neoforge/build/libs/*.jar
             !fabric/build/libs/*-dev-shadow.jar
             !fabric/build/libs/*-sources.jar
+            !fabric/build/libs/*-raw.jar
             !neoforge/build/libs/*-dev-shadow.jar
             !neoforge/build/libs/*-sources.jar
+            !neoforge/build/libs/*-raw.jar

@@ -14,9 +14,14 @@ import java.util.function.Consumer;
 public final class ClientDiscoveryCache {
     private static final Set<DiscoveryKey> DISCOVERED = new HashSet<>();
     private static final Set<Identifier> UNSEEN_ITEMS = new HashSet<>();
+    private static int version = 0;
     private static @Nullable Consumer<List<DiscoveryKey>> newDiscoveryListener;
 
     private ClientDiscoveryCache() {}
+
+    public static int getVersion() {
+        return version;
+    }
 
     public static void setNewDiscoveryListener(@Nullable Consumer<List<DiscoveryKey>> listener) {
         newDiscoveryListener = listener;
@@ -26,6 +31,7 @@ public final class ClientDiscoveryCache {
         DISCOVERED.clear();
         DISCOVERED.addAll(entries);
         UNSEEN_ITEMS.clear();
+        version++;
     }
 
     public static void addAll(Collection<DiscoveryKey> entries) {
@@ -37,8 +43,11 @@ public final class ClientDiscoveryCache {
                 UNSEEN_ITEMS.add(entry.itemId());
             }
         }
-        if (!newlyAdded.isEmpty() && newDiscoveryListener != null) {
-            newDiscoveryListener.accept(newlyAdded);
+        if (!newlyAdded.isEmpty()) {
+            version++;
+            if (newDiscoveryListener != null) {
+                newDiscoveryListener.accept(newlyAdded);
+            }
         }
     }
 
@@ -57,5 +66,6 @@ public final class ClientDiscoveryCache {
     public static void clear() {
         DISCOVERED.clear();
         UNSEEN_ITEMS.clear();
+        version++;
     }
 }

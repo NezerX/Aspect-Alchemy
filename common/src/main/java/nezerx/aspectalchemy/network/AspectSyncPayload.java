@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 
 import java.util.HashMap;
@@ -19,7 +20,8 @@ import java.util.Map;
 
 public record AspectSyncPayload(
         Map<Item, List<Holder<MobEffect>>> aspectMap,
-        Map<Holder<MobEffect>, Integer> namingWeights
+        Map<Holder<MobEffect>, Integer> namingWeights,
+        List<AlchemyEngine.OpposingPair> opposingPairs
 ) implements CustomPacketPayload {
 
     public static final Type<AspectSyncPayload> TYPE =
@@ -39,10 +41,18 @@ public record AspectSyncPayload(
                     ByteBufCodecs.VAR_INT
             );
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, AlchemyEngine.OpposingPair> OPPOSING_PAIR_CODEC =
+            StreamCodec.composite(
+                    Identifier.STREAM_CODEC, AlchemyEngine.OpposingPair::first,
+                    Identifier.STREAM_CODEC, AlchemyEngine.OpposingPair::second,
+                    AlchemyEngine.OpposingPair::new
+            );
+
     public static final StreamCodec<RegistryFriendlyByteBuf, AspectSyncPayload> STREAM_CODEC =
             StreamCodec.composite(
                     ASPECT_MAP_CODEC, AspectSyncPayload::aspectMap,
                     WEIGHTS_CODEC, AspectSyncPayload::namingWeights,
+                    OPPOSING_PAIR_CODEC.apply(ByteBufCodecs.list()), AspectSyncPayload::opposingPairs,
                     AspectSyncPayload::new
             );
 
@@ -52,6 +62,9 @@ public record AspectSyncPayload(
     }
 
     public static void handleClient(AspectSyncPayload payload, NetworkManager.PacketContext context) {
-        context.queue(() -> AspectAlchemyData.replaceAll(payload.aspectMap(), payload.namingWeights()));
+        context.queue(() -> {
+            AspectAlchemyData.replaceAll(payload.aspectMap(), payload.namingWeights());
+            AlchemyEngine.replaceOpposingPairs(payload.opposingPairs());
+        });
     }
 }

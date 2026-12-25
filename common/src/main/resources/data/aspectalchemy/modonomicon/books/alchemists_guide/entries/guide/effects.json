@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "id": "aspectalchemy:guide/effects",
+  "category": "aspectalchemy:guide",
+  "name": "book.aspectalchemy.alchemists_guide.guide.effects.name",
+  "description": "book.aspectalchemy.alchemists_guide.guide.effects.description",
+  "icon": "minecraft:glow_ink_sac",
+  "x": 2,
+  "y": -4,
+  "sort_number": 11,
+  "parents": [
+    {
+      "entry": "aspectalchemy:guide/discovery",
+      "draw_arrow": true,
+      "line_enabled": true
+    }
+  ],
+  "hide_while_locked": true,
+  "condition": {
+    "type": "aspectalchemy:advancement",
+    "advancement_id": "aspectalchemy:guide/picked_ingredient"
+  },
+  "pages": [
+    {
+      "id": "effects_left",
+      "type": "aspectalchemy:effect_catalog",
+      "side": "left",
+      "title": "book.aspectalchemy.alchemists_guide.guide.effects.page.title"
+    },
+    {
+      "id": "effects_right",
+      "type": "aspectalchemy:effect_catalog",
+      "side": "right",
+      "title": "book.aspectalchemy.alchemists_guide.guide.effects.page.ingredients_title"
+    }
+  ],
+  "background": "aspectalchemy:book/node/octagon_gold"
+}

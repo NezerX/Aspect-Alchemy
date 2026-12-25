@@ -9,7 +9,7 @@ version = "${version}"
 displayName = "Aspect Alchemy"
 authors = "NezerX"
 displayURL = "https://github.com/NezerX/Aspect-Alchemy"
-logoFile = "assets/aspectalchemy/icon.png"
+iconFile = "assets/aspectalchemy/icon.png"
 description = '''
 Brew unique potions by combining alchemical aspects of Minecraft items!
 '''
@@ -48,6 +48,20 @@ type = "optional"
 versionRange = "[0,)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.aspectalchemy]]
+modId = "jei"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.aspectalchemy]]
+modId = "roughlyenoughitems"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "CLIENT"
 
 [[mixins]]
 config = "aspectalchemy.mixins.json"

@@ -628,7 +628,7 @@ public final class SupplementariesCompat {
             if (!tryRemoveOneFromTank(tank, currentFluid, count)) {
                 return EventResult.pass();
             }
-            ItemStack filled = MultiUseFluidBottleItem.createFilledStack(targetBottle, 1);
+            ItemStack filled = MultiUseFluidBottleItem.createFilledStack(stack, targetBottle, 1);
             applyScoopedStack(player, hand, stack, filled);
             level.playSound(
                     null,
@@ -646,7 +646,7 @@ public final class SupplementariesCompat {
         if (stack.getItem() instanceof MultiUseFluidBottleItem heldBottle
                 && heldBottle.getFluidKind() == jarKind) {
             int sips = heldBottle.getSipsLeft(stack);
-            if (sips >= heldBottle.getMaxSips()) {
+            if (sips >= heldBottle.getMaxSips(stack)) {
                 return EventResult.pass();
             }
             if (level.isClientSide()) {

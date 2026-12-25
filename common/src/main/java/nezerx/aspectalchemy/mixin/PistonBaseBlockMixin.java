@@ -1,5 +1,7 @@
 package nezerx.aspectalchemy.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -8,12 +10,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import nezerx.aspectalchemy.alchemy.CauldronState;
+import nezerx.aspectalchemy.alchemy.PendingPistonMove;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -25,90 +25,69 @@ import java.util.Map;
 public abstract class PistonBaseBlockMixin {
 
     @Unique
-    private static final ThreadLocal<Deque<PendingMove>> ASPECTALCHEMY$PENDING_MOVES =
+    private static final ThreadLocal<Deque<PendingPistonMove>> ASPECTALCHEMY$PENDING_MOVES =
             ThreadLocal.withInitial(ArrayDeque::new);
 
-    @Inject(
-            method = "moveBlocks",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/piston/PistonStructureResolver;getToDestroy()Ljava/util/List;"
-            )
-    )
-    private void aspectalchemy$snapshotCauldronsBeforeMove(
+    @WrapMethod(method = "moveBlocks")
+    private boolean aspectalchemy$wrapMoveBlocks(
             Level level,
             BlockPos pos,
             Direction direction,
             boolean extending,
-            CallbackInfoReturnable<Boolean> cir
+            Operation<Boolean> original
     ) {
         if (!(level instanceof ServerLevel serverLevel)) {
-            return;
+            return original.call(level, pos, direction, extending);
         }
 
+        PendingPistonMove pending = null;
         PistonStructureResolver resolver = new PistonStructureResolver(level, pos, direction, extending);
-        if (!resolver.resolve()) {
-            return;
-        }
-        List<BlockPos> toPush = resolver.getToPush();
-        if (toPush.isEmpty()) {
-            return;
-        }
-
-        CauldronWorldSavedData data = CauldronWorldSavedData.get(serverLevel);
-        Map<BlockPos, CauldronState> snapshots = null;
-        for (BlockPos movedPos : toPush) {
-            if (!serverLevel.getBlockState(movedPos).is(Blocks.WATER_CAULDRON)) {
-                continue;
-            }
-            CauldronState state = data.get(movedPos);
-            if (state != null) {
-                if (snapshots == null) {
-                    snapshots = new HashMap<>();
+        if (resolver.resolve()) {
+            List<BlockPos> toPush = resolver.getToPush();
+            if (!toPush.isEmpty()) {
+                CauldronWorldSavedData data = CauldronWorldSavedData.get(serverLevel);
+                Map<BlockPos, CauldronState> snapshots = null;
+                for (BlockPos movedPos : toPush) {
+                    if (!serverLevel.getBlockState(movedPos).is(Blocks.WATER_CAULDRON)) {
+                        continue;
+                    }
+                    CauldronState state = data.get(movedPos);
+                    if (state != null) {
+                        if (snapshots == null) {
+                            snapshots = new HashMap<>();
+                        }
+                        snapshots.put(movedPos.immutable(), state.copy());
+                    }
                 }
-                snapshots.put(movedPos.immutable(), state.copy());
+                if (snapshots != null) {
+                    Direction moveDir = extending ? direction : direction.getOpposite();
+                    pending = new PendingPistonMove(serverLevel, pos.immutable(), moveDir, snapshots);
+                }
             }
         }
 
-        if (snapshots != null) {
-            Direction moveDir = extending ? direction : direction.getOpposite();
-            ASPECTALCHEMY$PENDING_MOVES.get().push(new PendingMove(serverLevel, pos.immutable(), moveDir, snapshots));
+        if (pending == null) {
+            return original.call(level, pos, direction, extending);
+        }
+
+        Deque<PendingPistonMove> stack = ASPECTALCHEMY$PENDING_MOVES.get();
+        stack.push(pending);
+        boolean moved = false;
+        try {
+            moved = original.call(level, pos, direction, extending);
+            return moved;
+        } finally {
+            if (!stack.isEmpty() && stack.peek() == pending) {
+                stack.pop();
+            } else {
+                stack.remove(pending);
+            }
+            if (stack.isEmpty()) {
+                ASPECTALCHEMY$PENDING_MOVES.remove();
+            }
+            if (moved) {
+                CauldronWorldSavedData.get(serverLevel).moveStates(serverLevel, pending.snapshots(), pending.moveDir());
+            }
         }
     }
-
-    @Inject(method = "moveBlocks", at = @At("RETURN"))
-    private void aspectalchemy$commitCauldronsAfterMove(
-            Level level,
-            BlockPos pos,
-            Direction direction,
-            boolean extending,
-            CallbackInfoReturnable<Boolean> cir
-    ) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        Deque<PendingMove> stack = ASPECTALCHEMY$PENDING_MOVES.get();
-        if (stack.isEmpty()) {
-            return;
-        }
-
-        PendingMove top = stack.peek();
-        if (top.level() != serverLevel || !top.pistonPos().equals(pos)) {
-            return;
-        }
-
-        stack.pop();
-        if (cir.getReturnValueZ()) {
-            CauldronWorldSavedData.get(serverLevel).moveStates(serverLevel, top.snapshots(), top.moveDir());
-        }
-    }
-
-    @Unique
-    private record PendingMove(
-            ServerLevel level,
-            BlockPos pistonPos,
-            Direction moveDir,
-            Map<BlockPos, CauldronState> snapshots
-    ) {}
 }

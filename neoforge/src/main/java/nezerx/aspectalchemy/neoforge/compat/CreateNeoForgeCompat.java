@@ -187,7 +187,7 @@ public final class CreateNeoForgeCompat {
             if (!resource.isEmpty() && !isValid(index, resource)) {
                 return 0L;
             }
-            return (long) CreateFluidBottleHelper.getMaxSipsForItem(currentStack().getItem()) * CreatePotionHelper.MB_PER_LEVEL;
+            return (long) CreateFluidBottleHelper.getMaxSipsForStack(currentStack()) * CreatePotionHelper.MB_PER_LEVEL;
         }
 
         @Override

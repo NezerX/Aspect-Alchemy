@@ -35,6 +35,16 @@
       "recipe_id_1": "aspectalchemy:glass_bottle_large",
       "title1": "book.aspectalchemy.alchemists_guide.guide.flask_craft.large.title",
       "text": "book.aspectalchemy.alchemists_guide.guide.flask_craft.large.text"
+    },
+    {
+      "id": "enchants",
+      "type": "aspectalchemy:bottle_enchants_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.flask_craft.enchants.title"
+    },
+    {
+      "id": "placed",
+      "type": "aspectalchemy:placed_bottles_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.flask_craft.placed.title"
     }
   ],
   "background": "aspectalchemy:book/node/octagon_gold"

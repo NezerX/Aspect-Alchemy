@@ -39,6 +39,11 @@ dependencies {
     compileOnly("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-fabric:${rootProject.modonomicon_version}") {
         transitive = false
     }
+    if (project.findProperty('withModonomicon') == 'true') {
+        runtimeOnly("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-fabric:${rootProject.modonomicon_version}") {
+            transitive = false
+        }
+    }
     implementation "maven.modrinth:jade:${rootProject.jade_version}+fabric"
 }
 

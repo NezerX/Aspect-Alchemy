@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "aspectalchemy:capacity",
+    "aspectalchemy:elongation",
+    "aspectalchemy:frugality",
+    "aspectalchemy:quick_sip"
+  ]
+}

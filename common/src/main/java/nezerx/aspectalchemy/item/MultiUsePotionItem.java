@@ -1,6 +1,7 @@
 package nezerx.aspectalchemy.item;
 
 import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +17,11 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -34,16 +39,35 @@ public class MultiUsePotionItem extends PotionItem {
         return maxSips;
     }
 
+    public int getMaxSips(ItemStack stack) {
+        return BottleEnchantmentHelper.getEffectiveMaxSips(stack, maxSips);
+    }
+
     public Item getEmptyBottle() {
         return emptyBottle.get();
     }
 
     public int getSipsLeft(ItemStack stack) {
-        return PotionStackAdapter.getSipsLeft(stack, maxSips);
+        return PotionStackAdapter.getSipsLeft(stack, getMaxSips(stack));
     }
 
     public void setSipsLeft(ItemStack stack, int sips) {
-        PotionStackAdapter.setSipsLeft(stack, sips, maxSips);
+        PotionStackAdapter.setSipsLeft(stack, sips, getMaxSips(stack));
+    }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return getSipsLeft(stack) < getMaxSips(stack);
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return Math.round(13.0F * getSipsLeft(stack) / Math.max(1, getMaxSips(stack)));
+    }
+
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return BottleEnchantmentHelper.getDrinkDuration(stack, super.getUseDuration(stack, entity));
     }
 
     @Override
@@ -55,11 +79,20 @@ public class MultiUsePotionItem extends PotionItem {
         }
 
         if (level instanceof ServerLevel serverLevel) {
+            float durationMultiplier = BottleEnchantmentHelper.getDurationMultiplier(stack);
             for (MobEffectInstance effect : PotionStackAdapter.getAllEffects(stack)) {
                 if (effect.getEffect().value().isInstantaneous()) {
                     effect.getEffect().value().applyInstantaneousEffect(serverLevel, player, player, user, effect.getAmplifier(), 1.0D);
                 } else {
-                    user.addEffect(new MobEffectInstance(effect));
+                    int duration = Math.max(1, Math.round(effect.getDuration() * durationMultiplier));
+                    user.addEffect(new MobEffectInstance(
+                            effect.getEffect(),
+                            duration,
+                            effect.getAmplifier(),
+                            effect.isAmbient(),
+                            effect.isVisible(),
+                            effect.showIcon()
+                    ));
                 }
             }
         }
@@ -67,17 +100,21 @@ public class MultiUsePotionItem extends PotionItem {
         if (player != null) {
             player.awardStat(Stats.ITEM_USED.get(this));
             if (!player.getAbilities().instabuild) {
-                int sips = getSipsLeft(stack) - 1;
-                if (sips <= 0) {
-                    stack.shrink(1);
-                    ItemStack empty = new ItemStack(emptyBottle.get());
-                    if (stack.isEmpty()) {
-                        return empty;
-                    } else if (!player.getInventory().add(empty)) {
-                        player.drop(empty, false, Prediction.SERVER_ONLY);
+                boolean preserved = !level.isClientSide()
+                        && BottleEnchantmentHelper.shouldPreserveSipOnDrink(stack, level.getRandom());
+                if (!preserved) {
+                    int sips = getSipsLeft(stack) - 1;
+                    if (sips <= 0) {
+                        ItemStack empty = BottleEnchantmentHelper.copyPreservedComponents(stack, new ItemStack(emptyBottle.get()));
+                        stack.shrink(1);
+                        if (stack.isEmpty()) {
+                            return empty;
+                        } else if (!player.getInventory().add(empty)) {
+                            player.drop(empty, false, Prediction.SERVER_ONLY);
+                        }
+                    } else {
+                        setSipsLeft(stack, sips);
                     }
-                } else {
-                    setSipsLeft(stack, sips);
                 }
             }
         }
@@ -87,10 +124,28 @@ public class MultiUsePotionItem extends PotionItem {
     }
 
     @Override
+    public Component getName(ItemStack stack) {
+        if (!stack.has(DataComponents.CUSTOM_NAME)) {
+            List<MobEffectInstance> effects = new ArrayList<>();
+            for (MobEffectInstance effect : PotionStackAdapter.getAllEffects(stack)) {
+                effects.add(effect);
+            }
+            if (!effects.isEmpty()) {
+                AlchemyEngine.BrewResult brew = AlchemyEngine.buildBrewResult(effects, null);
+                if (!brew.isEmpty()) {
+                    return brew.buildBrewName(false);
+                }
+            }
+        }
+        return super.getName(stack);
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltipDisplay, tooltip, flag);
         int sips = getSipsLeft(stack);
-        tooltip.accept(Component.translatable("item.aspectalchemy.tooltip.sips", sips, maxSips)
+        int effectiveMax = getMaxSips(stack);
+        tooltip.accept(Component.translatable("item.aspectalchemy.tooltip.sips", sips, effectiveMax)
                 .withStyle(style -> style.withColor(0xAAAAAA)));
     }
 }

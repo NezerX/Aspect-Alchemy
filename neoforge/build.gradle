@@ -43,7 +43,15 @@ dependencies {
     compileOnly("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-neoforge:${rootProject.modonomicon_version}") {
         transitive = false
     }
+    if (project.findProperty('withModonomicon') == 'true') {
+        runtimeOnly("com.klikli_dev:modonomicon-${rootProject.minecraft_version}-neoforge:${rootProject.modonomicon_version}") {
+            transitive = false
+        }
+    }
     implementation "maven.modrinth:jade:${rootProject.jade_version}+neoforge"
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-neoforge:${rootProject.rei_version}") {
+        transitive = false
+    }
 }
 
 processResources {

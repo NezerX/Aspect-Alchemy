@@ -96,7 +96,8 @@ public abstract class BookCategoryNodeScreenMixin {
             } finally {
                 extractor.disableScissor();
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Disabling BookCategoryNodeScreen star overlay after error", t);
             aspectalchemy$reflectionFailed = true;
         }
     }
@@ -138,6 +139,7 @@ public abstract class BookCategoryNodeScreenMixin {
                     ASPECTALCHEMY$STAR_CROSS[i] = rng.nextFloat() < 0.25f;
                 }
             } catch (Throwable t) {
+                AspectAlchemyMod.LOGGER.warn("[AspectAlchemy] Disabling BookCategoryNodeScreen reflection hook after initialization error", t);
                 aspectalchemy$reflectionFailed = true;
             } finally {
                 aspectalchemy$reflectionInitialized = true;

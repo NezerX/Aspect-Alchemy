@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "client": [
-    "BookCategoryNodeScreenMixin"
+    "BookCategoryNodeScreenMixin",
+    "BookEntryScreenMixin",
+    "GuiMultiblockRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0

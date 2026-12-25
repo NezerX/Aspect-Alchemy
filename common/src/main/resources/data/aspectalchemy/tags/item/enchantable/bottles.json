@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "aspectalchemy:glass_bottle_small",
+    "aspectalchemy:glass_bottle_medium",
+    "aspectalchemy:glass_bottle_large",
+    "aspectalchemy:potion_small",
+    "aspectalchemy:potion_medium",
+    "aspectalchemy:potion_large",
+    "aspectalchemy:water_bottle_small",
+    "aspectalchemy:water_bottle_medium",
+    "aspectalchemy:water_bottle_large",
+    "aspectalchemy:honey_bottle_small",
+    "aspectalchemy:honey_bottle_medium",
+    "aspectalchemy:honey_bottle_large",
+    "aspectalchemy:milk_bottle_small",
+    "aspectalchemy:milk_bottle_medium",
+    "aspectalchemy:milk_bottle_large",
+    "aspectalchemy:lava_bottle_large"
+  ]
+}

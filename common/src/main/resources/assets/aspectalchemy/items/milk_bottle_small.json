@@ -1,32 +1,83 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "minecraft:component",
-    "component": "aspectalchemy:sips_left",
+    "property": "minecraft:display_context",
     "cases": [
       {
-        "when": 1,
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand",
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
         "model": {
-          "type": "minecraft:model",
-          "model": "aspectalchemy:item/potion_small_one_sip",
-          "tints": [
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "aspectalchemy:sips_left",
+          "cases": [
             {
-              "type": "minecraft:constant",
-              "value": -329488
+              "when": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "aspectalchemy:item/bottle3d/bottle_small_empty"
+              }
+            },
+            {
+              "when": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "aspectalchemy:item/bottle3d/bottle_small_fill_2",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
             }
-          ]
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "aspectalchemy:item/bottle3d/bottle_small_fill_4",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -1
+              }
+            ]
+          }
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "aspectalchemy:item/potion_small",
-      "tints": [
+      "type": "minecraft:select",
+      "property": "minecraft:component",
+      "component": "aspectalchemy:sips_left",
+      "cases": [
         {
-          "type": "minecraft:constant",
-          "value": -329488
+          "when": 1,
+          "model": {
+            "type": "minecraft:model",
+            "model": "aspectalchemy:item/fluid_bright_small_one_sip",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -1
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "aspectalchemy:item/milk_bottle_small",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": -1
+          }
+        ]
+      }
     }
   }
 }

@@ -21,6 +21,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,9 +31,26 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class AspectReloadListener extends SimpleJsonResourceReloadListener<JsonElement> {
+    @FunctionalInterface
+    public interface PostResolveHook {
+        void apply(
+                Map<Item, List<Holder<MobEffect>>> aspects,
+                Map<Holder<MobEffect>, Integer> namingWeights,
+                List<AlchemyEngine.OpposingPair> opposingPairs
+        );
+    }
+
+    private static final List<PostResolveHook> POST_RESOLVE_HOOKS = new CopyOnWriteArrayList<>();
     private static volatile PendingSnapshot pendingSnapshot = PendingSnapshot.EMPTY;
+
+    public static void registerPostResolveHook(PostResolveHook hook) {
+        if (hook != null) {
+            POST_RESOLVE_HOOKS.add(hook);
+        }
+    }
 
     private record PendingRule(
             Identifier sourceFile,
@@ -226,7 +244,22 @@ public class AspectReloadListener extends SimpleJsonResourceReloadListener<JsonE
             }
         }
 
-        AspectAlchemyData.replaceAll(resolved, snapshot.namingWeights());
+        Map<Holder<MobEffect>, Integer> resolvedWeights = new LinkedHashMap<>(snapshot.namingWeights());
+        List<AlchemyEngine.OpposingPair> resolvedPairs = new ArrayList<>(AlchemyEngine.DEFAULT_OPPOSING_PAIRS);
+        if (resolveTags && !POST_RESOLVE_HOOKS.isEmpty()) {
+            for (PostResolveHook hook : POST_RESOLVE_HOOKS) {
+                try {
+                    hook.apply(resolved, resolvedWeights, resolvedPairs);
+                } catch (Exception e) {
+                    AspectAlchemyMod.LOGGER.error("[AspectAlchemy] Post-resolve aspect hook failed", e);
+                }
+            }
+        }
+
+        if (resolveTags) {
+            AlchemyEngine.replaceOpposingPairs(resolvedPairs);
+        }
+        AspectAlchemyData.replaceAll(resolved, resolvedWeights);
     }
 
     private static void applyRuleToItem(

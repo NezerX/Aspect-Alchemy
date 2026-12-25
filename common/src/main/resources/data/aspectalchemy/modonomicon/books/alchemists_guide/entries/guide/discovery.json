@@ -30,7 +30,20 @@
       "id": "notes",
       "type": "modonomicon:text",
       "title": "book.aspectalchemy.alchemists_guide.guide.discovery.notes.title",
+      "show_title_separator": true,
       "text": "book.aspectalchemy.alchemists_guide.guide.discovery.notes.text"
+    },
+    {
+      "id": "insight",
+      "type": "aspectalchemy:insight_page",
+      "title": "book.aspectalchemy.alchemists_guide.guide.discovery.insight.title"
+    },
+    {
+      "id": "insight_notes",
+      "type": "modonomicon:text",
+      "title": "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.title",
+      "show_title_separator": true,
+      "text": "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text"
     }
   ],
   "background": "aspectalchemy:book/node/octagon_gold"

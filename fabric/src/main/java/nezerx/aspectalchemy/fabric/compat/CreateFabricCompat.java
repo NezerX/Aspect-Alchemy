@@ -195,7 +195,7 @@ public final class CreateFabricCompat {
 
         @Override
         public long getCapacity() {
-            return CreateFluidBottleHelper.getMaxSipsForItem(currentStack().getItem()) * DROPLETS_PER_LEVEL;
+            return CreateFluidBottleHelper.getMaxSipsForStack(currentStack()) * DROPLETS_PER_LEVEL;
         }
     }
 

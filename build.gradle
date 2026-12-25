@@ -39,6 +39,21 @@ subprojects {
                 includeGroup 'com.klikli_dev'
             }
         }
+        maven {
+            name = 'Jared'
+            url = 'https://maven.blamejared.com'
+            content {
+                includeGroup 'mezz.jei'
+            }
+        }
+        maven {
+            name = 'Shedaniel'
+            url = 'https://maven.shedaniel.me/'
+            content {
+                includeGroup 'me.shedaniel'
+                includeGroup 'me.shedaniel.cloth'
+            }
+        }
     }
 
     loom {

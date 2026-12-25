@@ -1,58 +1,87 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "minecraft:component",
-    "component": "aspectalchemy:sips_left",
+    "property": "minecraft:display_context",
     "cases": [
       {
-        "when": 1,
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand",
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
         "model": {
-          "type": "minecraft:model",
-          "model": "aspectalchemy:item/potion_large_one_sip",
-          "tints": [
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "aspectalchemy:sips_left",
+          "cases": [
             {
-              "type": "minecraft:constant",
-              "value": -38380
-            }
-          ]
-        }
-      },
-      {
-        "when": 2,
-        "model": {
-          "type": "minecraft:model",
-          "model": "aspectalchemy:item/potion_large_two_sips",
-          "tints": [
+              "when": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "aspectalchemy:item/bottle3d/bottle_large_empty"
+              }
+            },
             {
-              "type": "minecraft:constant",
-              "value": -38380
-            }
-          ]
-        }
-      },
-      {
-        "when": 3,
-        "model": {
-          "type": "minecraft:model",
-          "model": "aspectalchemy:item/potion_large_three_sips",
-          "tints": [
+              "when": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "aspectalchemy:item/bottle3d/bottle_large_lava_fill_1"
+              }
+            },
             {
-              "type": "minecraft:constant",
-              "value": -38380
+              "when": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "aspectalchemy:item/bottle3d/bottle_large_lava_fill_2"
+              }
+            },
+            {
+              "when": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "aspectalchemy:item/bottle3d/bottle_large_lava_fill_3"
+              }
             }
-          ]
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "aspectalchemy:item/bottle3d/bottle_large_lava_fill_4"
+          }
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "aspectalchemy:item/potion_large",
-      "tints": [
+      "type": "minecraft:select",
+      "property": "minecraft:component",
+      "component": "aspectalchemy:sips_left",
+      "cases": [
         {
-          "type": "minecraft:constant",
-          "value": -38380
+          "when": 1,
+          "model": {
+            "type": "minecraft:model",
+            "model": "aspectalchemy:item/lava_large_one_sip"
+          }
+        },
+        {
+          "when": 2,
+          "model": {
+            "type": "minecraft:model",
+            "model": "aspectalchemy:item/lava_large_two_sips"
+          }
+        },
+        {
+          "when": 3,
+          "model": {
+            "type": "minecraft:model",
+            "model": "aspectalchemy:item/lava_large_three_sips"
+          }
         }
-      ]
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "aspectalchemy:item/lava_bottle_large"
+      }
     }
   }
 }

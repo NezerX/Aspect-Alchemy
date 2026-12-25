@@ -8,6 +8,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.effect.MobEffectInstance;
 import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.alchemy.CoatedOilData;
+import nezerx.aspectalchemy.item.GuideBookmark;
 
 import java.util.List;
 
@@ -28,6 +30,22 @@ public class ModDataComponents {
                     DataComponentType.<List<MobEffectInstance>>builder()
                             .persistent(MobEffectInstance.CODEC.listOf())
                             .networkSynchronized(MobEffectInstance.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                            .build()
+            );
+
+    public static final RegistrySupplier<DataComponentType<CoatedOilData>> COATED_OIL =
+            DATA_COMPONENTS.register("coated_oil", () ->
+                    DataComponentType.<CoatedOilData>builder()
+                            .persistent(CoatedOilData.CODEC)
+                            .networkSynchronized(CoatedOilData.STREAM_CODEC)
+                            .build()
+            );
+
+    public static final RegistrySupplier<DataComponentType<GuideBookmark>> GUIDE_BOOKMARK =
+            DATA_COMPONENTS.register("guide_bookmark", () ->
+                    DataComponentType.<GuideBookmark>builder()
+                            .persistent(GuideBookmark.CODEC)
+                            .networkSynchronized(GuideBookmark.STREAM_CODEC)
                             .build()
             );
 

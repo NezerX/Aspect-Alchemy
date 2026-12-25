@@ -10,13 +10,13 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import nezerx.aspectalchemy.alchemy.DisabledBrewingSlot;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -109,29 +109,5 @@ public abstract class BrewingStandMenuMixin extends AbstractContainerMenu {
         }
         slot.onTake(player, stack);
         cir.setReturnValue(original);
-    }
-
-    @Unique
-    private static final class DisabledBrewingSlot extends Slot {
-        private DisabledBrewingSlot(Slot original) {
-            super(original.container, original.getContainerSlot(), original.x, original.y, original.getSection());
-            this.index = original.index;
-        }
-
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-            return false;
-        }
-
-        @Override
-        public boolean isActive() {
-            // Remain visible and extractable only if a legacy world still has an item in this slot.
-            return this.hasItem();
-        }
-
-        @Override
-        public int getMaxStackSize() {
-            return 0;
-        }
     }
 }

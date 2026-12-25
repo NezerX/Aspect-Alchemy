@@ -136,6 +136,89 @@
         "minecraft:slowness",
         "minecraft:resistance"
       ]
+    },
+    {
+      "item": "minecraft:glow_ink_sac",
+      "effects": [
+        "minecraft:blindness",
+        "minecraft:poison",
+        "minecraft:glowing",
+        "aspectalchemy:insight"
+      ]
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "effects": [
+        "aspectalchemy:insight",
+        "minecraft:night_vision",
+        "minecraft:levitation",
+        "minecraft:fire_resistance"
+      ]
+    },
+    {
+      "item": "minecraft:armadillo_scute",
+      "effects": [
+        "minecraft:infested",
+        "minecraft:resistance",
+        "minecraft:slowness"
+      ]
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "effects": [
+        "minecraft:oozing",
+        "minecraft:blindness",
+        "minecraft:invisibility",
+        "minecraft:water_breathing"
+      ]
+    },
+    {
+      "item": "minecraft:rabbit_hide",
+      "effects": [
+        "minecraft:weaving",
+        "minecraft:speed",
+        "minecraft:weakness"
+      ]
+    },
+    {
+      "item": "minecraft:goat_horn",
+      "effects": [
+        "minecraft:wind_charged",
+        "minecraft:haste",
+        "minecraft:glowing"
+      ]
+    },
+    {
+      "item": "minecraft:fire_charge",
+      "effects": [
+        "minecraft:wind_charged",
+        "minecraft:fire_resistance",
+        "minecraft:instant_damage"
+      ]
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "effects": [
+        "minecraft:wind_charged",
+        "minecraft:jump_boost",
+        "minecraft:levitation"
+      ]
+    },
+    {
+      "item": "minecraft:cobweb",
+      "effects": [
+        "minecraft:weaving",
+        "minecraft:weaving",
+        "minecraft:slowness"
+      ]
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "effects": [
+        "minecraft:oozing",
+        "minecraft:jump_boost",
+        "minecraft:slowness"
+      ]
     }
   ]
 }

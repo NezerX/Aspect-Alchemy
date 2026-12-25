@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.MultiUsePotionItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
@@ -137,6 +138,11 @@ public final class CreateFluidBottleHelper {
         return CreatePotionHelper.getMaxSipsForItem(item);
     }
 
+    public static int getMaxSipsForStack(ItemStack stack) {
+        int base = getMaxSipsForItem(stack.getItem());
+        return base > 0 ? BottleEnchantmentHelper.getEffectiveMaxSips(stack, base) : 0;
+    }
+
     public static ItemStack applyFillToFluidBottle(ItemStack container, Fluid incomingFluid) {
         MultiUseFluidBottleItem.FluidKind kind = getFluidKind(incomingFluid);
         if (kind == null) {
@@ -148,7 +154,7 @@ public final class CreateFluidBottleHelper {
                 return ItemStack.EMPTY;
             }
             int sips = held.getSipsLeft(container);
-            if (sips >= held.getMaxSips()) {
+            if (sips >= held.getMaxSips(container)) {
                 return ItemStack.EMPTY;
             }
             ItemStack result = container.copyWithCount(1);
@@ -158,7 +164,7 @@ public final class CreateFluidBottleHelper {
         if (PotionStackAdapter.isEmptyMultiUseBottle(container)) {
             Item filledItem = resolveFilledBottleItem(kind, item);
             if (filledItem instanceof MultiUseFluidBottleItem target) {
-                return MultiUseFluidBottleItem.createFilledStack(target, 1);
+                return MultiUseFluidBottleItem.createFilledStack(container, target, 1);
             }
         }
         return ItemStack.EMPTY;
@@ -173,7 +179,7 @@ public final class CreateFluidBottleHelper {
             return ItemStack.EMPTY;
         }
         if (sips == 1) {
-            return new ItemStack(held.getEmptyBottle());
+            return BottleEnchantmentHelper.copyPreservedComponents(container, new ItemStack(held.getEmptyBottle()));
         }
         ItemStack result = container.copyWithCount(1);
         held.setSipsLeft(result, sips - 1);

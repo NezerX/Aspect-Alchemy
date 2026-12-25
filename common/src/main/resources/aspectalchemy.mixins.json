@@ -6,7 +6,19 @@
   "minVersion": "0.8",
   "client": [
     "BlockClientMixin",
-    "BrewingStandScreenMixin"
+    "BrewingStandScreenMixin",
+    "CreativeModeInventoryScreenMixin",
+    "EnchantmentOptionButtonMixin",
+    "EnchantmentScreenMixin",
+    "FirstPersonHandsAndItemsRendererMixin",
+    "GameRendererAccessor",
+    "GuiGraphicsMixin",
+    "GuiRendererMixin",
+    "ItemInHandLayerMixin",
+    "KeyMappingAccessor",
+    "LecternRendererMixin",
+    "LecternRenderStateMixin",
+    "LevelRendererMixin"
   ],
   "mixins": [
     "AbstractCauldronBlockMixin",
@@ -17,11 +29,16 @@
     "BrewingStandMenuMixin",
     "BrewingStandMenuPotionSlotMixin",
     "DispenserBlockMixin",
+    "EnchantmentMenuMixin",
     "FurnaceFuelSlotMixin",
     "LayeredCauldronBlockMixin",
+    "LecternBlockEntityMixin",
+    "LecternBlockMixin",
     "LivingEntityMixin",
     "PistonBaseBlockMixin",
+    "PlayerMixin",
     "PotionFluidHandlerMixin",
+    "ServerPlayerGameModeMixin",
     "WaterCauldronInteractionMixin"
   ],
   "injectors": {

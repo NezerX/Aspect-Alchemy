@@ -40,7 +40,7 @@ public final class AlchemyEngine {
     public record OpposingPair(Identifier first, Identifier second) {}
 
     private static final int MAX_INSTABILITY_ROLLS = 3;
-    private static final List<OpposingPair> OPPOSING_PAIRS = List.of(
+    public static final List<OpposingPair> DEFAULT_OPPOSING_PAIRS = List.of(
             new OpposingPair(Identifier.withDefaultNamespace("speed"), Identifier.withDefaultNamespace("slowness")),
             new OpposingPair(Identifier.withDefaultNamespace("strength"), Identifier.withDefaultNamespace("weakness")),
             new OpposingPair(Identifier.withDefaultNamespace("instant_health"), Identifier.withDefaultNamespace("instant_damage")),
@@ -51,17 +51,31 @@ public final class AlchemyEngine {
             new OpposingPair(Identifier.withDefaultNamespace("wither"), Identifier.withDefaultNamespace("regeneration")),
             new OpposingPair(Identifier.withDefaultNamespace("poison"), Identifier.withDefaultNamespace("regeneration"))
     );
-    private static final Map<Identifier, Set<Identifier>> OPPOSING_EFFECTS = buildOpposingEffects();
+    private static volatile List<OpposingPair> opposingPairs = DEFAULT_OPPOSING_PAIRS;
+    private static volatile Map<Identifier, Set<Identifier>> opposingEffects = buildOpposingEffects(DEFAULT_OPPOSING_PAIRS);
 
     private AlchemyEngine() {}
 
     public static List<OpposingPair> getOpposingPairs() {
-        return OPPOSING_PAIRS;
+        return opposingPairs;
     }
 
-    private static Map<Identifier, Set<Identifier>> buildOpposingEffects() {
+    public static synchronized void replaceOpposingPairs(List<OpposingPair> pairs) {
+        List<OpposingPair> immutablePairs = pairs == null ? List.of() : List.copyOf(pairs);
+        opposingPairs = immutablePairs;
+        opposingEffects = buildOpposingEffects(immutablePairs);
+    }
+
+    public static void resetOpposingPairsToDefault() {
+        replaceOpposingPairs(DEFAULT_OPPOSING_PAIRS);
+    }
+
+    private static Map<Identifier, Set<Identifier>> buildOpposingEffects(List<OpposingPair> pairs) {
         Map<Identifier, Set<Identifier>> map = new HashMap<>();
-        for (OpposingPair pair : OPPOSING_PAIRS) {
+        for (OpposingPair pair : pairs) {
+            if (pair == null || pair.first() == null || pair.second() == null) {
+                continue;
+            }
             map.computeIfAbsent(pair.first(), k -> new HashSet<>()).add(pair.second());
             map.computeIfAbsent(pair.second(), k -> new HashSet<>()).add(pair.first());
         }
@@ -102,7 +116,7 @@ public final class AlchemyEngine {
         for (MobEffectInstance neutralizerEffect : neutralizerEffects) {
             Identifier neutralizerId = BuiltInRegistries.MOB_EFFECT.getKey(neutralizerEffect.getEffect().value());
             if (neutralizerId == null) continue;
-            Set<Identifier> opposing = OPPOSING_EFFECTS.get(neutralizerId);
+            Set<Identifier> opposing = opposingEffects.get(neutralizerId);
             boolean matchedAny = false;
             if (opposing != null) {
                 int level = neutralizerEffect.getAmplifier() + 1;

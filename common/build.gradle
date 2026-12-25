@@ -15,4 +15,16 @@ dependencies {
         transitive = false
     }
     compileOnly "maven.modrinth:jade:${rootProject.jade_version}+fabric"
+    compileOnly("mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}") {
+        transitive = false
+    }
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api:${rootProject.rei_version}") {
+        transitive = false
+    }
+    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin:${rootProject.rei_version}") {
+        transitive = false
+    }
+    compileOnly("me.shedaniel.cloth:basic-math:0.6.0") {
+        transitive = false
+    }
 }

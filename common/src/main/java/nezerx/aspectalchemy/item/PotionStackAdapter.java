@@ -17,10 +17,12 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.alchemy.AlchemyEngine;
+import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.init.ModDataComponents;
 import nezerx.aspectalchemy.init.ModItems;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,11 +39,16 @@ public final class PotionStackAdapter {
     private PotionStackAdapter() {}
 
     public static ItemStack createPotionStack(Item targetPotionItem, AlchemyEngine.BrewResult brew) {
+        return createPotionStack(ItemStack.EMPTY, targetPotionItem, brew);
+    }
+
+    public static ItemStack createPotionStack(ItemStack source, Item targetPotionItem, AlchemyEngine.BrewResult brew) {
         ItemStack bottle = new ItemStack(targetPotionItem);
+        BottleEnchantmentHelper.copyPreservedComponents(source, bottle);
         if (brew.isEmpty()) return bottle;
 
         if (targetPotionItem instanceof MultiUsePotionItem multiPotion) {
-            setSipsLeft(bottle, 1, multiPotion.getMaxSips());
+            setSipsLeft(bottle, 1, multiPotion.getMaxSips(bottle));
         }
 
         PotionContents contents = new PotionContents(
@@ -59,10 +66,26 @@ public final class PotionStackAdapter {
         ItemStack arrow = new ItemStack(Items.TIPPED_ARROW, count);
         if (brew.isEmpty()) return arrow;
 
+        List<MobEffectInstance> scaledEffects = new ArrayList<>(brew.activeEffects().size());
+        for (MobEffectInstance eff : brew.activeEffects()) {
+            if (eff.getEffect().value().isInstantaneous()) {
+                scaledEffects.add(new MobEffectInstance(eff));
+            } else {
+                scaledEffects.add(new MobEffectInstance(
+                        eff.getEffect(),
+                        Math.max(1, eff.mapDuration(d -> d / 8)),
+                        eff.getAmplifier(),
+                        eff.isAmbient(),
+                        eff.isVisible(),
+                        eff.showIcon()
+                ));
+            }
+        }
+
         PotionContents contents = new PotionContents(
                 Optional.empty(),
                 Optional.of(brew.waterColor()),
-                brew.activeEffects(),
+                scaledEffects,
                 Optional.empty()
         );
         arrow.set(DataComponents.POTION_CONTENTS, contents);

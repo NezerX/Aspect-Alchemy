@@ -3,33 +3,24 @@ package nezerx.aspectalchemy.compat.modonomicon;
 import com.klikli_dev.modonomicon.api.multiblock.Multiblock;
 import com.klikli_dev.modonomicon.client.gui.book.entry.BookEntryScreen;
 import com.klikli_dev.modonomicon.client.render.state.pip.GuiMultiblockRenderState;
-import com.klikli_dev.modonomicon.multiblock.DenseMultiblock;
-import com.klikli_dev.modonomicon.multiblock.matcher.DisplayOnlyMatcher;
-import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import nezerx.aspectalchemy.AspectAlchemyMod;
@@ -41,8 +32,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -68,22 +57,7 @@ final class GuidePageRenderUtils {
     static final FontDescription.Resource ALT_FONT_DESC =
             new FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
 
-    private static final SpriteId WATER_STILL_SPRITE =
-            new SpriteId(TextureAtlas.LOCATION_BLOCKS, Identifier.withDefaultNamespace("block/water_still"));
-
     private static final RandomSource RANDOM = RandomSource.create();
-
-    private static final Identifier INLINE_EMPTY_CAULDRON_ID =
-            Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "inline_empty_cauldron");
-    private static final Identifier INLINE_LAVA_CAULDRON_ID =
-            Identifier.fromNamespaceAndPath(AspectAlchemyMod.MOD_ID, "inline_lava_cauldron");
-
-    private static volatile Multiblock EMPTY_CAULDRON_MB;
-    private static volatile Multiblock LAVA_CAULDRON_MB;
-    private static final Map<BlockPos, BlockEntity> EMPTY_BE_CACHE = new HashMap<>();
-    private static final Set<BlockEntity> EMPTY_ERRORED_BE = new HashSet<>();
-    private static final Map<BlockPos, BlockEntity> LAVA_BE_CACHE = new HashMap<>();
-    private static final Set<BlockEntity> LAVA_ERRORED_BE = new HashSet<>();
 
     private static volatile boolean pipFieldsInit = false;
     private static volatile boolean pipFieldsFailed = false;
@@ -314,27 +288,13 @@ final class GuidePageRenderUtils {
             int centerY,
             int sizePx
     ) {
-        if (LAVA_CAULDRON_MB == null) {
-            Map<Character, com.klikli_dev.modonomicon.api.multiblock.StateMatcher> targets = new HashMap<>();
-            targets.put('0', new DisplayOnlyMatcher(Blocks.LAVA_CAULDRON.defaultBlockState()));
-            DenseMultiblock mb = new DenseMultiblock(new String[][]{{"0"}}, targets);
-            mb.setId(INLINE_LAVA_CAULDRON_ID);
-            LAVA_CAULDRON_MB = mb;
-        }
-        Pair<BlockPos, Collection<Multiblock.SimulateResult>> sim =
-                LAVA_CAULDRON_MB.simulate(null, BlockPos.ZERO, Rotation.NONE, true, false);
-        float scale = sizePx * 0.49f;
-        int pipCenterY = centerY + Math.round(0.317f * scale);
-        int half = Math.max(11, Math.round(1.22f * scale));
-        drawMultiblock3D(extractor, parentScreen, pageLeft, pageTop,
-                LAVA_CAULDRON_MB, sim.getSecond(), LAVA_BE_CACHE, LAVA_ERRORED_BE,
-                centerX - half, pipCenterY - half, centerX + half, pipCenterY + half, scale, 0.0f);
+        blitCachedCauldron(extractor, centerX, centerY, sizePx, CauldronIconCache.MODE_LAVA, 0);
     }
 
     /**
-     * Renders a 3D isometric cauldron via Modonomicon 26.4's native {@link GuiMultiblockRenderState}
-     * centered inside its slot and overlays a dynamically tinted {@code block/water_still} quad
-     * projected onto the exact upper inner rim ({@code y = 15/16}, {@code x/z = 2/16..14/16}).
+     * Renders a crisp, 100% opaque isometric cauldron using a cached Z-buffered texture built from
+     * vanilla {@code cauldron.json} geometry so liquid stays tucked strictly inside the rim and
+     * multiple cauldrons never collide on Fabric's single-instance PiP renderer.
      */
     static void drawTintedCauldron3D(
             GuiGraphicsExtractor extractor,
@@ -349,47 +309,26 @@ final class GuidePageRenderUtils {
             float pitchDeg,
             boolean showEmpty
     ) {
-        if (EMPTY_CAULDRON_MB == null) {
-            Map<Character, com.klikli_dev.modonomicon.api.multiblock.StateMatcher> targets = new HashMap<>();
-            targets.put('0', new DisplayOnlyMatcher(Blocks.CAULDRON.defaultBlockState()));
-            DenseMultiblock mb = new DenseMultiblock(new String[][]{{"0"}}, targets);
-            mb.setId(INLINE_EMPTY_CAULDRON_ID);
-            EMPTY_CAULDRON_MB = mb;
-        }
-        Pair<BlockPos, Collection<Multiblock.SimulateResult>> sim =
-                EMPTY_CAULDRON_MB.simulate(null, BlockPos.ZERO, Rotation.NONE, true, false);
-        // GuiMultiblockRenderer adds +45 deg internally to rotationTime and shifts the 1x1x1 block
-        // center +0.317*scale toward the top of its PiP box; compensate so the cauldron sits dead-center.
-        float rotTime = yawDeg - 45.0f;
-        float scale = sizePx * 0.49f;
-        int pipCenterY = centerY + Math.round(0.317f * scale);
-        int half = Math.max(11, Math.round(1.22f * scale));
-        drawMultiblock3D(extractor, parentScreen, pageLeft, pageTop,
-                EMPTY_CAULDRON_MB, sim.getSecond(), EMPTY_BE_CACHE, EMPTY_ERRORED_BE,
-                centerX - half, pipCenterY - half, centerX + half, pipCenterY + half, scale, rotTime);
+        int mode = showEmpty ? CauldronIconCache.MODE_EMPTY : CauldronIconCache.MODE_WATER;
+        blitCachedCauldron(extractor, centerX, centerY, sizePx, mode, argbColor);
+    }
 
-        if (!showEmpty) {
-            // Inset the water quad ~12.5% inside the 2/16..14/16 rim and nudge slightly upward
-            // so the bottom corner never overlaps the dark front rim edge at small or large sizes.
-            float waterCenterY = centerY - 0.415f * scale;
-            float spriteScale = (0.328f * scale) / 8.0f;
-            int alpha = ((argbColor >> 24) & 0xFF) == 0 ? 235 : ((argbColor >> 24) & 0xFF);
-            int tint = (alpha << 24) | (argbColor & 0x00FFFFFF);
-            extractor.nextStratum();
-            Matrix3x2fStack pose = extractor.pose();
-            pose.pushMatrix();
-            pose.translate(centerX, waterCenterY);
-            pose.scale(1.0f, 0.50f);
-            pose.rotate((float) Math.toRadians(-yawDeg));
-            pose.scale(spriteScale, spriteScale);
-            TextureAtlasSprite sprite = extractor.getSprite(WATER_STILL_SPRITE);
-            if (sprite != null) {
-                extractor.blitSprite(GuiPipeline.TEXTURED, sprite, -8, -8, 16, 16, tint);
-            } else {
-                extractor.fill(-8, -8, 8, 8, tint);
-            }
-            pose.popMatrix();
+    private static void blitCachedCauldron(
+            GuiGraphicsExtractor extractor,
+            int centerX,
+            int centerY,
+            int sizePx,
+            int mode,
+            int argbColor
+    ) {
+        Identifier texId = CauldronIconCache.getOrCreate(mode, argbColor);
+        if (texId == null) {
+            return;
         }
+        int drawSize = Math.max(12, Math.round(sizePx * 1.12F));
+        int half = drawSize / 2;
+        extractor.blit(texId, centerX - half, centerY - half, centerX - half + drawSize, centerY - half + drawSize,
+                0.0F, 1.0F, 0.0F, 1.0F);
     }
 
     static boolean isHovered(int mouseX, int mouseY, int x, int y, int width, int height) {

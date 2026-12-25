@@ -52,6 +52,14 @@ public final class ModonomiconCompat {
         OpposingPairsPage.PAGE_TYPE = BookPageTypeRegistry.register(OpposingPairsPage.TYPE, OpposingPairsPage.CODEC, OpposingPairsPage.STREAM_CODEC);
         DispenserRulesPage.PAGE_TYPE = BookPageTypeRegistry.register(DispenserRulesPage.TYPE, DispenserRulesPage.CODEC, DispenserRulesPage.STREAM_CODEC);
         HoppersPistonsPage.PAGE_TYPE = BookPageTypeRegistry.register(HoppersPistonsPage.TYPE, HoppersPistonsPage.CODEC, HoppersPistonsPage.STREAM_CODEC);
+        BattleOilFlowPage.PAGE_TYPE = BookPageTypeRegistry.register(BattleOilFlowPage.TYPE, BattleOilFlowPage.CODEC, BattleOilFlowPage.STREAM_CODEC);
+        BattleOilRulesPage.PAGE_TYPE = BookPageTypeRegistry.register(BattleOilRulesPage.TYPE, BattleOilRulesPage.CODEC, BattleOilRulesPage.STREAM_CODEC);
+        BottleEnchantsPage.PAGE_TYPE = BookPageTypeRegistry.register(BottleEnchantsPage.TYPE, BottleEnchantsPage.CODEC, BottleEnchantsPage.STREAM_CODEC);
+        PlacedBottlesPage.PAGE_TYPE = BookPageTypeRegistry.register(PlacedBottlesPage.TYPE, PlacedBottlesPage.CODEC, PlacedBottlesPage.STREAM_CODEC);
+        InsightPage.PAGE_TYPE = BookPageTypeRegistry.register(InsightPage.TYPE, InsightPage.CODEC, InsightPage.STREAM_CODEC);
+        TippedArrowsMeleePage.PAGE_TYPE = BookPageTypeRegistry.register(TippedArrowsMeleePage.TYPE, TippedArrowsMeleePage.CODEC, TippedArrowsMeleePage.STREAM_CODEC);
+        WorldHeatPage.PAGE_TYPE = BookPageTypeRegistry.register(WorldHeatPage.TYPE, WorldHeatPage.CODEC, WorldHeatPage.STREAM_CODEC);
+        EffectCatalogPage.PAGE_TYPE = BookPageTypeRegistry.register(EffectCatalogPage.TYPE, EffectCatalogPage.CODEC, EffectCatalogPage.STREAM_CODEC);
     }
 
     /**

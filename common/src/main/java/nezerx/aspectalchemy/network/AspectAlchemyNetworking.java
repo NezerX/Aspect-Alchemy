@@ -7,14 +7,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
+import nezerx.aspectalchemy.alchemy.AlchemyEngine;
 import nezerx.aspectalchemy.alchemy.CauldronVisualState;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
 import nezerx.aspectalchemy.data.DiscoverySavedData;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class AspectAlchemyNetworking {
     private AspectAlchemyNetworking() {}
@@ -39,6 +43,18 @@ public final class AspectAlchemyNetworking {
                     CauldronSyncPayload.STREAM_CODEC,
                     CauldronSyncPayload::handleClient
             );
+            NetworkManager.registerReceiver(
+                    NetworkManager.Side.S2C,
+                    EnchantmentPreviewPayload.TYPE,
+                    EnchantmentPreviewPayload.STREAM_CODEC,
+                    EnchantmentPreviewPayload::handleClient
+            );
+            NetworkManager.registerReceiver(
+                    NetworkManager.Side.S2C,
+                    OpenLecternGuidePayload.TYPE,
+                    OpenLecternGuidePayload.STREAM_CODEC,
+                    OpenLecternGuidePayload::handleClient
+            );
         } else {
             NetworkManager.registerS2CPayloadType(
                     AspectSyncPayload.TYPE,
@@ -52,12 +68,32 @@ public final class AspectAlchemyNetworking {
                     CauldronSyncPayload.TYPE,
                     CauldronSyncPayload.STREAM_CODEC
             );
+            NetworkManager.registerS2CPayloadType(
+                    EnchantmentPreviewPayload.TYPE,
+                    EnchantmentPreviewPayload.STREAM_CODEC
+            );
+            NetworkManager.registerS2CPayloadType(
+                    OpenLecternGuidePayload.TYPE,
+                    OpenLecternGuidePayload.STREAM_CODEC
+            );
         }
         NetworkManager.registerReceiver(
                 NetworkManager.Side.C2S,
                 DiscoverGuideExamplePayload.TYPE,
                 DiscoverGuideExamplePayload.STREAM_CODEC,
                 DiscoverGuideExamplePayload::handleServer
+        );
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                PlaceBottlePayload.TYPE,
+                PlaceBottlePayload.STREAM_CODEC,
+                PlaceBottlePayload::handleServer
+        );
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                UpdateGuideBookmarkPayload.TYPE,
+                UpdateGuideBookmarkPayload.STREAM_CODEC,
+                UpdateGuideBookmarkPayload::handleServer
         );
     }
 
@@ -100,7 +136,7 @@ public final class AspectAlchemyNetworking {
     }
 
     public static void broadcastCauldronUpdate(ServerLevel level, BlockPos pos, CauldronVisualState state) {
-        List<ServerPlayer> players = level.players();
+        List<ServerPlayer> players = getTrackingPlayers(level, pos);
         if (players.isEmpty()) return;
         NetworkManager.sendToPlayers(
                 players,
@@ -109,7 +145,7 @@ public final class AspectAlchemyNetworking {
     }
 
     public static void broadcastCauldronRemoval(ServerLevel level, BlockPos pos) {
-        List<ServerPlayer> players = level.players();
+        List<ServerPlayer> players = getTrackingPlayers(level, pos);
         if (players.isEmpty()) return;
         NetworkManager.sendToPlayers(
                 players,
@@ -119,7 +155,14 @@ public final class AspectAlchemyNetworking {
 
     public static void broadcastCauldronRemovals(ServerLevel level, List<BlockPos> positions) {
         if (positions.isEmpty()) return;
-        List<ServerPlayer> players = level.players();
+        Set<ChunkPos> seenChunks = new HashSet<>();
+        Set<ServerPlayer> players = new HashSet<>();
+        for (BlockPos pos : positions) {
+            ChunkPos chunkPos = ChunkPos.containing(pos);
+            if (seenChunks.add(chunkPos)) {
+                players.addAll(level.getChunkSource().chunkMap.getPlayers(chunkPos, false));
+            }
+        }
         if (players.isEmpty()) return;
         NetworkManager.sendToPlayers(
                 players,
@@ -133,12 +176,29 @@ public final class AspectAlchemyNetworking {
             List<BlockPos> removals
     ) {
         if (updates.isEmpty() && removals.isEmpty()) return;
-        List<ServerPlayer> players = level.players();
+        Set<ChunkPos> seenChunks = new HashSet<>();
+        Set<ServerPlayer> players = new HashSet<>();
+        for (BlockPos pos : updates.keySet()) {
+            ChunkPos chunkPos = ChunkPos.containing(pos);
+            if (seenChunks.add(chunkPos)) {
+                players.addAll(level.getChunkSource().chunkMap.getPlayers(chunkPos, false));
+            }
+        }
+        for (BlockPos pos : removals) {
+            ChunkPos chunkPos = ChunkPos.containing(pos);
+            if (seenChunks.add(chunkPos)) {
+                players.addAll(level.getChunkSource().chunkMap.getPlayers(chunkPos, false));
+            }
+        }
         if (players.isEmpty()) return;
         NetworkManager.sendToPlayers(
                 players,
                 new CauldronSyncPayload(level.dimension().identifier(), false, Map.copyOf(updates), List.copyOf(removals))
         );
+    }
+
+    private static List<ServerPlayer> getTrackingPlayers(ServerLevel level, BlockPos pos) {
+        return level.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(pos), false);
     }
 
     public static void sendFullDiscoverySync(ServerPlayer player) {
@@ -152,10 +212,19 @@ public final class AspectAlchemyNetworking {
         NetworkManager.sendToPlayer(player, new DiscoverySyncPayload(false, List.copyOf(newlyUnlocked)));
     }
 
+    public static void sendEnchantmentPreview(ServerPlayer player, EnchantmentPreviewPayload payload) {
+        NetworkManager.sendToPlayer(player, payload);
+    }
+
+    public static void sendOpenLecternGuide(ServerPlayer player, OpenLecternGuidePayload payload) {
+        NetworkManager.sendToPlayer(player, payload);
+    }
+
     private static AspectSyncPayload createPayload() {
         return new AspectSyncPayload(
                 AspectAlchemyData.getAspectMap(),
-                AspectAlchemyData.getNamingWeights()
+                AspectAlchemyData.getNamingWeights(),
+                AlchemyEngine.getOpposingPairs()
         );
     }
 }

@@ -30,6 +30,9 @@ public final class AlchemyConfig {
     public boolean enableArmorInfusion = true;
     public boolean overrideAmendments = true;
     public String cauldronDyeingMode = "AUTO";
+    public boolean renderGuidePagesOnLectern = true;
+    public boolean renderGuidePagesInHand = true;
+    public boolean hideUndiscoveredInRecipeViewers = true;
 
     public static AlchemyConfig get() {
         return instance;
