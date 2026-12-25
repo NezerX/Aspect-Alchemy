@@ -10,6 +10,7 @@
     "CreativeModeInventoryScreenMixin",
     "EnchantmentScreenMixin",
     "GuiGraphicsMixin",
+    "ItemRendererMixin",
     "KeyMappingAccessor"
   ],
   "mixins": [

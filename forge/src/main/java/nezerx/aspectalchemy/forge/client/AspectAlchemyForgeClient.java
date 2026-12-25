@@ -1,12 +1,16 @@
 package nezerx.aspectalchemy.forge.client;
 
 import dev.architectury.platform.Platform;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ChunkRenderTypeSet;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -16,6 +20,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.AspectAlchemyClient;
+import nezerx.aspectalchemy.client.render.Bottle3DModelHelper;
 import nezerx.aspectalchemy.compat.modonomicon.ModonomiconClientCompat;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.init.ModBlocks;
@@ -25,8 +30,20 @@ import nezerx.aspectalchemy.init.ModItems;
 public final class AspectAlchemyForgeClient {
 
     @SubscribeEvent
+    public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+        for (ResourceLocation id : Bottle3DModelHelper.ALL_MODEL_IDS) {
+            event.register(id);
+        }
+    }
+
+    @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            Bottle3DModelHelper.setModelLookup(id -> {
+                var manager = Minecraft.getInstance().getModelManager();
+                BakedModel model = manager.getModel(id);
+                return (model != null && model != manager.getMissingModel()) ? model : null;
+            });
             AspectAlchemyClient.init();
             if (Platform.isModLoaded("modonomicon")) {
                 ModonomiconClientCompat.registerPageRenderers();

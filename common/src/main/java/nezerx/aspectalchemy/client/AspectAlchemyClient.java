@@ -253,6 +253,9 @@ public final class AspectAlchemyClient {
 
     public static int getFluidBottleItemColor(ItemStack stack, int tintIndex) {
         if (tintIndex == 0 && stack.getItem() instanceof MultiUseFluidBottleItem fluidBottle) {
+            if (fluidBottle.getFluidKind() == MultiUseFluidBottleItem.FluidKind.LAVA) {
+                return -1;
+            }
             return fluidBottle.getFluidKind().getTintColor();
         }
         return -1;
