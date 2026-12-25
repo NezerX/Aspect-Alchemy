@@ -36,6 +36,7 @@ import nezerx.aspectalchemy.init.ModRecipes;
 import nezerx.aspectalchemy.item.MultiUseFluidBottleItem;
 import nezerx.aspectalchemy.item.PotionStackAdapter;
 import nezerx.aspectalchemy.network.AspectAlchemyNetworking;
+import nezerx.aspectalchemy.network.UpdateGuideBookmarkPayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -93,7 +94,10 @@ public class AspectAlchemyMod {
         });
         PlayerEvent.PLAYER_RESPAWN.register((player, conqueredEnd) ->
                 CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel()));
-        PlayerEvent.PLAYER_QUIT.register(player -> PlacedBottleLayout.clearServerCooldown(player.getUUID()));
+        PlayerEvent.PLAYER_QUIT.register(player -> {
+            PlacedBottleLayout.clearServerCooldown(player.getUUID());
+            UpdateGuideBookmarkPayload.clearThrottle(player.getUUID());
+        });
         PlayerEvent.PICKUP_ITEM_POST.register((player, entity, stack) -> {
             if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty() && AspectAlchemyData.hasAspects(stack.getItem())) {
                 GuideAdvancements.grantPickedIngredient(serverPlayer);

@@ -46,6 +46,11 @@ public final class AspectAlchemyNetworking {
                     EnchantmentPreviewPayload.ID,
                     EnchantmentPreviewPayload::handleClient
             );
+            NetworkManager.registerReceiver(
+                    NetworkManager.Side.S2C,
+                    OpenLecternGuidePayload.ID,
+                    OpenLecternGuidePayload::handleClient
+            );
         });
         NetworkManager.registerReceiver(
                 NetworkManager.Side.C2S,
@@ -56,6 +61,11 @@ public final class AspectAlchemyNetworking {
                 NetworkManager.Side.C2S,
                 PlaceBottlePayload.ID,
                 PlaceBottlePayload::handleServer
+        );
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                UpdateGuideBookmarkPayload.ID,
+                UpdateGuideBookmarkPayload::handleServer
         );
     }
 
@@ -155,6 +165,10 @@ public final class AspectAlchemyNetworking {
 
     public static void sendEnchantmentPreview(ServerPlayer player, EnchantmentPreviewPayload payload) {
         sendToPlayer(player, EnchantmentPreviewPayload.ID, payload::encode);
+    }
+
+    public static void sendOpenLecternGuide(ServerPlayer player, OpenLecternGuidePayload payload) {
+        sendToPlayer(player, OpenLecternGuidePayload.ID, payload::encode);
     }
 
     public static void sendPlaceBottle(PlaceBottlePayload payload) {

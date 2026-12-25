@@ -11,7 +11,9 @@
     "EnchantmentScreenMixin",
     "GuiGraphicsMixin",
     "ItemRendererMixin",
-    "KeyMappingAccessor"
+    "KeyMappingAccessor",
+    "LecternRendererMixin",
+    "LevelRendererMixin"
   ],
   "mixins": [
     "AbstractCauldronBlockMixin",
@@ -26,6 +28,8 @@
     "EnchantmentMenuMixin",
     "FurnaceFuelSlotMixin",
     "LayeredCauldronBlockMixin",
+    "LecternBlockEntityMixin",
+    "LecternBlockMixin",
     "LivingEntityMixin",
     "PistonBaseBlockMixin",
     "PlayerMixin",

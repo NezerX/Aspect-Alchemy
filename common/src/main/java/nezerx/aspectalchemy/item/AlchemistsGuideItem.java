@@ -28,7 +28,8 @@ public class AlchemistsGuideItem extends Item {
 
         if (Platform.isModLoaded("modonomicon")) {
             if (level.isClientSide) {
-                ModonomiconCompat.openGuideClient();
+                nezerx.aspectalchemy.client.ClientGuideState.setActiveSource(null, hand);
+                ModonomiconCompat.openGuideAtBookmarkClient(GuideBookmark.get(stack));
             }
         } else if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             serverPlayer.displayClientMessage(

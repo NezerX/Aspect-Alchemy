@@ -41,6 +41,7 @@ import nezerx.aspectalchemy.block.PlacedBottleLayout;
 import nezerx.aspectalchemy.block.PlacedBottlesBlock;
 import nezerx.aspectalchemy.block.entity.AspectCauldronBlockEntity;
 import nezerx.aspectalchemy.block.entity.SpilledPotionBlockEntity;
+import nezerx.aspectalchemy.client.render.BookHandRenderer;
 import nezerx.aspectalchemy.client.render.PlacedBottlesBlockEntityRenderer;
 import nezerx.aspectalchemy.client.render.SpilledPotionBlockEntityRenderer;
 import nezerx.aspectalchemy.config.AlchemyConfig;
@@ -125,6 +126,7 @@ public final class AspectAlchemyClient {
                 ClientCauldronCache.tickDyeTransitions(level.dimension().location(), level.getGameTime()));
 
         ClientTickEvent.CLIENT_POST.register(mc -> {
+            ClientGuideState.tick(mc);
             if (mc.player != null && mc.level != null && !mc.isPaused()) {
                 spawnHeldOilParticles(mc.player, mc.player.getMainHandItem(), 1.0);
                 spawnHeldOilParticles(mc.player, mc.player.getOffhandItem(), -1.0);
@@ -138,6 +140,8 @@ public final class AspectAlchemyClient {
             ClientCauldronCache.clear();
             ClientEnchantmentPreviewCache.clear();
             CatalogHoverState.clearAll();
+            ClientGuideState.clear();
+            BookHandRenderer.clearCache();
         });
 
         ClientTooltipEvent.ITEM.register((stack, lines, tooltipFlag) -> {

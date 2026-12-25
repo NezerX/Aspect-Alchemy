@@ -76,4 +76,8 @@ public final class ModonomiconCompat {
     public static void openGuideClient() {
         EnvExecutor.runInEnv(Env.CLIENT, () -> ModonomiconClientCompat::openGuide);
     }
+
+    public static void openGuideAtBookmarkClient(nezerx.aspectalchemy.item.GuideBookmark bookmark) {
+        EnvExecutor.runInEnv(Env.CLIENT, () -> () -> ModonomiconClientCompat.openGuideAtBookmark(bookmark));
+    }
 }

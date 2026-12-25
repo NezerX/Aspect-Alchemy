@@ -4,6 +4,9 @@ import com.klikli_dev.modonomicon.client.gui.BookGuiManager;
 import com.klikli_dev.modonomicon.client.render.page.PageRendererRegistry;
 import net.minecraft.resources.ResourceLocation;
 import nezerx.aspectalchemy.AspectAlchemyMod;
+import nezerx.aspectalchemy.client.ClientGuideState;
+import nezerx.aspectalchemy.item.GuideBookmark;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Client-only isolated wrapper for Modonomicon 1.79.3 GUI and page renderer registration.
@@ -36,17 +39,22 @@ public final class ModonomiconClientCompat {
         PageRendererRegistry.registerPageRenderer(ModonomiconCompat.TIPPED_ARROWS_MELEE_PAGE, p -> new TippedArrowsMeleePageRenderer((SimpleTitledPage) p));
         PageRendererRegistry.registerPageRenderer(ModonomiconCompat.BOTTLE_ENCHANTS_PAGE, p -> new BottleEnchantsPageRenderer((SimpleTitledPage) p));
         PageRendererRegistry.registerPageRenderer(ModonomiconCompat.PLACED_BOTTLES_PAGE, p -> new PlacedBottlesPageRenderer((SimpleTitledPage) p));
+        ClientGuideState.registerSpreadBakery(new GuideSpreadBakery());
     }
 
     public static void openGuide() {
-        openBook(ModonomiconCompat.GUIDE_BOOK_ID);
+        openGuideAtBookmark(null);
     }
 
-    public static void openBook(ResourceLocation bookId) {
+    public static void openGuideAtBookmark(@Nullable GuideBookmark bookmark) {
         try {
-            BookGuiManager.get().openBook(bookId);
+            if (bookmark != null && bookmark.entryId() != null) {
+                BookGuiManager.get().openEntry(ModonomiconCompat.GUIDE_BOOK_ID, bookmark.entryId(), Math.max(0, bookmark.pageIndex()));
+            } else {
+                BookGuiManager.get().openBook(ModonomiconCompat.GUIDE_BOOK_ID);
+            }
         } catch (Throwable t) {
-            AspectAlchemyMod.LOGGER.error("Failed to open Modonomicon guide book {}", bookId, t);
+            AspectAlchemyMod.LOGGER.error("Failed to open Modonomicon guide book {}", ModonomiconCompat.GUIDE_BOOK_ID, t);
         }
     }
 }

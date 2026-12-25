@@ -12,6 +12,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -21,6 +22,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.client.AspectAlchemyClient;
 import nezerx.aspectalchemy.client.render.Bottle3DModelHelper;
+import nezerx.aspectalchemy.client.render.CauldronFloatingSignsRenderer;
 import nezerx.aspectalchemy.compat.modonomicon.ModonomiconClientCompat;
 import nezerx.aspectalchemy.config.AlchemyConfig;
 import nezerx.aspectalchemy.init.ModBlocks;
@@ -55,6 +57,15 @@ public final class AspectAlchemyForgeClient {
                         ChunkRenderTypeSet.union(existing, ChunkRenderTypeSet.of(RenderType.cutout(), RenderType.translucent()))
                 );
             }
+            MinecraftForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> {
+                if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+                    CauldronFloatingSignsRenderer.render(
+                            e.getCamera(),
+                            e.getPoseStack().last().pose(),
+                            e.getPartialTick()
+                    );
+                }
+            });
             MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.RightClickBlock e) -> {
                 if (e.getLevel().isClientSide && AspectAlchemyClient.tryInterceptBottlePlacement(
                         e.getEntity(), e.getHand(), e.getPos(), e.getFace(), e.getHitVec())) {
