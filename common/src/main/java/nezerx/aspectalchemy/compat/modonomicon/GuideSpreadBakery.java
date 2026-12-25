@@ -4,7 +4,9 @@ import com.klikli_dev.modonomicon.book.Book;
 import com.klikli_dev.modonomicon.book.entries.BookEntry;
 import com.klikli_dev.modonomicon.book.entries.ContentBookEntry;
 import com.klikli_dev.modonomicon.book.page.BookPage;
+import com.klikli_dev.modonomicon.client.gui.BookGuiManager;
 import com.klikli_dev.modonomicon.client.gui.book.BookContentScreen;
+import com.klikli_dev.modonomicon.client.gui.book.BookOverviewScreen;
 import com.klikli_dev.modonomicon.client.render.page.BookPageRenderer;
 import com.klikli_dev.modonomicon.client.render.page.PageRendererRegistry;
 import com.klikli_dev.modonomicon.data.BookDataManager;
@@ -122,8 +124,8 @@ final class GuideSpreadBakery implements ClientGuideState.SpreadBakeryBridge {
     }
 
     private static final class HeadlessSpreadScreen extends BookContentScreen {
-        HeadlessSpreadScreen(ContentBookEntry entry) {
-            super(null, entry);
+        HeadlessSpreadScreen(BookOverviewScreen parent, ContentBookEntry entry) {
+            super(parent, entry);
             this.width = SPREAD_LOGICAL_W;
             this.height = SPREAD_LOGICAL_H;
             this.bookLeft = 0;
@@ -268,6 +270,10 @@ final class GuideSpreadBakery implements ClientGuideState.SpreadBakeryBridge {
         boolean prevCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
 
         bakingNow = true;
+        ClientGuideState.setBakingSpread(true);
+        BookGuiManager guiManager = BookGuiManager.get();
+        BookEntry prevGuiEntry = guiManager.currentEntry;
+        BookContentScreen prevGuiContentScreen = guiManager.currentContentScreen;
         try {
             Book book = BookDataManager.get().getBook(GUIDE_BOOK_ID);
             if (book == null) {
@@ -289,7 +295,8 @@ final class GuideSpreadBakery implements ClientGuideState.SpreadBakeryBridge {
                 return;
             }
 
-            headless = new HeadlessSpreadScreen(contentEntry);
+            BookOverviewScreen dummyOverview = new BookOverviewScreen(book);
+            headless = new HeadlessSpreadScreen(dummyOverview, contentEntry);
 
             long nowMs = System.currentTimeMillis();
             evictIfNeeded(nowMs);
@@ -364,6 +371,9 @@ final class GuideSpreadBakery implements ClientGuideState.SpreadBakeryBridge {
             clear();
         } finally {
             bakingNow = false;
+            ClientGuideState.setBakingSpread(false);
+            guiManager.currentEntry = prevGuiEntry;
+            guiManager.currentContentScreen = prevGuiContentScreen;
             if (leftRenderer != null && headless != null) {
                 try { leftRenderer.onEndDisplayPage(headless); } catch (Throwable ignored) {}
             }

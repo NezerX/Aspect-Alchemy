@@ -65,16 +65,16 @@ public final class BattleOilHelper {
         public final Player attacker;
         public final ItemStack weapon;
         public final Entity directTarget;
-        public final CoatedOilData oil;
+        public final @Nullable CoatedOilData oil;
         public int chargesRemaining;
         public boolean changed;
 
-        public OilAttackContext(Player attacker, ItemStack weapon, Entity directTarget, CoatedOilData oil) {
+        public OilAttackContext(Player attacker, ItemStack weapon, Entity directTarget, @Nullable CoatedOilData oil) {
             this.attacker = attacker;
             this.weapon = weapon;
             this.directTarget = directTarget;
             this.oil = oil;
-            this.chargesRemaining = oil.charges();
+            this.chargesRemaining = oil != null ? oil.charges() : 0;
             this.changed = false;
         }
     }

@@ -169,6 +169,9 @@ public abstract class PlayerMixin {
             return;
         }
         CoatedOilData oil = ctx.oil;
+        if (oil == null) {
+            return;
+        }
         boolean hasInstant = oil.hasInstantEffect();
         boolean missingNonInstant = false;
         for (MobEffectInstance eff : oil.effects()) {

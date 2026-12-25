@@ -57,8 +57,17 @@ public final class ClientGuideState {
     private static float prevOpenProgress = 0.0F;
     private static float flipProgress = 0.0F;
     private static float prevFlipProgress = 0.0F;
+    private static boolean bakingSpread = false;
 
     private ClientGuideState() {}
+
+    public static boolean isBakingSpread() {
+        return bakingSpread;
+    }
+
+    public static void setBakingSpread(boolean baking) {
+        bakingSpread = baking;
+    }
 
     public static void registerSpreadBakery(@Nullable SpreadBakeryBridge bridge) {
         spreadBakeryBridge = bridge;

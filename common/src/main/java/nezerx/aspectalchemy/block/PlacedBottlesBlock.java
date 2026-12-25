@@ -194,6 +194,9 @@ public class PlacedBottlesBlock extends Block implements EntityBlock {
             Player player,
             BlockHitResult hit
     ) {
+        if (!player.mayInteract(level, pos)) {
+            return InteractionResult.PASS;
+        }
         if (!(level.getBlockEntity(pos) instanceof PlacedBottlesBlockEntity be)) {
             return InteractionResult.PASS;
         }

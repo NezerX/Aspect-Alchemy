@@ -49,6 +49,10 @@ public abstract class LecternBlockMixin {
 
         // Empty-hand Shift + RMB retrieves Biblos Alchemeia with its bookmark NBT intact
         if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
+            if (!player.mayInteract(level, pos)) {
+                cir.setReturnValue(InteractionResult.PASS);
+                return;
+            }
             if (!level.isClientSide) {
                 ItemStack taken = lectern.getBook().copy();
                 lectern.setBook(ItemStack.EMPTY);

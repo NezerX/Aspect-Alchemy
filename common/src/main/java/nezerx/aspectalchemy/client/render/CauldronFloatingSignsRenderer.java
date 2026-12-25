@@ -131,10 +131,10 @@ public final class CauldronFloatingSignsRenderer {
         drawCard(poseStack, buffers, -halfW, -halfH, halfW, halfH);
 
         float x0 = -totalW / 2.0F;
-        drawSolidQuad(poseStack, buffers, x0, -4.5F, x0 + swatchW, 4.5F, 0.05F, 0xFF000000 | rgb);
+        drawSolidQuad(poseStack, buffers, x0, -4.5F, x0 + swatchW, 4.5F, -0.05F, 0xFF000000 | rgb);
 
         poseStack.pushPose();
-        poseStack.translate(x0 + swatchW + gap, 4.0F, 0.08F);
+        poseStack.translate(x0 + swatchW + gap, 4.0F, -0.08F);
         poseStack.scale(1.0F, -1.0F, 1.0F);
         font.drawInBatch(
                 label, 0.0F, 0.0F, TEXT_LIGHT, false,
@@ -170,8 +170,8 @@ public final class CauldronFloatingSignsRenderer {
         float cursor = -totalW / 2.0F;
         for (ItemStack stack : ingredients) {
             poseStack.pushPose();
-            poseStack.translate(cursor + 6.5F, 0.0F, 0.12F);
-            poseStack.scale(12.0F, 12.0F, 0.5F);
+            poseStack.translate(cursor + 6.5F, 0.0F, -0.25F);
+            poseStack.scale(12.0F, 12.0F, 0.2F);
             mc.getItemRenderer().renderStatic(
                     stack, ItemDisplayContext.GUI, FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                     poseStack, buffers, mc.level, 0
@@ -181,7 +181,7 @@ public final class CauldronFloatingSignsRenderer {
         }
 
         if (dividerW > 0.0F) {
-            drawSolidQuad(poseStack, buffers, cursor + 2.5F, -6.0F, cursor + 3.5F, 6.0F, 0.05F, DIVIDER_COLOR);
+            drawSolidQuad(poseStack, buffers, cursor + 2.5F, -6.0F, cursor + 3.5F, 6.0F, -0.05F, DIVIDER_COLOR);
             cursor += dividerW;
         }
 
@@ -190,11 +190,11 @@ public final class CauldronFloatingSignsRenderer {
                     eff.effectId().getNamespace(),
                     "textures/mob_effect/" + eff.effectId().getPath() + ".png"
             );
-            drawTexturedQuad(poseStack, buffers, tex, cursor + 1.0F, -6.0F, cursor + 13.0F, 6.0F, 0.08F);
+            drawTexturedQuad(poseStack, buffers, tex, cursor + 1.0F, -6.0F, cursor + 13.0F, 6.0F, -0.08F);
             if (eff.amplifier() > 0) {
                 String num = RomanNumerals.format(Mth.clamp(eff.amplifier() + 1, 1, 10));
                 poseStack.pushPose();
-                poseStack.translate(cursor + 11.5F, -1.0F, 0.15F);
+                poseStack.translate(cursor + 11.5F, -1.0F, -0.15F);
                 poseStack.scale(0.65F, -0.65F, 1.0F);
                 font.drawInBatch(
                         num, -font.width(num) / 2.0F, 0.0F, TEXT_LIGHT, true,
@@ -207,7 +207,7 @@ public final class CauldronFloatingSignsRenderer {
 
         if (!timerStr.isEmpty()) {
             poseStack.pushPose();
-            poseStack.translate(cursor + 3.0F, 4.0F, 0.08F);
+            poseStack.translate(cursor + 3.0F, 4.0F, -0.08F);
             poseStack.scale(1.0F, -1.0F, 1.0F);
             font.drawInBatch(
                     timerStr, 0.0F, 0.0F, TEXT_TIMER, false,
@@ -229,10 +229,11 @@ public final class CauldronFloatingSignsRenderer {
         return INGREDIENT_BUFFER;
     }
 
-    private static void drawCard(PoseStack poseStack, MultiBufferSource buffers, float x0, float y0, float x1, float y1) {
+    private static void drawCard(PoseStack poseStack, MultiBufferSource.BufferSource buffers, float x0, float y0, float x1, float y1) {
         drawSolidQuad(poseStack, buffers, x0, y0, x1, y1, 0.0F, BG_COLOR);
-        drawSolidQuad(poseStack, buffers, x0, y1 - 1.0F, x1, y1, 0.02F, GOLD_TRIM);
-        drawSolidQuad(poseStack, buffers, x0, y0, x1, y0 + 1.0F, 0.02F, GOLD_TRIM);
+        drawSolidQuad(poseStack, buffers, x0, y1 - 1.0F, x1, y1, -0.02F, GOLD_TRIM);
+        drawSolidQuad(poseStack, buffers, x0, y0, x1, y0 + 1.0F, -0.02F, GOLD_TRIM);
+        buffers.endBatch(RenderType.textBackground());
     }
 
     private static void drawSolidQuad(
@@ -261,9 +262,9 @@ public final class CauldronFloatingSignsRenderer {
     ) {
         PoseStack.Pose pose = poseStack.last();
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(texture));
-        vc.vertex(pose.pose(), x0, y0, z).color(255, 255, 255, 255).uv(0.0F, 1.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(pose.normal(), 0.0F, 0.0F, 1.0F).endVertex();
-        vc.vertex(pose.pose(), x1, y0, z).color(255, 255, 255, 255).uv(1.0F, 1.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(pose.normal(), 0.0F, 0.0F, 1.0F).endVertex();
-        vc.vertex(pose.pose(), x1, y1, z).color(255, 255, 255, 255).uv(1.0F, 0.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(pose.normal(), 0.0F, 0.0F, 1.0F).endVertex();
-        vc.vertex(pose.pose(), x0, y1, z).color(255, 255, 255, 255).uv(0.0F, 0.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(pose.normal(), 0.0F, 0.0F, 1.0F).endVertex();
+        vc.vertex(pose.pose(), x0, y0, z).color(255, 255, 255, 255).uv(0.0F, 1.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(pose.normal(), 0.0F, 0.0F, -1.0F).endVertex();
+        vc.vertex(pose.pose(), x0, y1, z).color(255, 255, 255, 255).uv(0.0F, 0.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(pose.normal(), 0.0F, 0.0F, -1.0F).endVertex();
+        vc.vertex(pose.pose(), x1, y1, z).color(255, 255, 255, 255).uv(1.0F, 0.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(pose.normal(), 0.0F, 0.0F, -1.0F).endVertex();
+        vc.vertex(pose.pose(), x1, y0, z).color(255, 255, 255, 255).uv(1.0F, 1.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(pose.normal(), 0.0F, 0.0F, -1.0F).endVertex();
     }
 }
