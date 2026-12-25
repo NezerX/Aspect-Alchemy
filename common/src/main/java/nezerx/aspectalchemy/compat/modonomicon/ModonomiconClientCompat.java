@@ -17,6 +17,7 @@ public final class ModonomiconClientCompat {
 
     public static void registerPageRenderers() {
         PageRendererRegistry.registerPageRenderer(AspectCatalogPage.TYPE, p -> new AspectCatalogPageRenderer((AspectCatalogPage) p));
+        PageRendererRegistry.registerPageRenderer(EffectCatalogPage.TYPE, p -> new EffectCatalogPageRenderer((EffectCatalogPage) p));
         PageRendererRegistry.registerPageRenderer(CauldronBasicsPage.TYPE, p -> new CauldronBasicsPageRenderer((CauldronBasicsPage) p));
         PageRendererRegistry.registerPageRenderer(ResonanceExamplesPage.TYPE, p -> new ResonanceExamplesPageRenderer((ResonanceExamplesPage) p));
         PageRendererRegistry.registerPageRenderer(DiscoveryPage.TYPE, p -> new DiscoveryPageRenderer((DiscoveryPage) p));

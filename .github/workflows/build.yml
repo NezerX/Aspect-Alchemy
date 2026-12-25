@@ -38,4 +38,6 @@ jobs:
           name: Artifacts
           path: |
             fabric/build/libs/*.jar
+            !fabric/build/libs/*-raw.jar
             forge/build/libs/*.jar
+            !forge/build/libs/*-raw.jar

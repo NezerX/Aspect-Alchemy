@@ -269,10 +269,10 @@
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight.veil": "Lifts script veil briefly",
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight.footer": "Temporary sight only.",
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.title": "Insight Notes",
-  "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text": "A draught of Insight unveils hidden enchantments on the enchanting table and temporarily lets you read ancient catalog script without permanently recording discoveries.\n\nIts bitter poison taint can be cleansed inside a Neutralizer before drinking.",
+  "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text": "Each level of Insight unveils one additional hidden enchantment on the enchanting table and deciphers one more line of ancient catalog script from bottom to top without permanently recording discoveries.\n\nIts bitter poison taint can be cleansed inside a Neutralizer before drinking.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.title": "Close Strikes",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.lost": "Lost",
-  "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule": "No bow required: strike up close for a mild blow that delivers the arrow's brew.",
+  "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule": "Stabbing directly with a tipped arrow deals light damage, inflicts 4s of its effect, and has a 50% chance to leave a plain arrow behind.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.footer": "Half return as plain arrows.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.title": "Close Notes",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.text": "Dipped arrows can be thrust directly by hand without drawing a bow. The blow is gentle, yet carries the brew upon the tip.\n\nHalf the time a clean arrow returns to your quiver or feet; the rest shatter on impact.",
@@ -295,5 +295,14 @@
   "item.minecraft.potion.effect.insight": "Potion of Insight",
   "item.minecraft.splash_potion.effect.insight": "Splash Potion of Insight",
   "item.minecraft.lingering_potion.effect.insight": "Lingering Potion of Insight",
-  "item.minecraft.tipped_arrow.effect.insight": "Arrow of Insight"
+  "item.minecraft.tipped_arrow.effect.insight": "Arrow of Insight",
+  "book.aspectalchemy.alchemists_guide.guide.effects.count": "%s discovered",
+  "book.aspectalchemy.alchemists_guide.guide.effects.description": "Look up discovered ingredients by effect.",
+  "book.aspectalchemy.alchemists_guide.guide.effects.name": "Effects",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.empty": "Discover aspects by brewing or studying reagents.",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.ingredients_title": "Ingredients",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.title": "Effects",
+  "book.aspectalchemy.alchemists_guide.guide.effects.toggle_to_list": "Switch to Ingredients",
+  "book.aspectalchemy.alchemists_guide.guide.list.toggle_to_effects": "Switch to Effects",
+  "category.aspectalchemy.cauldron_brewing": "Cauldron Brewing"
 }

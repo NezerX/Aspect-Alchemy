@@ -269,10 +269,10 @@
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight.veil": "Временно снимает покров",
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight.footer": "Лишь временный взор.",
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.title": "О прозрении",
-  "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text": "Глоток Прозрения открывает скрытые чары на столе зачарования и на время позволяет читать древние знаки каталога, не записывая открытия.\n\nПримесь яда можно очистить в Нейтрализаторе перед питьём.",
+  "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text": "Каждый уровень Прозрения открывает одно дополнительное скрытое зачарование на столе зачарований и расшифровывает ещё одну строку древнего шрифта в каталоге снизу вверх, не сохраняя открытие навсегда.\n\nГорький привкус яда можно очистить в Нейтрализаторе перед употреблением.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.title": "Ближний удар",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.lost": "Сломана",
-  "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule": "Без лука: лёгкий удар рукой передаёт эффект с наконечника.",
+  "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule": "Прямой удар стрелой с эффектом наносит лёгкий урон, накладывает 4 с её эффекта и с шансом 50% оставляет обычную стрелу.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.footer": "Половина возвращается чистыми.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.title": "О ближнем бое",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.text": "Пропитанной стрелой можно уколоть врага вручную без лука. Удар слабый, но переносит зелье с наконечника.\n\nВ половине случаев обычная стрела возвращается в колчан или под ноги; остальные ломаются.",
@@ -295,5 +295,14 @@
   "item.minecraft.potion.effect.insight": "Зелье Прозрения",
   "item.minecraft.splash_potion.effect.insight": "Взрывное зелье Прозрения",
   "item.minecraft.lingering_potion.effect.insight": "Туманное зелье Прозрения",
-  "item.minecraft.tipped_arrow.effect.insight": "Стрела Прозрения"
+  "item.minecraft.tipped_arrow.effect.insight": "Стрела Прозрения",
+  "book.aspectalchemy.alchemists_guide.guide.effects.count": "Открыто: %s",
+  "book.aspectalchemy.alchemists_guide.guide.effects.description": "Поиск открытых реагентов по эффекту.",
+  "book.aspectalchemy.alchemists_guide.guide.effects.name": "Эффекты",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.empty": "Откройте аспекты, варя зелья или изучая реагенты.",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.ingredients_title": "Реагенты",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.title": "Эффекты",
+  "book.aspectalchemy.alchemists_guide.guide.effects.toggle_to_list": "К реагентам",
+  "book.aspectalchemy.alchemists_guide.guide.list.toggle_to_effects": "К эффектам",
+  "category.aspectalchemy.cauldron_brewing": "Варка в котле"
 }

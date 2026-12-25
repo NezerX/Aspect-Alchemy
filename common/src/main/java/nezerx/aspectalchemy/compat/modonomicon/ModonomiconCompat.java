@@ -37,6 +37,7 @@ public final class ModonomiconCompat {
      */
     public static void registerLoaders() {
         LoaderRegistry.registerPageLoader(AspectCatalogPage.TYPE, AspectCatalogPage::fromJson, AspectCatalogPage::fromNetwork);
+        LoaderRegistry.registerPageLoader(EffectCatalogPage.TYPE, EffectCatalogPage::fromJson, EffectCatalogPage::fromNetwork);
         LoaderRegistry.registerPageLoader(CauldronBasicsPage.TYPE, CauldronBasicsPage::fromJson, CauldronBasicsPage::fromNetwork);
         LoaderRegistry.registerPageLoader(ResonanceExamplesPage.TYPE, ResonanceExamplesPage::fromJson, ResonanceExamplesPage::fromNetwork);
         LoaderRegistry.registerPageLoader(DiscoveryPage.TYPE, DiscoveryPage::fromJson, DiscoveryPage::fromNetwork);

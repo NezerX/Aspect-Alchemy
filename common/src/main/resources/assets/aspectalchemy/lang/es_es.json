@@ -269,10 +269,10 @@
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight.veil": "Alza el velo un momento",
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight.footer": "Solo visión pasajera.",
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.title": "Sobre perspicacia",
-  "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text": "Un sorbo de Perspicacia revela encantamientos ocultos en la mesa de encantamientos y permite leer temporalmente el catálogo sin registrar hallazgos.\n\nEl veneno puede limpiarse en el Neutralizador.",
+  "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text": "Cada nivel de Perspicacia revela un encantamiento oculto adicional en la mesa de encantamientos y descifra una línea más de la escritura antigua del catálogo de abajo arriba, sin guardarla de forma permanente.\n\nSu amargo veneno puede purificarse en el Neutralizador antes de beber.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.title": "Golpe corto",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.lost": "Perdida",
-  "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule": "Sin arco: un toque suave aplica el brebaje de la punta.",
+  "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule": "Clavar directamente una flecha con efecto inflige daño leve, aplica 4 s de su efecto y tiene un 50% de probabilidad de dejar una flecha normal.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.footer": "La mitad vuelve limpia.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.title": "Uso cercano",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.text": "Las flechas impregnadas pueden usarse a mano sin tensar el arco. El golpe es leve, pero entrega la poción.\n\nLa mitad de las veces vuelve una flecha común; el resto se rompe.",
@@ -295,5 +295,14 @@
   "item.minecraft.potion.effect.insight": "Poción de perspicacia",
   "item.minecraft.splash_potion.effect.insight": "Poción arrojadiza de perspicacia",
   "item.minecraft.lingering_potion.effect.insight": "Poción persistente de perspicacia",
-  "item.minecraft.tipped_arrow.effect.insight": "Flecha de perspicacia"
+  "item.minecraft.tipped_arrow.effect.insight": "Flecha de perspicacia",
+  "book.aspectalchemy.alchemists_guide.guide.effects.count": "%s descubiertos",
+  "book.aspectalchemy.alchemists_guide.guide.effects.description": "Busca ingredientes descubiertos por efecto.",
+  "book.aspectalchemy.alchemists_guide.guide.effects.name": "Efectos",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.empty": "Descubre aspectos elaborando o estudiando ingredientes.",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.ingredients_title": "Ingredientes",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.title": "Efectos",
+  "book.aspectalchemy.alchemists_guide.guide.effects.toggle_to_list": "Ir a Ingredientes",
+  "book.aspectalchemy.alchemists_guide.guide.list.toggle_to_effects": "Ir a Efectos",
+  "category.aspectalchemy.cauldron_brewing": "Preparación en caldero"
 }

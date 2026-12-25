@@ -34,9 +34,11 @@ Every ingredient possesses hidden status effects known as **"aspects."** Players
 | **Visuals** | Water color dynamically blends based on the status effects of added ingredients; breaking clean full cauldrons in Survival drops source blocks. |
 | **Absorption** | Players can stand inside the cauldron to apply effects instantly — no bottles needed. |
 | **Compatibility** | Full support for Glass Bottles, Buckets, 6-sided Dispensers, and optional integrations for Modonomicon (**Biblos Alchemeia**), Jade, Amendments, Create 0.5.1, Supplementaries, EMI, JEI, REI, and KubeJS 6. |
-| **Multi-Use Fluid Flasks** | 10 reusable flasks for Water, Honey, Milk, and Lava (`2`/`3`/`4` sips; Lava large-only, `5000` ticks/sip furnace fuel). `RMB` scoops/uses/drinks; `Shift+RMB` pours or places `4`-sip blocks; `Left Alt + RMB` places up to `4` bottles on flat blocks. |
-| **Insight & Bottle Enchantments** | Custom `aspectalchemy:insight` effect (Enchantment Table previews + temporary catalog deciphering) and 4 bottle enchantments: `Capacity`, `Elongation`, `Frugality`, and `Quick Sip`. |
-| **Melee Tipped Arrows & Battle Oil** | Stab with tipped arrows (`50%` plain arrow return) and coat swords/axes with brewed battle oil (up to `2` sips, blade bar, direct & Sweeping Edge hits). |
+| **Multi-Use Fluid Flasks** | 10 reusable flasks for Water, Honey, Milk, and Lava (`2`/`3`/`4` sips; Lava large-only, `5000` ticks/sip furnace fuel) with 3D held models (2D sprites in GUI/frames/ground). `RMB` scoops/uses/drinks; `Shift+RMB` pours or places `4`-sip blocks; `Left Alt + RMB` places up to `4` bottles on flat blocks. |
+| **Insight & Bottle Enchantments** | `Potion of Insight` (`aspectalchemy:insight`, level-scaled Enchantment Table previews + bottom-up temporary catalog deciphering) and 4 bottle enchantments: `Capacity`, `Elongation`, `Frugality`, and `Quick Sip`. |
+| **Biblos Alchemeia & Lecterns** | 12-node Modonomicon guidebook with `Ingredients ↔ Effects` reverse lookup, animated 3D book in hand, lectern placement with shared bookmark & live baked spreads, and floating cauldron signs while holding the book. |
+| **Melee Tipped Arrows & Battle Oil** | Stab with tipped arrows (`2.0F` dmg, `4s` effect, `50%` plain arrow return) and coat swords/axes with brewed battle oil (up to `2` sips, blade bar, direct & Sweeping Edge hits). |
+| **Creative Quality of Life** | `CreativePotionFilter` hides unobtainable vanilla potions across Creative tabs and EMI/JEI/REI sidebars, orders mod bottles beside vanilla counterparts, and adds a 4-size Creative potion picker. |
 | **Potion Neutralizer** | Dedicated Brewing Stand workflow for level-by-level effect neutralization at `2×` speed with furnace-like hopper routing and reloadable opposing pairs. |
 | **Heat-Free Dyeing & Flowing Spills** | Dye water cauldrons without heat with smooth color fades, plus flowing `1..8` sloped `spilled_potion` physics and dye staining. |
 

@@ -269,10 +269,10 @@
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight.veil": "Lüftet kurz die Schrift",
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight.footer": "Nur vorübergehende Sicht.",
   "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.title": "Über Einsicht",
-  "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text": "Ein Schluck Einsicht enthüllt verborgene Verzauberungen am Zaubertisch und macht alte Katalogschrift vorübergehend lesbar, ohne Entdeckungen festzuhalten.\n\nDer Giftanteil lässt sich im Neutralisator entfernen.",
+  "book.aspectalchemy.alchemists_guide.guide.discovery.insight_notes.text": "Jede Stufe Einsicht enthüllt eine weitere verborgene Verzauberung am Zaubertisch und entziffert von unten nach oben eine weitere Zeile alter Katalogschrift, ohne sie dauerhaft zu speichern.\n\nDer bittere Giftbeigeschmack lässt sich vor dem Trinken im Neutralisator entfernen.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.title": "Nahstoß",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.lost": "Verloren",
-  "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule": "Ohne Bogen: ein sanfter Stoß überträgt die Trankspitze.",
+  "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.rule": "Ein direkter Stich mit einem getränkten Pfeil verursacht leichten Schaden, wirkt 4 s lang und lässt zu 50% einen normalen Pfeil zurück.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee.footer": "Die Hälfte kehrt leer zurück.",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.title": "Nahkampfnotiz",
   "book.aspectalchemy.alchemists_guide.guide.tipped_arrows.melee_notes.text": "Getränkte Pfeile lassen sich auch ohne Bogen direkt führen. Der Stoß ist leicht, bringt aber den Sud ins Ziel.\n\nIn der Hälfte der Fälle bleibt ein schlichter Pfeil übrig; der Rest zerbricht.",
@@ -295,5 +295,14 @@
   "item.minecraft.potion.effect.insight": "Trank der Einsicht",
   "item.minecraft.splash_potion.effect.insight": "Wurftrank der Einsicht",
   "item.minecraft.lingering_potion.effect.insight": "Verweiltrank der Einsicht",
-  "item.minecraft.tipped_arrow.effect.insight": "Pfeil der Einsicht"
+  "item.minecraft.tipped_arrow.effect.insight": "Pfeil der Einsicht",
+  "book.aspectalchemy.alchemists_guide.guide.effects.count": "%s entdeckt",
+  "book.aspectalchemy.alchemists_guide.guide.effects.description": "Entdeckte Zutaten nach Effekt finden.",
+  "book.aspectalchemy.alchemists_guide.guide.effects.name": "Effekte",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.empty": "Entdecke Aspekte beim Brauen oder Studieren.",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.ingredients_title": "Zutaten",
+  "book.aspectalchemy.alchemists_guide.guide.effects.page.title": "Effekte",
+  "book.aspectalchemy.alchemists_guide.guide.effects.toggle_to_list": "Zu Zutaten wechseln",
+  "book.aspectalchemy.alchemists_guide.guide.list.toggle_to_effects": "Zu Effekten wechseln",
+  "category.aspectalchemy.cauldron_brewing": "Kesselbrauen"
 }
