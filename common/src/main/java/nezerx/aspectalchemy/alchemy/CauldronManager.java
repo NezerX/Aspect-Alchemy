@@ -39,6 +39,7 @@ import nezerx.aspectalchemy.block.SpilledPotionBlock;
 import nezerx.aspectalchemy.block.entity.SpilledPotionBlockEntity;
 import nezerx.aspectalchemy.client.ClientCauldronCache;
 import nezerx.aspectalchemy.config.AlchemyConfig;
+import nezerx.aspectalchemy.alchemy.BattleOilHelper;
 import nezerx.aspectalchemy.alchemy.BottleEnchantmentHelper;
 import nezerx.aspectalchemy.data.AspectAlchemyData;
 import nezerx.aspectalchemy.data.CauldronWorldSavedData;
@@ -85,7 +86,9 @@ public final class CauldronManager {
             List<MobEffectInstance> effects,
             boolean dyeSpill
     ) {}
+    private record PendingSourceDrop(BlockPos pos, boolean lava) {}
     private static final Map<ServerLevel, List<PendingSpill>> PENDING_SPILLS = new WeakHashMap<>();
+    private static final Map<ServerLevel, List<PendingSourceDrop>> PENDING_SOURCE_DROPS = new WeakHashMap<>();
 
     public static void spawnColoredParticles(
             ServerLevel level,
@@ -172,7 +175,9 @@ public final class CauldronManager {
     }
 
     public static int getHeatMultiplier(Level level, BlockPos pos) {
-        return getHeatMultiplier(level.getBlockState(pos.below()));
+        int belowHeat = getHeatMultiplier(level.getBlockState(pos.below()));
+        int realmHeat = level.dimensionType().ultraWarm() ? 1 : 0;
+        return Math.max(belowHeat, realmHeat);
     }
 
     public static boolean hasHeatSourceBelow(Level level, BlockPos pos) {
@@ -461,6 +466,23 @@ public final class CauldronManager {
             return InteractionResult.sidedSuccess(false);
         }
 
+        // 4b. Battle oil coating (#aspectalchemy:coatable_weapons) on completed brewed cauldron
+        if (BattleOilHelper.isCoatable(stack)
+                && cauldron != null
+                && !cauldron.hasLoadedDye()
+                && !cauldron.getActiveEffects().isEmpty()) {
+            AlchemyEngine.BrewResult brew = cauldron.getBrewResult();
+            List<MobEffectInstance> bottleEffects = brew.getBottleEffects();
+            if (!bottleEffects.isEmpty() && BattleOilHelper.applyOilSip(stack, bottleEffects, brew.waterColor(), 1.0F)) {
+                unlockBrewDiscoveries(player, cauldron, bottleEffects);
+                lowerCauldronLevel(level, pos, data);
+                level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.55F, 1.15F);
+                spawnColoredParticles(level, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, brew.waterColor(), 8, 0.25, 0.08, 0.25);
+                return InteractionResult.sidedSuccess(false);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         // 5. Loading dyes (delegates to shared early-phase helper)
         if (item instanceof DyeItem) {
             InteractionResult dyeRes = tryRightClickDye(level, pos, state, player, hand, stack);
@@ -653,6 +675,7 @@ public final class CauldronManager {
 
     public static void tickServerLevel(ServerLevel level) {
         flushPendingSpills(level);
+        flushPendingSourceDrops(level);
         if (level.getGameTime() % AlchemyConstants.HEAT_CHECK_INTERVAL != 0) return;
 
         CauldronWorldSavedData data = CauldronWorldSavedData.get(level);
@@ -1017,6 +1040,48 @@ public final class CauldronManager {
         level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5F, 1.0F);
         level.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, surfaceY, pos.getZ() + 0.5, 6, 0.2, 0.05, 0.2, 0.02);
         return true;
+    }
+
+    public static void queueSourceDrop(ServerLevel level, BlockPos pos, BlockState newState, boolean lava) {
+        if (!newState.isAir() && !newState.canBeReplaced()) {
+            return;
+        }
+        PENDING_SOURCE_DROPS
+                .computeIfAbsent(level, ignored -> new ArrayList<>())
+                .add(new PendingSourceDrop(pos.immutable(), lava));
+    }
+
+    private static void flushPendingSourceDrops(ServerLevel level) {
+        List<PendingSourceDrop> queue = PENDING_SOURCE_DROPS.remove(level);
+        if (queue == null || queue.isEmpty()) {
+            return;
+        }
+        for (PendingSourceDrop drop : queue) {
+            BlockPos pos = drop.pos();
+            BlockState current = level.getBlockState(pos);
+            if (!current.isAir() && !current.canBeReplaced()) {
+                continue;
+            }
+            if (drop.lava()) {
+                level.setBlock(pos, Blocks.LAVA.defaultBlockState(), Block.UPDATE_ALL);
+                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(GameEvent.FLUID_PLACE, pos, GameEvent.Context.of(current));
+            } else if (level.dimensionType().ultraWarm()) {
+                level.playSound(
+                        null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS,
+                        0.5F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F
+                );
+                level.sendParticles(
+                        ParticleTypes.LARGE_SMOKE,
+                        pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        8, 0.3, 0.3, 0.3, 0.0
+                );
+            } else {
+                level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(GameEvent.FLUID_PLACE, pos, GameEvent.Context.of(current));
+            }
+        }
     }
 
     private static void flushPendingSpills(ServerLevel level) {

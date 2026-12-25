@@ -3,10 +3,14 @@ package nezerx.aspectalchemy.forge.client;
 import dev.architectury.platform.Platform;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -34,6 +38,13 @@ public final class AspectAlchemyForgeClient {
                         ChunkRenderTypeSet.union(existing, ChunkRenderTypeSet.of(RenderType.cutout(), RenderType.translucent()))
                 );
             }
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.RightClickBlock e) -> {
+                if (e.getLevel().isClientSide && AspectAlchemyClient.tryInterceptBottlePlacement(
+                        e.getEntity(), e.getHand(), e.getPos(), e.getFace(), e.getHitVec())) {
+                    e.setCanceled(true);
+                    e.setCancellationResult(InteractionResult.SUCCESS);
+                }
+            });
         });
     }
 

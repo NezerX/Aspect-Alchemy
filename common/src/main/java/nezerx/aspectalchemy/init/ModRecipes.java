@@ -8,6 +8,7 @@ import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import nezerx.aspectalchemy.AspectAlchemyMod;
 import nezerx.aspectalchemy.recipe.HoneyBlockBottleRecipe;
 import nezerx.aspectalchemy.recipe.MilkBottleRecipe;
+import nezerx.aspectalchemy.recipe.WeaponOilRecipe;
 
 public final class ModRecipes {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
@@ -19,6 +20,10 @@ public final class ModRecipes {
 
     public static final RegistrySupplier<RecipeSerializer<MilkBottleRecipe>> MILK_BOTTLE_SERIALIZER =
             RECIPE_SERIALIZERS.register("milk_bottle_shapeless", MilkBottleRecipe.Serializer::new);
+
+    public static final RegistrySupplier<RecipeSerializer<WeaponOilRecipe>> WEAPON_OIL_SERIALIZER =
+            RECIPE_SERIALIZERS.register("crafting_special_weapon_oil",
+                    () -> new SimpleCraftingRecipeSerializer<>(WeaponOilRecipe::new));
 
     private ModRecipes() {}
 

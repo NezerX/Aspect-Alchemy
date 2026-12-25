@@ -51,6 +51,11 @@ public final class AspectAlchemyNetworking {
                 DiscoverGuideExamplePayload.ID,
                 DiscoverGuideExamplePayload::handleServer
         );
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                PlaceBottlePayload.ID,
+                PlaceBottlePayload::handleServer
+        );
     }
 
     public static void sendToPlayer(ServerPlayer player) {
@@ -149,6 +154,12 @@ public final class AspectAlchemyNetworking {
 
     public static void sendEnchantmentPreview(ServerPlayer player, EnchantmentPreviewPayload payload) {
         sendToPlayer(player, EnchantmentPreviewPayload.ID, payload::encode);
+    }
+
+    public static void sendPlaceBottle(PlaceBottlePayload payload) {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        payload.encode(buf);
+        NetworkManager.sendToServer(PlaceBottlePayload.ID, buf);
     }
 
     private static void sendToPlayer(ServerPlayer player, ResourceLocation id, Consumer<FriendlyByteBuf> encoder) {

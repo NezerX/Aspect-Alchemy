@@ -17,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import nezerx.aspectalchemy.alchemy.CauldronManager;
+import nezerx.aspectalchemy.block.PlacedBottleLayout;
 import nezerx.aspectalchemy.command.AspectAlchemyCommands;
 import nezerx.aspectalchemy.compat.supplementaries.SupplementariesCompat;
 import nezerx.aspectalchemy.config.AlchemyConfig;
@@ -90,6 +91,7 @@ public class AspectAlchemyMod {
         });
         PlayerEvent.PLAYER_RESPAWN.register((player, conqueredEnd) ->
                 CauldronWorldSavedData.get(player.serverLevel()).sendAllToPlayer(player, player.serverLevel()));
+        PlayerEvent.PLAYER_QUIT.register(player -> PlacedBottleLayout.clearServerCooldown(player.getUUID()));
         PlayerEvent.PICKUP_ITEM_POST.register((player, entity, stack) -> {
             if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty() && AspectAlchemyData.hasAspects(stack.getItem())) {
                 GuideAdvancements.grantPickedIngredient(serverPlayer);

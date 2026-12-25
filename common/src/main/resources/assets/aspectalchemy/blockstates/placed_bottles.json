@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "lava_count=0": {
+      "model": "aspectalchemy:block/placed_bottles"
+    },
+    "lava_count=1": {
+      "model": "aspectalchemy:block/placed_bottles"
+    },
+    "lava_count=2": {
+      "model": "aspectalchemy:block/placed_bottles"
+    },
+    "lava_count=3": {
+      "model": "aspectalchemy:block/placed_bottles"
+    },
+    "lava_count=4": {
+      "model": "aspectalchemy:block/placed_bottles"
+    }
+  }
+}

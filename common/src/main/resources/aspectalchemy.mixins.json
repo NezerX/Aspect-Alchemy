@@ -7,13 +7,16 @@
   "client": [
     "BlockClientMixin",
     "BrewingStandScreenMixin",
-    "EnchantmentScreenMixin"
+    "EnchantmentScreenMixin",
+    "GuiGraphicsMixin",
+    "KeyMappingAccessor"
   ],
   "mixins": [
     "AbstractCauldronBlockMixin",
     "AbstractContainerMenuMixin",
     "AbstractFurnaceBlockEntityMixin",
     "BlockBehaviourMixin",
+    "BlockBreakMixin",
     "BrewingStandBlockEntityMixin",
     "BrewingStandMenuMixin",
     "BrewingStandMenuPotionSlotMixin",
@@ -23,7 +26,9 @@
     "LayeredCauldronBlockMixin",
     "LivingEntityMixin",
     "PistonBaseBlockMixin",
+    "PlayerMixin",
     "PotionFluidHandlerMixin",
+    "ServerPlayerGameModeMixin",
     "WaterCauldronInteractionMixin"
   ],
   "injectors": {
