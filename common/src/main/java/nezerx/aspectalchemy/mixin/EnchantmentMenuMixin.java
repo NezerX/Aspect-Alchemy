@@ -61,7 +61,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
     @Unique
     private int aspectalchemy$lastSeed = Integer.MIN_VALUE;
     @Unique
-    private final int[] aspectalchemy$lastCosts = new int[]{-1, -1, -1};
+    private final int[] aspectalchemy$lastCosts = new int[3];
     @Unique
     private ItemStack aspectalchemy$lastStack = ItemStack.EMPTY;
 
@@ -74,6 +74,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
             at = @At("RETURN")
     )
     private void aspectalchemy$capturePlayer(int containerId, Inventory inventory, ContainerLevelAccess access, CallbackInfo ci) {
+        Arrays.fill(this.aspectalchemy$lastCosts, -1);
         if (inventory.player instanceof ServerPlayer serverPlayer) {
             this.aspectalchemy$player = serverPlayer;
         }
